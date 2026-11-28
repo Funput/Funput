@@ -712,6 +712,7 @@ fn configure_applies_all_options() {
         shortcuts_in_english: false,
         shortcut_affixes: true,
         typo_correction: true,
+        bracket_vowels: true,
     });
     assert_eq!(engine.method(), InputMethod::Vni);
     assert_eq!(engine.tone_style(), ToneStyle::Modern);
@@ -722,7 +723,7 @@ fn configure_applies_all_options() {
     assert!(!config.restore_doubled_keys && !config.restore_collisions);
     assert!(!config.shortcuts_enabled && !config.shortcut_smart_case);
     assert!(!config.shortcuts_in_english && config.shortcut_affixes);
-    assert!(config.typo_correction);
+    assert!(config.typo_correction && config.bracket_vowels);
     assert_eq!(config.syllable_rules.extra_onsets, ExtraOnsets::ZFWJ);
 }
 

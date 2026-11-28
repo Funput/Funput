@@ -22,6 +22,7 @@ fn session(method: InputMethod, buffer: &str, keys: &str) -> Session {
             shortcuts_in_english: true,
             shortcut_affixes: false,
             typo_correction: false,
+            bracket_vowels: true,
         },
         buffer: buffer.into(),
         keys: keys.into(),
