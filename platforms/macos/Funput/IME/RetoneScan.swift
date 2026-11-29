@@ -2,8 +2,8 @@ import Foundation
 
 /// Re-opening a finished word after Backspace: `chào` + Space + ⌫ then `s` gives `cháo`.
 ///
-/// The engine decides *whether* — `FunputComposer.adopt` takes a Vietnamese syllable or the
-/// start of a gõ tắt trigger, which keeps other words and URLs literal. This type only
+/// The engine decides *whether* — while Vietnamese is on, `FunputComposer.adopt` takes any
+/// word except a space, punctuation, or a leading digit. This type only
 /// works out *which* word the caret is about to land on, and which stretch of the document
 /// has to be handed over for it.
 ///

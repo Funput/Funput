@@ -107,10 +107,10 @@ fn an_expansion_offers_only_its_last_word() {
     assert_eq!(tail.backspace().and_then(|hit| hit.word), Some("Nam"));
 }
 
-/// A refused word (the engine only adopts real syllables) stays on screen, and so
-/// does the shadow describing it: `backspace` already folded the deletion in, so
-/// the next one keeps walking back through the word — and hands over whatever
-/// shorter form the engine will take.
+/// When the engine refuses the word, it stays on screen, and so does the shadow
+/// describing it: `backspace` already folded the deletion in, so the next one keeps
+/// walking back — and hands over whatever shorter form the engine will take. A
+/// letter-word such as `dungh` is accepted now; this pins the refusal path itself.
 #[test]
 fn a_refused_word_keeps_the_shadow() {
     let mut tail = CommittedTail::new();

@@ -23,6 +23,36 @@ fn backspace_after_a_space_retones_the_word() {
     assert_eq!(shell.app, "phú");
 }
 
+/// Issue #818: Backspace re-opens an English word, so the next letters continue
+/// it. A near-syllable still takes a shape key. A real syllable still retones.
+#[test]
+fn backspace_reopens_an_english_word_for_more_letters() {
+    let mut side = Shell::new(InputMethod::Telex);
+    side.type_str("side b");
+    side.backspace();
+    side.backspace();
+    side.type_str("bar ");
+    assert_eq!(side.app, "sidebar ");
+
+    let mut die = Shell::new(InputMethod::Telex);
+    die.type_str("die ");
+    die.backspace();
+    die.key('e');
+    assert_eq!(die.app, "diê");
+
+    let mut phu = Shell::new(InputMethod::Telex);
+    phu.type_str("phur ");
+    phu.backspace();
+    phu.key('s');
+    assert_eq!(phu.app, "phú");
+
+    let mut gox = Shell::new(InputMethod::Telex);
+    gox.type_str("goxx ");
+    gox.backspace();
+    gox.key('x');
+    assert_eq!(gox.app, "goxx");
+}
+
 #[test]
 fn retoning_works_the_same_in_vni() {
     let mut shell = Shell::new(InputMethod::Vni);
@@ -124,8 +154,7 @@ fn an_english_word_that_looks_unshaped_is_restored_at_the_boundary() {
     assert_eq!(shell.app, "trues ");
 }
 
-/// The engine only adopts real Vietnamese syllables, so an English word keeps
-/// taking literal letters after it.
+/// The word is re-opened, and a tone key still cannot mark it, so `s` stays a letter.
 #[test]
 fn an_english_word_is_not_reopened() {
     let mut shell = Shell::new(InputMethod::Telex);
@@ -420,7 +449,7 @@ fn a_mistyped_trigger_is_fixed_after_space() {
     shell.type_str("ctss ");
     assert_eq!(shell.app, "ctss ");
 
-    shell.backspace(); // the space; `ctss` begins no trigger, so it stays committed
+    shell.backspace(); // the space; `ctss` re-opens as a word
     shell.backspace(); // the stray `s`; `cts` begins `ctsg` and re-opens
     shell.type_str("g ");
     assert_eq!(shell.app, "cơm tấm Sài Gòn ");
@@ -491,7 +520,7 @@ fn a_reopened_word_glued_to_a_full_stop_does_not_expand() {
     assert_eq!(shell.app, "tuoitre.vn ");
 }
 
-/// A word that begins no trigger stays as literal as before.
+/// A word that is not a trigger is re-opened, and `s` stays a letter.
 #[test]
 fn a_word_no_trigger_starts_with_is_not_reopened() {
     let mut shell = shell_with_ctsg();

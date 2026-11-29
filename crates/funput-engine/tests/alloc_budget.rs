@@ -107,17 +107,14 @@ fn assert_within_budget(label: &str, engine: &mut Engine) {
 /// Re-opening a committed word (Android's Backspace path) costs one small allocation
 /// per call, and only that one.
 ///
-/// Measured: 1 alloc / 8 B, entirely from the `is_complete_syllable` gate — its
-/// `toneless_rhyme` builds the rhyme string, the one allocation `funput-core`'s
-/// validation makes. The engine already pays it once per word boundary, and `adopt`
-/// runs once per Backspace-onto-a-word, so it is proportionate. The point of the
-/// budget is the *rest*: seeding buffer/keys/vn_form must stay in-place refills, so
-/// swapping them for `to_string()` (three more allocations) trips this.
+/// `adopt` refills buffer/keys/vn_form in place and does not scan a syllable.
+/// One allocation per call is the ceiling: swapping those refills for
+/// `to_string()` (three more) trips this.
 const MAX_ADOPT_ALLOCS_PER_CALL: usize = 1;
 
-/// The start of a gõ tắt trigger re-opens through the same call (`Cts` for `ctsg`):
-/// the syllable gate refuses it, then folding its case to look it up in the table is
-/// one more copy. Walking the table must not add any.
+/// Same call for a word that used to be a trigger-start lookup (`Cts`). While
+/// Vietnamese is on, `adopt` does not walk the table. Walking it allocates
+/// nothing, so this cap does not catch that regression; it only caps the refill.
 const MAX_TRIGGER_ADOPT_ALLOCS_PER_CALL: usize = 2;
 
 fn assert_adopt_within_budget(engine: &mut Engine, word: &str, budget: usize) {

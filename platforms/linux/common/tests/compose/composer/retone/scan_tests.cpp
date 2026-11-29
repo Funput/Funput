@@ -10,13 +10,14 @@
 using namespace funput;
 using namespace funput::test;
 
-TEST_CASE("only a Vietnamese syllable is re-opened") {
-    // English words stay literal — the engine refuses them.
+TEST_CASE("an English word is re-opened too") {
+    // The word comes back. A tone key still cannot mark it, so `s` stays a letter.
     ClientSim english;
     english.type("hello ");
     english.pressBackspace();
-    CHECK_FALSE(english.adopted());
-    CHECK_FALSE(english.composer().isComposing());
+    CHECK(english.adopted());
+    CHECK(english.composer().isComposing());
+    CHECK(english.type("s") == "hellos");
 
     ClientSim vietnamese;
     vietnamese.type("phur ");
@@ -60,13 +61,13 @@ TEST_CASE("the scan reads the prediction, not the reading") {
     // The client reports the document a keystroke late, so at Backspace it still
     // shows `gox ` as `gox`. Popping a character off *that* offered `go`, a word the
     // document no longer ended with, and the next `x` wrote `goõ`. The prediction
-    // knows about the space: the word offered is `gox`, which the engine refuses,
-    // and the `x` is typed plain.
+    // knows about the space: the word offered is `gox`, which is re-opened, and the
+    // `x` is still typed plain — not `goõ` from a stale `go`.
     ClientSim late(1);
     late.type("goxx ");
     REQUIRE(late.document() == "gox ");
     late.pressBackspace();
-    CHECK_FALSE(late.adopted());
+    CHECK(late.adopted());
     CHECK(late.type("x") == "goxx");
 }
 

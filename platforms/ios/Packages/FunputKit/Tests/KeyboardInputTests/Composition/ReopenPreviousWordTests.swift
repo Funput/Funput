@@ -41,8 +41,8 @@ struct ReopenPreviousWordTests {
         #expect(document.text == "cháo")
     }
 
-    @Test("A word that is not a syllable stays committed")
-    func leavesNonSyllableAlone() {
+    @Test("A tone key on a re-opened English word stays a letter")
+    func toneOnEnglishStaysALetter() {
         let coordinator = KeyboardInputCoordinator(inputMethod: .telex)
         let document = TestKeyboardWriter()
         type("hello ", with: coordinator, into: document)
@@ -50,7 +50,7 @@ struct ReopenPreviousWordTests {
         coordinator.handle(testKey(.backspace), writer: document)
         type("s", with: coordinator, into: document)
 
-        // `s` is typed literally: the English word was never re-opened.
+        // The word is re-opened, and `s` stays a letter.
         #expect(document.text == "hellos")
     }
 

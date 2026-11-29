@@ -44,13 +44,10 @@ impl ShellState {
     ///
     /// Mid-word that means shortening the composition. With nothing composing, the
     /// character about to disappear is a committed one, and when its removal leaves
-    /// the caret at the end of a finished Vietnamese word the engine re-opens that
-    /// word — so `phủ` + Space + Backspace + `s` gives `phú` instead of `phủs`. The
-    /// engine refuses anything that is neither a Vietnamese syllable nor the start of
-    /// a gõ tắt trigger, which keeps English words and URLs literal while a mistyped
-    /// trigger stays fixable. A refusal keeps the shadow, so Backspace goes on
-    /// eating the word and re-opens it as soon as what is left *is* a syllable —
-    /// `dungh` + Space + ⌫⌫ lands on `dung`, and the next tone key reaches it.
+    /// the caret at the end of a word the engine re-opens that word — `phủ` + Space
+    /// + Backspace + `s` gives `phú`, and `side` + `bar` continues as `sidebar`.
+    /// A leading digit, a space, or punctuation is still refused. A refusal keeps
+    /// the shadow, so Backspace goes on until a word the engine will take.
     pub fn on_backspace(&mut self) -> Option<ImeResult> {
         if let Some(undo) = undo_shortcut(&mut self.engine, &mut self.tail) {
             return Some(undo);

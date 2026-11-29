@@ -16,8 +16,8 @@
 //! [`InputMethod`], [`TransformKind`], [`TransformResult`], [`apply`] (and
 //! [`apply_with`], which takes every option as one [`ComposeOptions`]), and the
 //! syllable-structure checks [`is_valid`] (lenient) / [`is_complete_syllable`]
-//! (strict, for word boundaries) / [`is_reopenable_syllable`] (re-opening a
-//! committed word for editing) / [`is_bare_shaped_vowel`] (the lone-vowel
+//! (strict, for word boundaries) / [`is_reopenable_syllable`] (a syllable that
+//! can still take a mark) / [`is_bare_shaped_vowel`] (the lone-vowel
 //! exception to the boundary check). Those checks judge native spelling; the same
 //! checks under widened spelling ([`ExtraOnsets`] such as `zô`) are methods of
 //! [`SyllableRules`].
