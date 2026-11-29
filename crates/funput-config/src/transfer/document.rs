@@ -89,6 +89,9 @@ pub struct Preferences {
     /// the hands, the same on every desktop that has the key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ctrl_seals_word: Option<bool>,
+    /// `[` → ơ and `]` → ư in Advanced Telex. Absent leaves the local choice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bracket_vowels: Option<bool>,
 }
 
 /// Comparable and printable because it is also what [`crate::unikey`] parses a

@@ -33,6 +33,7 @@ pub fn to_document(s: &Settings, source: Source) -> ConfigDocument {
             shortcut_on_enter: Some(s.shortcut_on_enter),
             shortcut_on_tab: Some(s.shortcut_on_tab),
             ctrl_seals_word: Some(s.ctrl_seals_word),
+            bracket_vowels: Some(s.bracket_vowels),
         }),
         shortcuts: Some(
             s.shortcuts

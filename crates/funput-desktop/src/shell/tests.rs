@@ -862,6 +862,23 @@ fn settings_survive_a_restart() {
 }
 
 #[test]
+fn bracket_vowels_reach_the_engine_and_survive_a_restart() {
+    let dir = std::env::temp_dir().join(format!("funput-brackets-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("settings.json");
+
+    let mut state = ShellState::new(Some(path.clone()));
+    assert!(state.engine.config().bracket_vowels);
+    state.set_bracket_vowels(false);
+    assert!(!state.engine.config().bracket_vowels);
+
+    let reopened = ShellState::new(Some(path));
+    assert!(!reopened.settings().bracket_vowels);
+    assert!(!reopened.engine.config().bracket_vowels);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn without_a_settings_file_everything_still_works_in_memory() {
     let mut state = ShellState::new(None);
     assert_eq!(state.tone_style(), funput_core::ToneStyle::Modern);

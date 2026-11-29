@@ -15,7 +15,6 @@ mod sync;
 mod view;
 
 use funput_config::Settings;
-use funput_core::InputMethod;
 use funput_engine::Engine;
 
 pub use view::FieldView;
@@ -32,7 +31,6 @@ pub struct FieldEdit {
 /// focus-in, and the model is rebuilt from the field on the first key.
 pub struct FieldComposer {
     engine: Engine,
-    method: InputMethod,
     /// Text before the word being composed, which the engine holds in its buffer.
     before: String,
     /// Text after the caret, untouched by typing.
@@ -48,7 +46,6 @@ impl FieldComposer {
         engine.update_config(|c| c.smart_restore = false);
         Self {
             engine,
-            method: InputMethod::Telex,
             before: String::new(),
             after: String::new(),
             synced: false,
@@ -56,16 +53,16 @@ impl FieldComposer {
     }
 
     /// Start over on focus-in, applying the user's spelling choices (method, tone
-    /// placement, extra onsets) so the field composes the way global typing does.
-    /// The next key rebuilds the model from the field.
+    /// placement, extra onsets, bracket vowels) so the field composes the way
+    /// global typing does. The next key rebuilds the model from the field.
     pub fn reset(&mut self, settings: &Settings) {
-        self.method = settings.method.core();
-        self.engine.set_method(self.method);
+        self.engine.set_method(settings.method.core());
         self.engine.update_config(|c| {
             c.tone_style = settings.tone_style.core();
             c.syllable_rules = c
                 .syllable_rules
                 .with_extra_onsets(settings.extra_onsets.core());
+            c.bracket_vowels = settings.bracket_vowels;
         });
         self.engine.clear();
         self.synced = false;
@@ -109,8 +106,13 @@ impl FieldComposer {
         self.edit()
     }
 
+    /// `[` and `]` stay inside the word only while the engine still treats them as
+    /// vowels. Off, they are punctuation: the word in progress is kept, then the
+    /// bracket is appended. Treating them as vowels here after the engine stopped
+    /// would drop that word, because a boundary clears the buffer.
     fn is_advanced_shortcut(&self, c: char) -> bool {
-        self.method == InputMethod::TelexAdvanced && matches!(c, '[' | ']')
+        let config = self.engine.config();
+        config.bracket_vowels && config.method.is_advanced_telex() && matches!(c, '[' | ']')
     }
 }
 
