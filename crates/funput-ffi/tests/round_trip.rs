@@ -180,8 +180,9 @@ fn numpad_digit_stays_literal_in_vni() {
     }
 }
 
-/// Re-opening a committed word over the C ABI: the host passes the word as UTF-32,
-/// the engine takes it only when it is a syllable, and the next key edits it in place.
+/// Re-opening a committed word over the C ABI: the host passes the word as UTF-32.
+/// While Vietnamese is on, any word is taken and the next key edits it in place.
+/// Punctuation is still refused.
 #[test]
 fn adopt_reopens_a_committed_word() {
     fn adopt(engine: *mut funput_ffi::FunputEngine, word: &str) -> bool {
@@ -198,9 +199,16 @@ fn adopt_reopens_a_committed_word() {
         funput_process_char(engine, 's' as u32); // sắc replaces huyền
         assert_eq!(read_buffer(engine), "cháo");
 
-        // Not a syllable: refused, and the composition is left as it was.
+        // An English word is taken too, and a letter continues it.
         funput_clear(engine);
-        assert!(!adopt(engine, "text"));
+        assert!(adopt(engine, "text"));
+        assert_eq!(read_buffer(engine), "text");
+        funput_process_char(engine, 's' as u32);
+        assert_eq!(read_buffer(engine), "texts");
+
+        // Punctuation is not a word: refused, and nothing is left composing.
+        funput_clear(engine);
+        assert!(!adopt(engine, "funput.app"));
         assert_eq!(read_buffer(engine), "");
 
         // Null word is treated as empty, never a crash.
