@@ -126,8 +126,5 @@ fn a_prefixed_trigger_reopens_without_expanding() {
     let mut engine = engine_with(&[(";ctsg", "cơm tấm Sài Gòn")]);
     assert!(engine.adopt_after("cts", Some(';')));
     engine.process_char('g');
-    assert_eq!(
-        engine.process_char(' ').action,
-        funput_engine::Action::None
-    );
+    assert_eq!(engine.process_char(' ').action, funput_engine::Action::None);
 }
