@@ -254,3 +254,24 @@ fn brackets_follow_the_engine() {
     assert_eq!(typed(Method::TelexAdvanced), "tư mơ");
     assert_eq!(typed(Method::Telex), "t] m[");
 }
+
+fn advanced(bracket_vowels: bool) -> Settings {
+    Settings {
+        method: Method::TelexAdvanced,
+        bracket_vowels,
+        ..Settings::default()
+    }
+}
+
+/// The expansion field uses its own engine. The switch has to reach that engine
+/// and the boundary check together, or `m[` loses the `m`.
+#[test]
+fn brackets_follow_the_switch_inside_the_field() {
+    let mut vowels = Field::with_settings("", &advanced(true));
+    vowels.type_str("m[ w ");
+    assert_eq!(vowels.shown(), "mơ ư |");
+
+    let mut literal = Field::with_settings("", &advanced(false));
+    literal.type_str("m[ w ");
+    assert_eq!(literal.shown(), "m[ ư |");
+}

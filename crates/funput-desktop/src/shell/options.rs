@@ -37,6 +37,11 @@ impl ShellState {
         self.update_config(|s| s.auto_capitalize = on);
     }
 
+    /// Advanced Telex only: `[`/`]` as ơ/ư. Off, those keys are punctuation again.
+    pub fn set_bracket_vowels(&mut self, on: bool) {
+        self.update_config(|s| s.bracket_vowels = on);
+    }
+
     /// Admit `letters` as initial consonants (`zô`, `fải`, `wá`, `jờ`); `NONE` is
     /// native spelling. The whole set, so a single switch and a per-letter pick are
     /// the same write.

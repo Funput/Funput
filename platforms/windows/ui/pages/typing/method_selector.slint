@@ -1,10 +1,15 @@
 // Method picker: vertical choices with per-option caption (settings + onboarding).
+// The bracket switch lives inside the selected Telex nâng cao card. Onboarding
+// leaves `show-bracket-switch` off, so that card stays a plain choice there.
 
 import { Palette } from "std-widgets.slint";
-import { Theme } from "../../theme/mod.slint";
+import { Theme, AccentSwitch } from "../../theme/mod.slint";
+import { BracketVowelsState } from "bracket.slint";
 
 export component MethodSelector inherits VerticalLayout {
     in property <string> method;
+    // Settings turns this on. Onboarding keeps the default, so it never shows the switch.
+    in property <bool> show-bracket-switch: false;
     callback picked(string);
 
     spacing: 4px;
@@ -28,55 +33,99 @@ export component MethodSelector inherits VerticalLayout {
     ];
 
     for item in root.choices: Rectangle {
+        // Only the selected Telex nâng cao card grows to hold the switch.
+        property <bool> bracket-open: root.show-bracket-switch
+            && item.id == "telex_advanced"
+            && root.method == item.id;
+
         border-radius: Theme.r-control;
         background: root.method == item.id
             ? Theme.accent-soft
-            : (row-touch.has-hover ? Theme.nav-hover : transparent);
+            : (header-touch.has-hover ? Theme.nav-hover : transparent);
 
-        HorizontalLayout {
-            padding-left: 12px;
-            padding-right: 12px;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            spacing: 12px;
+        VerticalLayout {
+            header := HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 10px;
+                padding-bottom: bracket-open ? 6px : 10px;
+                spacing: 12px;
 
-            // Radio: the accent fill is the selection cue for an exclusive choice.
-            VerticalLayout {
-                alignment: center;
-                Rectangle {
-                    width: 18px;
-                    height: 18px;
-                    border-radius: 9px;
-                    background: root.method == item.id ? Theme.accent : transparent;
-                    border-width: root.method == item.id ? 0px : 1.5px;
-                    border-color: Theme.divider;
+                VerticalLayout {
+                    alignment: center;
                     Rectangle {
-                        width: 7px;
-                        height: 7px;
-                        border-radius: 3.5px;
-                        background: #ffffff;
-                        visible: root.method == item.id;
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 9px;
+                        background: root.method == item.id ? Theme.accent : transparent;
+                        border-width: root.method == item.id ? 0px : 1.5px;
+                        border-color: Theme.divider;
+                        Rectangle {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 3.5px;
+                            background: #ffffff;
+                            visible: root.method == item.id;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 3px;
+                    Text {
+                        text: item.label;
+                        font-size: Theme.font-body;
+                        font-weight: root.method == item.id ? 600 : 400;
+                        color: Palette.foreground;
+                    }
+                    Text {
+                        text: item.id == "telex_advanced" && !BracketVowelsState.enabled
+                            ? "Full Telex — w đầu từ→ư; [ và ] là dấu câu"
+                            : item.caption;
+                        font-size: Theme.font-caption;
+                        color: Theme.subtle;
+                        wrap: word-wrap;
                     }
                 }
             }
 
-            VerticalLayout {
-                spacing: 3px;
-                Text {
-                    text: item.label;
-                    font-size: Theme.font-body;
-                    font-weight: root.method == item.id ? 600 : 400;
-                    color: Palette.foreground;
+            if bracket-open: HorizontalLayout {
+                padding-left: 42px;
+                padding-right: 12px;
+                padding-bottom: 10px;
+                spacing: 12px;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text {
+                        text: "[ và ] thành ơ, ư";
+                        font-size: Theme.font-body;
+                        font-weight: 600;
+                        color: Palette.foreground;
+                    }
+                    Text {
+                        text: "Tắt thì ra đúng dấu ngoặc. w vẫn ra ư.";
+                        font-size: Theme.font-caption;
+                        color: Theme.subtle;
+                        wrap: word-wrap;
+                    }
                 }
-                Text {
-                    text: item.caption;
-                    font-size: Theme.font-caption;
-                    color: Theme.subtle;
-                    wrap: word-wrap;
+                VerticalLayout {
+                    alignment: center;
+                    AccentSwitch {
+                        checked <=> BracketVowelsState.enabled;
+                        toggled => { BracketVowelsState.set-enabled(BracketVowelsState.enabled); }
+                    }
                 }
             }
         }
-        row-touch := TouchArea {
+
+        // Only as tall as the title and caption, so it cannot sit on the switch.
+        header-touch := TouchArea {
+            y: header.y;
+            width: parent.width;
+            height: header.height;
             mouse-cursor: pointer;
             clicked => { root.picked(item.id); }
         }

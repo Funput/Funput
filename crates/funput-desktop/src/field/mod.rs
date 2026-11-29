@@ -53,8 +53,8 @@ impl FieldComposer {
     }
 
     /// Start over on focus-in, applying the user's spelling choices (method, tone
-    /// placement, extra onsets) so the field composes the way global typing does.
-    /// The next key rebuilds the model from the field.
+    /// placement, extra onsets, bracket vowels) so the field composes the way
+    /// global typing does. The next key rebuilds the model from the field.
     pub fn reset(&mut self, settings: &Settings) {
         self.engine.set_method(settings.method.core());
         self.engine.update_config(|c| {
@@ -62,6 +62,7 @@ impl FieldComposer {
             c.syllable_rules = c
                 .syllable_rules
                 .with_extra_onsets(settings.extra_onsets.core());
+            c.bracket_vowels = settings.bracket_vowels;
         });
         self.engine.clear();
         self.synced = false;
