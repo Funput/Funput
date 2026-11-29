@@ -44,8 +44,8 @@ impl ShellState {
     ///
     /// Mid-word that means shortening the composition. With nothing composing, the
     /// character about to disappear is a committed one, and when its removal leaves
-    /// the caret at the end of a word the engine re-opens that word — `phủ` + Space
-    /// + Backspace + `s` gives `phú`, and `side` + `bar` continues as `sidebar`.
+    /// the caret at the end of a word the engine re-opens that word (`phủ`, then
+    /// Backspace, then `s` gives `phú`; `side` then `bar` continues as `sidebar`).
     /// A leading digit, a space, or punctuation is still refused. A refusal keeps
     /// the shadow, so Backspace goes on until a word the engine will take.
     pub fn on_backspace(&mut self) -> Option<ImeResult> {
