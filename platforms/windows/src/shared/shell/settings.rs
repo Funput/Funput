@@ -91,6 +91,9 @@ pub fn set_spell_check(on: bool) {
 pub fn set_auto_capitalize(on: bool) {
     write(|s| s.set_auto_capitalize(on));
 }
+pub fn set_bracket_vowels(on: bool) {
+    write(|s| s.set_bracket_vowels(on));
+}
 pub fn set_extra_onsets(letters: ExtraOnsetLetters) {
     write(|s| s.set_extra_onsets(letters));
 }

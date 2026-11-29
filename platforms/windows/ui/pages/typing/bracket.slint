@@ -1,0 +1,9 @@
+// Advanced Telex bracket vowels, owned by Rust (settings_callbacks/bracket.rs).
+// A global rather than window properties, so the switch does not have to be
+// threaded through SettingsWindow → SettingsContent → TypingPage.
+
+export global BracketVowelsState {
+    // On: `[` → ơ and `]` → ư. Rust sets this from settings when the window opens.
+    in-out property <bool> enabled: true;
+    callback set-enabled(bool);
+}

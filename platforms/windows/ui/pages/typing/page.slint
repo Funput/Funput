@@ -32,6 +32,7 @@ export component TypingPage inherits VerticalLayout {
         title: "Phương thức";
         MethodSelector {
             method: root.method;
+            show-bracket-switch: true;
             picked(value) => { root.pick-method(value); }
         }
     }

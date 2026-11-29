@@ -31,6 +31,10 @@ pub fn set_auto_capitalize(on: bool) {
     shell::set_auto_capitalize(on);
 }
 
+pub fn set_bracket_vowels(on: bool) {
+    shell::set_bracket_vowels(on);
+}
+
 pub fn set_extra_onsets(letters: ExtraOnsetLetters) {
     shell::set_extra_onsets(letters);
 }

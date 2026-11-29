@@ -343,6 +343,36 @@ fn the_ctrl_seal_switch_round_trips_when_turned_off() {
     assert!(!back.ctrl_seals_word);
 }
 
+/// Advanced Telex already turned `[` and `]` into vowels. A file from before the
+/// switch existed must keep doing that.
+#[test]
+fn a_file_without_bracket_vowels_keeps_brackets_as_vowels() {
+    let legacy = r#"{
+      "method": "telex_advanced",
+      "enabled": true,
+      "smartRestore": true,
+      "eagerRestore": true,
+      "toggleHotkey": "ctrl_backtick",
+      "launchAtLogin": false,
+      "hasCompletedOnboarding": false
+    }"#;
+    let s: Settings = serde_json::from_str(legacy).expect("legacy settings.json must decode");
+
+    assert!(s.bracket_vowels);
+}
+
+#[test]
+fn the_bracket_vowel_switch_round_trips_when_turned_off() {
+    let s = Settings {
+        bracket_vowels: false,
+        ..Settings::default()
+    };
+    let text = serde_json::to_string(&s).expect("serialize");
+    assert!(text.contains("\"bracketVowels\":false"));
+    let back: Settings = serde_json::from_str(&text).expect("deserialize");
+    assert!(!back.bracket_vowels);
+}
+
 #[test]
 fn the_enter_and_tab_switches_round_trip_when_turned_on() {
     let s = Settings {

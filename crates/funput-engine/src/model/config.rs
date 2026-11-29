@@ -81,8 +81,8 @@ pub struct EngineConfig {
     /// Advanced Telex turns `[` into `ơ` and `]` into `ư`. On by default.
     ///
     /// Off, those keys are punctuation again and end the word; `w` still makes `ư`
-    /// wherever the syllable has no vowel. Telex and VNI ignore it. Rust-only for
-    /// now: no settings field or FFI setter carries it yet.
+    /// wherever the syllable has no vowel. Telex and VNI ignore it. Desktop settings
+    /// carry the switch; the FFI still uses this default.
     pub bracket_vowels: bool,
 }
 

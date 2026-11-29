@@ -46,8 +46,7 @@ impl ShellState {
             // included, so triggers like `;ct` and `ct;` can be honored.
             shortcut_affixes: true,
             typo_correction: false, // no touch positions from a physical keyboard
-            // No desktop setting yet: follow the engine rather than restating its default.
-            bracket_vowels: EngineConfig::default().bracket_vowels,
+            bracket_vowels: self.settings.bracket_vowels,
         });
     }
 

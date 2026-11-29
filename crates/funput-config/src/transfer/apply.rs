@@ -80,6 +80,9 @@ fn apply_preferences(s: &mut Settings, prefs: &Preferences) {
     if let Some(v) = prefs.ctrl_seals_word {
         s.ctrl_seals_word = v;
     }
+    if let Some(v) = prefs.bracket_vowels {
+        s.bracket_vowels = v;
+    }
 }
 
 /// Merge by `trigger`: a matching trigger takes the incoming expansion, a new one
