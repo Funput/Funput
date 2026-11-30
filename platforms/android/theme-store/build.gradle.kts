@@ -5,7 +5,9 @@ plugins {
 android {
     namespace = "app.funput.funput.theme.store"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

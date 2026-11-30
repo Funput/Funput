@@ -42,7 +42,9 @@ val verifyPanelCatalogParity by tasks.registering {
 android {
     namespace = "app.funput.funput.keyboard.ui"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

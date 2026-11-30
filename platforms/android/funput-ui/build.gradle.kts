@@ -12,7 +12,9 @@ plugins {
 android {
     namespace = "app.funput.funput.ui.kit"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

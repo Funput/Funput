@@ -617,14 +617,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       # sdkmanager is idempotent, so this is a no-op when the runner image already
-      # ships them. Both are pinned by the build: compileSdk is `release(37)` and
-      # ime/build.gradle.kts names the NDK version literally.
+      # ships them. Both are pinned by the build: compileSdk is
+      # `release(37) { minorApiLevel = 1 }` and ime/build.gradle.kts names the NDK
+      # version literally.
       #
-      # The platform id carries a MINOR version — `platforms;android-37.0`, not
-      # `platforms;android-37`. Recent SDK platforms are released as 36.1, 37.0 and
-      # so on, and AGP's `release(37)` resolves to 37.0. The unsuffixed id does not
-      # exist and sdkmanager reports it as "Failed to find package" rather than as
-      # an error, which is how the first run of this job failed.
+      # The platform id carries a MINOR version — `platforms;android-37.1`, not
+      # `platforms;android-37`. Recent SDK platforms are released as 36.1, 37.0,
+      # 37.1 and so on; AGP's bare `release(37)` resolves to 37.0, so we pin the
+      # minor explicitly. The unsuffixed id does not exist and sdkmanager reports
+      # it as "Failed to find package" rather than as an error, which is how the
+      # first run of this job failed.
       - name: Android SDK packages
         run: |
           set -euo pipefail
@@ -641,7 +643,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses > /dev/null
           set -o pipefail
-          "$SDKMANAGER" "platforms;android-37.0" "ndk;29.0.14206865"
+          "$SDKMANAGER" "platforms;android-37.1" "ndk;29.0.14206865"
 
       # build-rust-jni.sh cross-compiles for both ABIs in ime/build.gradle.kts.
       - name: Rust Android targets

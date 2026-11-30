@@ -279,7 +279,7 @@ rustup target add aarch64-linux-android x86_64-linux-android
 | | |
 |---|---|
 | Kotlin | Jetpack Compose *(app)* + Canvas *(bàn phím)* |
-| `compileSdk` · `targetSdk` | **37** |
+| `compileSdk` · `targetSdk` | **37.1** · **37** |
 | `minSdk` | **26** — đặt đồng nhất ở toàn bộ module Android |
 | NDK | `29.0.14206865` — ghim để build native tái lập được |
 | Application ID | `app.funput.funput` |
