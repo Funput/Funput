@@ -103,9 +103,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       # Same packages, and the same reasoning, as ci.yml's `android` job: compileSdk
-      # is `release(37)` and ime/build.gradle.kts names the NDK version literally, so
-      # both ids are pinned by the build rather than chosen here. The platform id
-      # carries a MINOR version — `platforms;android-37.0`, not `platforms;android-37`.
+      # is `release(37) { minorApiLevel = 1 }` and ime/build.gradle.kts names the NDK
+      # version literally, so both ids are pinned by the build rather than chosen
+      # here. The platform id carries a MINOR version — `platforms;android-37.1`,
+      # not `platforms;android-37`.
       - name: Android SDK packages
         run: |
           set -euo pipefail
@@ -118,7 +119,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses > /dev/null
           set -o pipefail
-          "$SDKMANAGER" "platforms;android-37.0" "ndk;29.0.14206865"
+          "$SDKMANAGER" "platforms;android-37.1" "ndk;29.0.14206865"
 
       # build-rust-jni.sh cross-compiles funput-jni for both ABIs from inside Gradle.
       - name: Rust Android targets
