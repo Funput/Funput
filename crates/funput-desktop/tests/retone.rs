@@ -156,7 +156,7 @@ fn an_english_word_that_looks_unshaped_is_restored_at_the_boundary() {
 
 /// The word is re-opened, and a tone key still cannot mark it, so `s` stays a letter.
 #[test]
-fn an_english_word_is_not_reopened() {
+fn a_tone_key_on_a_reopened_english_word_stays_a_letter() {
     let mut shell = Shell::new(InputMethod::Telex);
     shell.type_str("hello ");
     assert_eq!(shell.app, "hello ");
@@ -419,9 +419,10 @@ fn english_mode_takes_the_expansion_back_after_more_words() {
 }
 
 /// Reported: `dungh` + Space, then Backspace twice to drop the space and the stray
-/// `h`. The caret now sits at the end of `dung`, so the tone key has to reach it.
+/// `h`. The first Backspace re-opens `dungh`; the second shortens that live word
+/// to `dung`, so the tone key reaches it.
 #[test]
-fn a_refused_word_is_reopened_once_backspace_makes_it_a_syllable() {
+fn backspace_inside_a_reopened_word_then_retones() {
     let mut shell = Shell::new(InputMethod::Telex);
     shell.type_str("dungh ");
     assert_eq!(shell.app, "dungh ");
@@ -522,7 +523,7 @@ fn a_reopened_word_glued_to_a_full_stop_does_not_expand() {
 
 /// A word that is not a trigger is re-opened, and `s` stays a letter.
 #[test]
-fn a_word_no_trigger_starts_with_is_not_reopened() {
+fn a_reopened_word_that_is_no_trigger_takes_letters() {
     let mut shell = shell_with_ctsg();
     shell.type_str("hello ");
     shell.backspace();

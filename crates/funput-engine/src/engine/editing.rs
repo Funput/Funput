@@ -15,8 +15,8 @@ impl Engine {
     /// mark only a real syllable, so `hello` + `s` stays `hellos`, while a
     /// near-syllable such as `die` + `e` becomes `diê`. A space, a punctuation mark,
     /// or a leading digit means this is not a word to edit, and it is refused. With
-    /// Vietnamese off, only the
-    /// start of a gõ tắt trigger is taken, and only while gõ tắt runs in English.
+    /// Vietnamese off, only the start of a gõ tắt trigger is taken, and only while gõ
+    /// tắt runs in English.
     ///
     /// The raw keystrokes that produced `text` are gone, so they are seeded from the
     /// text itself — the same state `on_backspace` leaves behind. Composition only
@@ -45,9 +45,7 @@ impl Engine {
         // finished and an ordinary word stays put.
         let word = !text.is_empty()
             && !text.starts_with(|c: char| c.is_ascii_digit())
-            && !text
-                .chars()
-                .any(|c| c.is_whitespace() || c.is_ascii_punctuation());
+            && !text.chars().any(boundary::is_english_boundary);
         let takes = word
             && (session.enabled
                 || session.english_shortcuts() && boundary::starts_a_trigger(session, text));

@@ -575,7 +575,7 @@ fn deleting_question_or_bang_then_spacing_does_not_capitalize() {
 
 /// Deleting the full stop forgets it, so the next word is not capitalized.
 #[test]
-fn deleting_a_full_stop_after_a_non_syllable_does_not_capitalize() {
+fn deleting_a_full_stop_after_a_word_does_not_capitalize() {
     let mut state = shell_autocap();
     let mut app = String::new();
     type_into(&mut state, &mut app, "ok.");

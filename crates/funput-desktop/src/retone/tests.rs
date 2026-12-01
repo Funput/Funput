@@ -118,7 +118,7 @@ fn a_refused_word_keeps_the_shadow() {
     commit(&mut tail, "dungh", ' ');
 
     assert_eq!(tail.backspace().and_then(|hit| hit.word), Some("dungh"));
-    tail.resolve(false); // not a syllable
+    tail.resolve(false); // the engine refused it
     assert_eq!(tail.backspace().and_then(|hit| hit.word), Some("dung"));
     tail.resolve(true); // `dung` is the live composition now
 }

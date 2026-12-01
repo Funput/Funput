@@ -137,9 +137,9 @@ Khi tiếng Việt đang bật, `adopt` nhận mọi từ, kể cả khi gõ t�
 
 - Bung chữ tắt vẫn theo quy tắc hoa/thường (`starts_a_trigger` trong [shortcut.rs](../../crates/funput-engine/src/compose/boundary/shortcut.rs)): bật smart case thì `Cts`, `CTS` bung, `cTs` được mở lại nhưng không bung; tắt smart case thì chỉ đúng chữ đã lưu mới bung.
 - Chữ không phải âm tiết được mở lại thì phím thô chính là chữ đó, nên gõ tiếp `g` cho phím `ctsg` và ranh giới tra thấy chữ tắt như thường.
-- Chữ tiếng Anh cũng được mở lại khi tiếng Việt đang bật. Phím dấu chỉ đặt lên âm tiết thật, nên `hello` + `s` vẫn là `hellos`, còn từ gần âm tiết như `die` + `e` thành `diê`. Bảng có `dc` thì `d␣` ⌫ `d` ra `đ` (trước đây `dd`), giống `a␣` ⌫ `a` ra `â`. Trên Android và macOS chữ đang mở lại hiện gạch chân như vùng đang gõ.
+- Chữ tiếng Anh cũng được mở lại khi tiếng Việt đang bật. Phím dấu chỉ đặt lên âm tiết thật, nên `hello` + `s` vẫn là `hellos`, còn từ gần âm tiết như `die` + `e` thành `diê`. `d␣` ⌫ `d` ra `đ` (trước đây `dd`, trừ khi bảng có chữ tắt bắt đầu bằng `d`), giống `a␣` ⌫ `a` ra `â`. Trên Android và macOS chữ đang mở lại hiện gạch chân như vùng đang gõ.
 - Từ chối chữ mở đầu bằng chữ số (`500` với chữ tắt `500k`): gõ thẳng thì `500k` là số kèm đơn vị và không bung, mở lại không được làm khác. Từ chối cả chữ chứa ký tự ranh giới (dấu cách, dấu câu).
-- Cơ chế mở lại sau mỗi lần Backspace đã có (`a_refused_word_is_reopened_once_backspace_makes_it_a_syllable`), nên `ctss` → ⌫ → `cts` tự rơi vào điều kiện mới.
+- `ctss␣` ⌫ mở lại ngay `ctss`, nên ⌫ tiếp theo chỉ rút ngắn từ đang gõ thành `cts` (`backspace_inside_a_reopened_word_then_retones` cũng đi đường này với `dungh`).
 - Áp dụng cho mọi nền tảng đang gọi `adopt` khi Backspace: Windows, Linux non-preedit, Android, iOS, và macOS khi bật sửa dấu sau Backspace (`RetoneScan`). macOS có `testTheEngineReopensAnEnglishWord`. Công cụ chuyển mã gọi một hàm `adopt` khác, không bị ảnh hưởng.
 - Chế độ tiếng Anh: engine hỗ trợ, nhưng hiện chỉ shell desktop (Windows) gọi `adopt` khi tắt tiếng Việt. Android, iOS, Linux và macOS chỉ mở lại từ khi bật tiếng Việt.
 - Chi phí: khi tiếng Việt đang bật, `adopt` không duyệt bảng chữ tắt. Nó chỉ chạy khi Backspace lùi vào từ đã xong, nên đường gõ thường không tốn thêm.
@@ -147,6 +147,7 @@ Khi tiếng Việt đang bật, `adopt` nhận mọi từ, kể cả khi gõ t�
 
 ### Giới hạn đã biết
 
+- Từ có dạng trên màn hình đã là một âm tiết Việt thì gõ tiếp vẫn có thể bị đặt dấu: `tax␣` ⌫ `es` ra `tães`, `ex␣` ⌫ `ample` ra `ẽample`, `test␣` ⌫ `s` ra `tets`, `task` gõ thường ra `ták`. Phím thô mất khi từ được chốt, nên mở lại chỉ còn chữ đang hiện (`tã`, `ẽ`, `tét`) và không phục hồi về tiếng Anh được như khi gõ liền.
 - Chỉ khớp chữ đang hiện. Chữ tắt lưu dạng phím thô (`ddc`, màn hình hiện `đc`) không sửa được theo cách này.
 - Chữ tắt dài hơn cửa sổ nhìn lại của nền tảng không sửa được: Android và macOS chỉ đọc 12 ký tự trước con trỏ.
 - Phần nhớ 256 byte của desktop rộng hơn 64 byte cũ, nên nếu app tự sửa chữ mà hook không thấy (Word AutoCorrect đổi `dont` thành `don't`), phần nhớ lệch xa hơn. Rủi ro này có từ trước và vẫn được chặn bằng mọi sự kiện gọi `CommittedTail::clear` (click, phím mũi tên, đổi focus).
@@ -159,7 +160,7 @@ Khi tiếng Việt đang bật, `adopt` nhận mọi từ, kể cả khi gõ t�
 
 - `crates/funput-engine/tests/adopt.rs`: khi tiếng Việt bật, mọi từ được mở lại, kể cả chữ không phải chữ tắt (`ctx`, `hello`, `kx`) và khi tắt gõ tắt (`cts` mở lại, Space không bung). Chữ tắt đúng thì bung (`k`; `cts` rồi `g`). `cTs` mở lại nhưng không bung; tắt smart case thì `Cts` không bung, `cts` rồi `g` bung. Từ chối rỗng, dấu cách, dấu câu và chữ số đầu (`500`). Chế độ tiếng Anh chỉ nhận đầu chữ tắt khi bật gõ tắt tiếng Anh. Chữ tắt vừa bị hoàn tác vẫn giữ nguyên khi mở lại.
 - `crates/funput-desktop/src/shell/tests.rs` (qua `ShellState` thật): sửa chữ tắt ở chế độ tiếng Anh; `d␣` ⌫ `d` ra `đ` khi bảng có `dc`.
-- `tests/alloc_budget.rs`: `adopt("chào")` và `adopt("Cts")` nằm trong ngân sách vì buffer được đổ tại chỗ. Khi tiếng Việt bật, `adopt` không kiểm âm tiết và không duyệt bảng. Duyệt bảng không cấp phát, nên ngân sách không bắt được hồi quy đó.
+- `tests/alloc_budget.rs`: khi tiếng Việt bật, `adopt("chào")` và `adopt("Cts")` không cấp phát lần nào, vì không kiểm âm tiết, không duyệt bảng và buffer được đổ tại chỗ. Khi tắt tiếng Việt, `adopt("Cts")` duyệt bảng và chỉ được phép đúng 1 lần cấp phát (hạ chữ thường để tra).
 - `crates/funput-desktop/tests/retone.rs`: `ctss␣` ⌫⌫ `g␣` → `cơm tấm Sài Gòn␣`; `Ctss␣` → `Cơm tấm Sài Gòn␣`; `ctsgx␣` ⌫⌫ Space bung; xóa lùi qua 160 byte `abc abc …` về chữ tắt rồi sửa vẫn bung (test này hỏng với 64 byte cũ); `hello␣` ⌫ `s` vẫn ra `hellos`.
 - Không chạy differential: `adopt` chỉ chạy khi Backspace lùi vào từ đã xong, đường gõ thường không đi qua.
 
