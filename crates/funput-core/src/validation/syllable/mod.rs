@@ -68,15 +68,13 @@ pub fn is_bare_shaped_vowel(buffer: &str) -> bool {
     chars.next().is_none() && shape_on_vowel(vowel).is_some()
 }
 
-/// Returns true if a committed `buffer` may be re-opened as a live composition
-/// (`Engine::adopt`, after Backspace puts the caret back on it).
+/// Whether `buffer` is a syllable that can still take a mark.
 ///
 /// Looser than [`is_complete_syllable`] in exactly one place: a syllable still
 /// **awaiting a diacritic** counts — a missing tone (`chuc` + `s` → `chúc`), a
 /// missing vowel shape (`dien` + `e` → `diên`), or both (`nuoc` + `w` → `nươc`).
-/// Those words are the whole point of re-opening: they are what the engine itself
-/// leaves on screen when the user commits before finishing the word. Still strict
-/// enough to keep English words and URLs literal (`hello`, `text`, `tẽt`, `die`).
+/// The nặng-rescue path uses this. Re-opening a committed word is `Engine::adopt`,
+/// which takes any word while Vietnamese is on.
 pub fn is_reopenable_syllable(buffer: &str) -> bool {
     SyllableRules::STANDARD.is_reopenable_syllable(buffer)
 }

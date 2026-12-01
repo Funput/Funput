@@ -33,9 +33,10 @@ ComposePlan Composer::backspaceOutsideWord() {
     // Note this repair cannot convict a client afterwards. It carries no text, so
     // "dropped" reads as the unchanged document, which is the silent-client signature.
     // A client that refuses it will simply appear to ignore Backspace.
-    // Still recorded: seeing it land keeps `inSync`, so the next ⌫ stays here too.
-    // Unrecorded, ⌫⌫ over `gox ` handed the `x` to the app, Chrome dropped the repair
-    // after it, and re-toning `go` wrote `goõ`.
+    // Still recorded: seeing it land keeps `inSync`, so a further ⌫ over committed
+    // text stays here too (a word the engine refuses, such as `v1.2`). `gox ` no
+    // longer needs it: `gox` re-opens after the first ⌫, and the second is a delete
+    // inside a live word, which the app performs as for any word being typed.
     if (!nonPreedit_.on || !nonPreedit_.inSync || nonPreedit_.selectionLive ||
         nonPreedit_.document.predicted().empty()) {
         // Handed to the app, but still journaled: the one-character deletion it is
@@ -99,8 +100,8 @@ bool Composer::adoptWordBeforeBackspace() {
 
     std::string word;
     for (size_t i = start; i < chars.size(); ++i) appendUtf8(word, chars[i]);
-    // The engine takes only a Vietnamese syllable or the start of a gõ tắt trigger,
-    // which is what keeps other English words and URLs literal.
+    // While Vietnamese is on, the engine re-opens any word. A space, punctuation,
+    // or a leading digit is still refused.
     if (!handle_.adopt(word)) return false;
     // The repair this arms is the one a client like Chrome's address bar drops.
     nonPreedit_.justAdopted = true;

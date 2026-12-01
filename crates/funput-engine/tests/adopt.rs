@@ -4,7 +4,7 @@
 //! next keystroke retones it instead of typing a literal letter.
 
 use funput_core::{ExtraOnsets, InputMethod, SyllableRules};
-use funput_engine::Engine;
+use funput_engine::{Action, Engine};
 
 fn engine(method: InputMethod) -> Engine {
     let mut engine = Engine::new();
@@ -123,16 +123,23 @@ fn a_reopened_word_edits_exactly_like_a_live_one() {
     }
 }
 
-/// Anything that is not a Vietnamese syllable is refused, so English words and URLs
-/// never silently become editable. `die` is the near miss: no Vietnamese rhyme is
-/// spelled `ie`, however many diacritics you add.
+/// A space or punctuation means the host handed over more than one word.
 #[test]
-fn refuses_text_that_is_not_a_syllable() {
+fn text_that_is_not_a_single_word_is_refused() {
     let mut engine = engine(InputMethod::Telex);
-    for text in ["", "text", "tẽt", "hello", "die", "funput.app", "chào bạn"] {
+    for text in ["", "funput.app", "chào bạn"] {
         assert!(!engine.adopt(text), "should not adopt {text:?}");
         assert_eq!(engine.buffer(), "", "buffer must stay empty after refusing");
     }
+}
+
+/// Backspace re-opens an English word so the next letters continue it.
+#[test]
+fn an_english_word_reopens_for_more_letters() {
+    let mut engine = engine(InputMethod::Telex);
+    assert!(engine.adopt("side"));
+    type_into(&mut engine, "bar");
+    assert_eq!(engine.buffer(), "sidebar");
 }
 
 #[test]
@@ -171,17 +178,18 @@ fn boundary_after_editing_keeps_the_vietnamese_form() {
     assert_eq!(committed, "cháo ");
 }
 
-/// A word only the widened spelling admits re-opens only while it is admitted.
+/// Re-opening no longer asks the spelling rules: text already on screen comes back,
+/// and a tone still lands on it when the widened rules accept the onset.
 #[test]
-fn adopt_follows_the_syllable_rules() {
+fn adopt_reopens_text_the_spelling_rules_would_refuse() {
     let mut native = engine(InputMethod::Telex);
-    assert!(!native.adopt("zô"));
+    assert!(native.adopt("zô"));
+    assert!(native.adopt("food"));
 
     let mut widened = engine(InputMethod::Telex);
     widened.update_config(|config| {
         config.syllable_rules = SyllableRules::STANDARD.with_extra_onsets(ExtraOnsets::ZFWJ);
     });
-    assert!(!widened.adopt("food"));
     assert!(widened.adopt("zô"));
     widened.process_char('s');
     assert_eq!(widened.buffer(), "zố");
@@ -212,15 +220,19 @@ fn adopts_a_whole_shortcut_trigger() {
     assert_eq!(engine.process_char(' ').output, "cơm tấm Sài Gòn ");
 }
 
-/// `starts_with` runs from the trigger's side: a word re-opens when a trigger begins
-/// with it, never because it begins with a trigger.
+/// A one-letter trigger expands only when the re-opened word is that letter.
+/// `kx` and `x` come back as words and stay as typed.
 #[test]
-fn a_one_letter_trigger_reopens_only_itself() {
+fn a_one_letter_trigger_expands_only_itself() {
     let mut engine = engine_with_trigger("k");
     assert!(engine.adopt("k"));
+    assert_eq!(engine.process_char(' ').output, "cơm tấm Sài Gòn ");
     assert!(engine.adopt("K"));
-    assert!(!engine.adopt("kx"));
-    assert!(!engine.adopt("x"));
+    assert_eq!(engine.process_char(' ').output, "Cơm tấm Sài Gòn ");
+    assert!(engine.adopt("kx"));
+    assert_eq!(engine.process_char(' ').action, Action::None);
+    assert!(engine.adopt("x"));
+    assert_eq!(engine.process_char(' ').action, Action::None);
 }
 
 #[test]
@@ -238,7 +250,8 @@ fn a_trigger_spelled_in_vietnamese_reopens_from_its_screen_form() {
 fn a_trigger_stored_as_keys_is_not_matched_by_its_screen_form() {
     let mut engine = engine(InputMethod::Telex);
     engine.add_shortcut("ddc", "được");
-    assert!(!engine.adopt("đc"));
+    assert!(engine.adopt("đc"));
+    assert_eq!(engine.process_char(' ').action, Action::None);
 }
 
 #[test]
@@ -279,10 +292,11 @@ fn text_with_a_word_boundary_is_not_reopened_for_a_trigger() {
 }
 
 #[test]
-fn refuses_a_word_no_trigger_starts_with() {
+fn a_word_that_is_not_a_trigger_reopens_without_expanding() {
     let mut engine = engine_with_trigger("ctsg");
     for text in ["ctx", "ctsgx", "hello"] {
-        assert!(!engine.adopt(text), "should not adopt {text:?}");
+        assert!(engine.adopt(text), "should adopt {text:?}");
+        assert_eq!(engine.process_char(' ').action, Action::None, "{text}");
     }
 }
 
@@ -294,12 +308,16 @@ fn a_trigger_start_follows_smart_case() {
     assert!(smart.adopt("Cts"));
     assert!(smart.adopt("CTS"));
     assert!(smart.adopt("CTs"));
-    assert!(!smart.adopt("cTs"));
+    assert!(smart.adopt("cTs"));
+    assert_eq!(smart.process_char(' ').action, Action::None);
 
     let mut exact = engine_with_trigger("ctsg");
     exact.update_config(|config| config.shortcut_smart_case = false);
-    assert!(!exact.adopt("Cts"));
+    assert!(exact.adopt("Cts"));
+    assert_eq!(exact.process_char(' ').action, Action::None);
     assert!(exact.adopt("cts"));
+    exact.process_char('g');
+    assert_eq!(exact.process_char(' ').output, "cơm tấm Sài Gòn ");
 }
 
 /// A trigger stored in capitals re-opens from any clean case of its start, and the
@@ -316,15 +334,20 @@ fn a_trigger_stored_in_capitals_reopens_from_any_case() {
 
     let mut exact = engine_with_trigger("TP");
     exact.update_config(|config| config.shortcut_smart_case = false);
+    assert!(exact.adopt("t"));
+    exact.process_char('P');
+    assert_eq!(exact.process_char(' ').action, Action::None);
     assert!(exact.adopt("T"));
-    assert!(!exact.adopt("t"));
+    exact.process_char('P');
+    assert_eq!(exact.process_char(' ').output, "cơm tấm Sài Gòn ");
 }
 
 #[test]
 fn a_trigger_start_is_refused_while_shortcuts_are_off() {
     let mut engine = engine_with_trigger("ctsg");
     engine.update_config(|config| config.shortcuts_enabled = false);
-    assert!(!engine.adopt("cts"));
+    assert!(engine.adopt("cts"));
+    assert_eq!(engine.process_char(' ').action, Action::None);
 }
 
 /// English mode re-opens a trigger start only while gõ tắt runs in English too, and

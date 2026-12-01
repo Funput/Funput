@@ -94,9 +94,9 @@ TEST_CASE("identical consecutive edits cannot confirm a stale reading") {
     late.type("goxx ");
     REQUIRE(late.document() == "gox ");
     CHECK_FALSE(late.pressBackspace());
-    CHECK_FALSE(late.adopted()); // `gox` is not a syllable
+    CHECK(late.adopted()); // `gox` is a word, so it re-opens
     CHECK_FALSE(late.pressBackspace());
-    CHECK(late.adopted()); // `go`, which is exactly what the document holds
+    CHECK_FALSE(late.adopted()); // already composing: this Backspace shortens it
     CHECK_FALSE(late.pressBackspace()); // inside the re-opened word: the app deletes
     REQUIRE(late.document() == "g");
 

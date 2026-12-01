@@ -104,21 +104,18 @@ fn assert_within_budget(label: &str, engine: &mut Engine) {
     assert_counts_within_budget(label, TELEX_TEXT, allocs, bytes);
 }
 
-/// Re-opening a committed word (Android's Backspace path) costs one small allocation
-/// per call, and only that one.
+/// Re-opening a committed word (the Backspace path on every platform) allocates
+/// nothing while Vietnamese is on.
 ///
-/// Measured: 1 alloc / 8 B, entirely from the `is_complete_syllable` gate — its
-/// `toneless_rhyme` builds the rhyme string, the one allocation `funput-core`'s
-/// validation makes. The engine already pays it once per word boundary, and `adopt`
-/// runs once per Backspace-onto-a-word, so it is proportionate. The point of the
-/// budget is the *rest*: seeding buffer/keys/vn_form must stay in-place refills, so
-/// swapping them for `to_string()` (three more allocations) trips this.
-const MAX_ADOPT_ALLOCS_PER_CALL: usize = 1;
+/// `adopt` checks no syllable and walks no gõ tắt table there; it only refills
+/// buffer/keys/vn_form in place. Swapping those refills for `to_string()` (three
+/// allocations) trips this.
+const MAX_ADOPT_ALLOCS_PER_CALL: usize = 0;
 
-/// The start of a gõ tắt trigger re-opens through the same call (`Cts` for `ctsg`):
-/// the syllable gate refuses it, then folding its case to look it up in the table is
-/// one more copy. Walking the table must not add any.
-const MAX_TRIGGER_ADOPT_ALLOCS_PER_CALL: usize = 2;
+/// With Vietnamese off, `adopt` takes only the start of a gõ tắt trigger (`Cts` for
+/// `ctsg`), so it walks the table. Folding a re-cased word to look it up is the one
+/// copy allowed; walking the table must not add any.
+const MAX_ENGLISH_ADOPT_ALLOCS_PER_CALL: usize = 1;
 
 fn assert_adopt_within_budget(engine: &mut Engine, word: &str, budget: usize) {
     engine.clear();
@@ -170,7 +167,10 @@ fn keystroke_alloc_budget() {
     });
     assert_adopt_within_budget(&mut engine, "chào", MAX_ADOPT_ALLOCS_PER_CALL);
     engine.add_shortcut("ctsg", "cơm tấm Sài Gòn");
-    assert_adopt_within_budget(&mut engine, "Cts", MAX_TRIGGER_ADOPT_ALLOCS_PER_CALL);
+    assert_adopt_within_budget(&mut engine, "Cts", MAX_ADOPT_ALLOCS_PER_CALL);
+    engine.set_enabled(false);
+    assert_adopt_within_budget(&mut engine, "Cts", MAX_ENGLISH_ADOPT_ALLOCS_PER_CALL);
+    engine.set_enabled(true);
     engine.remove_shortcut("ctsg");
     pairs::assert_paired_allocations(&mut engine);
     shortcut::assert_shortcut_expansion_within_budget(&mut engine);

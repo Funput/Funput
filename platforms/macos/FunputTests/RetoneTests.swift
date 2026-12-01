@@ -115,11 +115,13 @@ final class RetoneTests: XCTestCase {
         XCTAssertEqual(composer.buffer(), "cháo")
     }
 
-    func testTheEngineRefusesAWordThatIsNotVietnamese() {
+    func testTheEngineReopensAnEnglishWord() {
         let composer = FunputComposer()
         composer.apply(ComposerConfiguration())
 
-        XCTAssertNil(Retone.plan(document: FakeDocument("hello "), adopt: composer.adopt))
-        XCTAssertEqual(composer.buffer(), "")
+        let plan = Retone.plan(document: FakeDocument("hello "), adopt: composer.adopt)
+
+        XCTAssertEqual(plan?.word, "hello")
+        XCTAssertEqual(composer.buffer(), "hello")
     }
 }

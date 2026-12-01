@@ -52,8 +52,8 @@ internal interface VietnameseEngine : AutoCloseable {
 
     /**
      * Re-opens an already-committed [word] as the live composition so the next
-     * keystroke edits it. Returns false unless the word is a Vietnamese syllable or the
-     * start of a gõ tắt trigger; the caller must then leave the document alone.
+     * keystroke edits it. While Vietnamese is on, any word is taken except a space,
+     * punctuation, or a leading digit. The caller leaves the document alone on false.
      */
     fun adopt(word: String): Boolean
     fun process(codePoint: Int): String

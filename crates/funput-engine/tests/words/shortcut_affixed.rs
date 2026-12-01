@@ -119,10 +119,12 @@ fn undo_puts_the_suffix_back() {
     assert_eq!(doc.text(), "ct;");
 }
 
-/// A host re-opens only the word behind the caret, never the symbols in front of
-/// it, so Backspace into a prefixed trigger leaves it committed (a known limit).
+/// Backspace re-opens the letters. The symbol in front stays glued, so the
+/// prefixed trigger does not expand without that symbol.
 #[test]
-fn a_prefixed_trigger_is_not_reopened_without_its_prefix() {
+fn a_prefixed_trigger_reopens_without_expanding() {
     let mut engine = engine_with(&[(";ctsg", "cơm tấm Sài Gòn")]);
-    assert!(!engine.adopt_after("cts", Some(';')));
+    assert!(engine.adopt_after("cts", Some(';')));
+    engine.process_char('g');
+    assert_eq!(engine.process_char(' ').action, funput_engine::Action::None);
 }

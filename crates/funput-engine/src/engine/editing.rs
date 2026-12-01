@@ -8,14 +8,15 @@ impl Engine {
     /// keystroke edits it — the host uses this when the caret lands back on a word
     /// (Android: Backspace over the space after `chào`, then `s` gives `cháo`).
     ///
-    /// Returns whether `text` was taken. A Vietnamese syllable is — including one
-    /// still missing a diacritic, whether the tone its stop coda requires (`chuc` +
-    /// `s` → `chúc`) or its vowel shape (`dien` + `e` → `diên`), which is how a word
-    /// looks when the user commits it before finishing it. So is the start of a gõ
-    /// tắt trigger, even in English mode when gõ tắt runs there: a trigger mistyped
-    /// before Space can be finished (`ctss` + Space, ⌫⌫, `g` + Space → `ctsg`).
-    /// Other English words and URLs never become editable; the host should leave the
-    /// document untouched when this is `false`.
+    /// Returns whether `text` was taken. While Vietnamese is on, any word is: a
+    /// syllable (`chuc` + `s` → `chúc`, `dien` + `e` → `diên`), an English word the
+    /// user is still fixing (`side` + `bar` → `sidebar`), or the start of a gõ tắt
+    /// trigger (`ctss` + Space, ⌫⌫, `g` + Space → `ctsg`). Tone and shape keys still
+    /// mark only a real syllable, so `hello` + `s` stays `hellos`, while a
+    /// near-syllable such as `die` + `e` becomes `diê`. A space, a punctuation mark,
+    /// or a leading digit means this is not a word to edit, and it is refused. With
+    /// Vietnamese off, only the start of a gõ tắt trigger is taken, and only while gõ
+    /// tắt runs in English.
     ///
     /// The raw keystrokes that produced `text` are gone, so they are seeded from the
     /// text itself — the same state `on_backspace` leaves behind. Composition only
@@ -37,17 +38,20 @@ impl Engine {
     pub fn adopt_after(&mut self, text: &str, before: Option<char>) -> bool {
         shortcut_undo::reopened(&mut self.session, text);
         let session = &self.session;
-        let takes = !text.is_empty()
-            && (session.enabled && session.config.syllable_rules.is_reopenable_syllable(text)
-                || (session.enabled || session.english_shortcuts())
-                    && boundary::starts_a_trigger(session, text));
+        // A space or a punctuation mark splits words on screen, so the host never
+        // hands one over. While Vietnamese is on, the word itself needs no syllable
+        // check: the next key still goes through composition, which marks a tone only
+        // on a real syllable. English mode keeps the old gate, so a trigger can be
+        // finished and an ordinary word stays put.
+        let word = !text.is_empty()
+            && !text.starts_with(|c: char| c.is_ascii_digit())
+            && !text.chars().any(boundary::is_english_boundary);
+        let takes = word
+            && (session.enabled
+                || session.english_shortcuts() && boundary::starts_a_trigger(session, text));
         if !takes {
             return false;
         }
-        // clear() + push_str refills the session strings in place, so seeding them
-        // costs nothing. The syllable check above builds a rhyme string, the same one
-        // every word boundary already pays; only a non-syllable walks the shortcut
-        // table, and only a re-cased one (`Cts`) pays one more copy to fold its case.
         self.session.clear();
         // The raw keys are being invented from the text, so there is no touch behind
         // them: the word stays out of typo correction until the user starts a new one.
