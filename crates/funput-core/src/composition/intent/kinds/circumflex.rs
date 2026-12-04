@@ -1,5 +1,6 @@
 use crate::ComposeOptions;
 use crate::composition::replace_char_at;
+use crate::composition::uo_horn::circumflex_uo;
 use crate::input_method::telex::tone_from_key;
 use crate::orthography::reposition_existing_tone;
 use crate::unicode::marks::Tone;
@@ -25,7 +26,13 @@ pub(crate) fn resolve(
     }
 
     let mut text = String::with_capacity(buffer.len() + 2);
-    candidate::build(&mut text, buffer, target, None);
+    // The `ơ` of an `ươ` pair takes the mũ together with its `ư`: `rười` + `o`
+    // → `ruồi`, never the misspelled `rưồi`.
+    let horned = shape_on_vowel(target.vowel) == Some(VowelShape::Horn);
+    match horned.then(|| circumflex_uo(buffer)).flatten() {
+        Some(swapped) => text = swapped,
+        None => candidate::build(&mut text, buffer, target, None),
+    }
     // The new mũ makes the shaped vowel the tonal nucleus, so a tone already
     // placed on another vowel has to follow it: `duỵ` + `et` + `e` → `duyệt`,
     // not `duỵêt`. Without the move the candidate is also mis-spelled and would
