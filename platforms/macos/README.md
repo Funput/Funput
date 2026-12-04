@@ -299,6 +299,11 @@ DRY_RUN=1 ./scripts/release.sh   # ký ad-hoc, bỏ qua notarize — thử pipel
 > input method của macOS có thể từ chối. Script cũng tự `lsregister` + `TISRegisterInputSource` để
 > nguồn nhập hiện ra ngay, không cần đăng xuất.
 
+Icon của Funput trong menu nguồn nhập (`Funput/MenuIcon.tiff`) được vẽ từ logo đơn sắc
+[`assets/svg/funput_logo_mono.svg`](../../assets/svg/funput_logo_mono.svg). Đổi logo thì chạy
+[`scripts/render-menu-icon.sh`](scripts/render-menu-icon.sh) rồi commit file `.tiff` mới. macOS
+cache icon nguồn nhập, nên phải đăng xuất rồi đăng nhập lại mới thấy icon mới.
+
 Giới hạn kích thước file Swift: **150 dòng/file**, tối đa **5 file/thư mục tính năng** —
 [`scripts/check-swift-loc.sh`](scripts/check-swift-loc.sh), và CI có gác cổng này.
 
