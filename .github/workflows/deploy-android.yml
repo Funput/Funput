@@ -121,9 +121,10 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" "platforms;android-37.1" "ndk;29.0.14206865"
 
-      # build-rust-jni.sh cross-compiles funput-jni for both ABIs from inside Gradle.
+      # build-rust-jni.sh cross-compiles funput-jni for every ABI in buildSrc's
+      # RustAndroidTargets.kt from inside Gradle.
       - name: Rust Android targets
-        run: rustup target add aarch64-linux-android x86_64-linux-android
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
@@ -206,6 +207,11 @@ jobs:
 
       # Use the symbols from this exact AAB, including generated Rust JNI libraries.
       # A separate Gradle symbols output can be stale after an IDE/incremental build.
+      #
+      # Every ABI the bundle packages must carry the engine and its symbols. The ABIs
+      # are read from the bundle, not listed here: a device whose ABI has other native
+      # libraries but not libfunput_jni.so installs and then crashes as soon as the
+      # keyboard starts (issue #828, 32-bit Redmi 9A).
       - name: Prepare native debug symbols
         run: |
           python3 - <<'PY'
@@ -216,15 +222,26 @@ jobs:
           output = bundle.with_name("native-debug-symbols.zip")
           prefix = "BUNDLE-METADATA/com.android.tools.build.debugsymbols/"
           with ZipFile(bundle) as source:
+              names = source.namelist()
               symbols = {
                   name.removeprefix(prefix): source.read(name)
-                  for name in source.namelist()
+                  for name in names
                   if name.startswith(prefix) and not name.endswith("/")
               }
-          for abi in ("arm64-v8a", "x86_64"):
+          abis = {
+              name.split("/")[2]
+              for name in names
+              if name.startswith("base/lib/") and name.endswith(".so")
+          }
+          if not abis:
+              raise SystemExit("AAB packages no native libraries")
+          for abi in sorted(abis):
+              if f"base/lib/{abi}/libfunput_jni.so" not in names:
+                  raise SystemExit(f"AAB packages {abi} without libfunput_jni.so")
               name = f"{abi}/libfunput_jni.so.sym"
               if not symbols.get(name):
                   raise SystemExit(f"Missing native symbols in AAB: {name}")
+          print(f"Native ABIs: {', '.join(sorted(abis))}")
           with ZipFile(output, "w", ZIP_DEFLATED) as archive:
               for name, data in sorted(symbols.items()):
                   archive.writestr(name, data)

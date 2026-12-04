@@ -232,7 +232,7 @@ ABI cần build:
 
 - `arm64-v8a`: bắt buộc.
 - `x86_64`: emulator và test CI.
-- `armeabi-v7a`: tùy quyết định hỗ trợ thiết bị 32-bit.
+- `armeabi-v7a`: bắt buộc. Máy giá rẻ như Redmi 9A chạy Android 32-bit (issue #828).
 
 ### 8.2. API Kotlin đề xuất
 
