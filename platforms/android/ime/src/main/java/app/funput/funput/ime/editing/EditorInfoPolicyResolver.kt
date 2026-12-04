@@ -4,11 +4,12 @@ import android.text.InputType
 import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import app.funput.funput.ime.editing.correction.policy.CorrectionFieldPolicy
+import app.funput.funput.ime.editing.field.SearchFieldInputType
 
 /** Converts Android editor flags into one immutable runtime policy. */
 internal object EditorInfoPolicyResolver {
     fun resolve(info: EditorInfo): EditorInfoPolicy = resolve(
-        inputType = info.inputType,
+        declaredInputType = info.inputType,
         imeOptions = info.imeOptions,
         actionLabel = info.actionLabel,
         actionId = info.actionId,
@@ -16,12 +17,13 @@ internal object EditorInfoPolicyResolver {
     )
 
     internal fun resolve(
-        inputType: Int,
+        declaredInputType: Int,
         imeOptions: Int,
         actionLabel: CharSequence? = null,
         actionId: Int = 0,
         packageName: String? = null,
     ): EditorInfoPolicy {
+        val inputType = SearchFieldInputType.normalize(declaredInputType, imeOptions)
         val editorMode = EditorInfoKeyboardModeResolver.resolve(inputType)
         val isText = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
         val variation = inputType and InputType.TYPE_MASK_VARIATION
