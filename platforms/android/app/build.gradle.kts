@@ -1,3 +1,4 @@
+import app.funput.build.rustAndroidAbis
 import java.util.Properties
 
 plugins {
@@ -33,6 +34,11 @@ android {
         versionName = providers.gradleProperty("funput.versionName").orNull ?: "1.2026.70"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Dependencies ship native libraries for more ABIs than the engine. Package
+        // only the ABIs that carry libfunput_jni.so, so no device installs without it.
+        ndk {
+            abiFilters += rustAndroidAbis
+        }
     }
 
     // Release signing is read from keystore.properties (git-ignored). When the file is

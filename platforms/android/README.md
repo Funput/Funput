@@ -56,7 +56,7 @@
 | | |
 |---|---|
 | **Hệ điều hành tối thiểu** | **Android 8.0 (Oreo, API 26)** trở lên |
-| **Thiết bị** | Điện thoại và máy tính bảng · `arm64-v8a` và `x86_64` |
+| **Thiết bị** | Điện thoại và máy tính bảng · `arm64-v8a`, `armeabi-v7a` và `x86_64` |
 | **Cài đặt** | Miễn phí trên [Google Play](https://play.google.com/store/apps/details?id=app.funput.funput) |
 
 > [!IMPORTANT]
@@ -183,7 +183,7 @@ EN có trong code nhưng chưa kiểm chứng ASR. Xem [hướng dẫn và quy�
 ## Giới hạn đã biết
 
 - **Chưa có công cụ Chuyển mã.** Đổi bảng mã hiện chỉ có trên bản desktop.
-- **Chỉ `arm64-v8a` và `x86_64`.** Máy 32-bit không nằm trong phạm vi hỗ trợ.
+- **Không có bản x86 32-bit.** Máy ARM 32-bit (`armeabi-v7a`) được hỗ trợ; máy x86 32-bit sẽ không cài được.
 
 ## Gỡ cài đặt
 
@@ -269,11 +269,11 @@ Mở thư mục này bằng Android Studio bản stable mới nhất, hoặc ch�
 ./gradlew :app:assembleDebug
 ```
 
-Gradle sẽ cross-compile `funput-jni` cho `arm64-v8a` và `x86_64`. Cài thư viện chuẩn Rust tương
-ứng một lần:
+Gradle sẽ cross-compile `funput-jni` cho `arm64-v8a`, `armeabi-v7a` và `x86_64`. Cài thư viện
+chuẩn Rust tương ứng một lần:
 
 ```bash
-rustup target add aarch64-linux-android x86_64-linux-android
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 ```
 
 | | |

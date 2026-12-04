@@ -1,15 +1,13 @@
 import app.funput.build.BuildRustJniTask
 import app.funput.build.BuildLexiconTask
+import app.funput.build.rustAndroidAbis
+import app.funput.build.rustAndroidTargets
 
 plugins {
     alias(libs.plugins.android.library)
 }
 
 val rustWorkspace = rootProject.projectDir.resolve("../..")
-val rustTargets = mapOf(
-    "Arm64" to ("aarch64-linux-android" to "arm64-v8a"),
-    "X8664" to ("x86_64-linux-android" to "x86_64"),
-)
 
 android {
     namespace = "app.funput.funput.ime"
@@ -25,7 +23,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
         ndk {
-            abiFilters += setOf("arm64-v8a", "x86_64")
+            abiFilters += rustAndroidAbis
         }
     }
 
@@ -66,14 +64,14 @@ androidComponents.onVariants { variant ->
     }
     variant.sources.assets?.addGeneratedSourceDirectory(lexicon, BuildLexiconTask::outputDirectory)
     val profile = if (variant.buildType == "release") "release" else "debug"
-    rustTargets.forEach { (targetName, target) ->
+    rustAndroidTargets.forEach { target ->
         val task = tasks.register<BuildRustJniTask>(
-            "buildRust${targetName}${variant.name.replaceFirstChar(Char::uppercase)}",
+            "buildRust${target.taskSuffix}${variant.name.replaceFirstChar(Char::uppercase)}",
         ) {
             group = "build"
-            description = "Builds funput-jni for ${target.second} ($profile)."
-            rustTarget.set(target.first)
-            abi.set(target.second)
+            description = "Builds funput-jni for ${target.abi} ($profile)."
+            rustTarget.set(target.rustTriple)
+            abi.set(target.abi)
             cargoProfile.set(profile)
             ndkVersion.set(android.ndkVersion)
             buildScript.set(rootProject.layout.projectDirectory.file("scripts/build-rust-jni.sh"))

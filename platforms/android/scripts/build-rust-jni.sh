@@ -26,6 +26,10 @@ case "$target" in
     aarch64-linux-android)
         export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$toolchain_dir/bin/aarch64-linux-android26-clang"
         ;;
+    armv7-linux-androideabi)
+        # The NDK names its 32-bit ARM clang `armv7a-`, unlike Rust's `armv7-`.
+        export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$toolchain_dir/bin/armv7a-linux-androideabi26-clang"
+        ;;
     x86_64-linux-android)
         export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$toolchain_dir/bin/x86_64-linux-android26-clang"
         ;;

@@ -645,9 +645,9 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" "platforms;android-37.1" "ndk;29.0.14206865"
 
-      # build-rust-jni.sh cross-compiles for both ABIs in ime/build.gradle.kts.
+      # build-rust-jni.sh cross-compiles for every ABI in buildSrc's RustAndroidTargets.kt.
       - name: Rust Android targets
-        run: rustup target add aarch64-linux-android x86_64-linux-android
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
       - uses: Swatinem/rust-cache@v2
 
@@ -668,7 +668,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Assemble (cross-compiles funput-jni for both ABIs)
+      - name: Assemble (cross-compiles funput-jni for every ABI)
         run: ./gradlew assembleDebug --console=plain
 
       - name: Verify packaged dictionary, notice and JNI ABIs
