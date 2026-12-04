@@ -8,4 +8,6 @@ Minimal JNI boundary between Funput's Android IME and `funput-engine`.
   are safe no-ops.
 - Each text key crosses JNI once and returns only the short composition buffer.
 
-The Android Gradle build produces `arm64-v8a` and `x86_64` shared libraries.
+The Android Gradle build produces `arm64-v8a`, `armeabi-v7a` and `x86_64` shared
+libraries; the ABI list lives in
+`platforms/android/buildSrc/src/main/kotlin/app/funput/build/RustAndroidTargets.kt`.

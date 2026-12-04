@@ -668,7 +668,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Assemble (cross-compiles funput-jni for both ABIs)
+      - name: Assemble (cross-compiles funput-jni for every ABI)
         run: ./gradlew assembleDebug --console=plain
 
       - name: Verify packaged dictionary, notice and JNI ABIs
