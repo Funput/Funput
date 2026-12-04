@@ -114,6 +114,22 @@ conw	cơn
 anw	ăn
 duocwjd	được
 nguoiwf	người
+# --- Switching `uô` <-> `ươ` after the other mark is already typed (#801) ---
+ruooixw	rưỡi
+ruooiwx	rưỡi
+ruooiw	rươi
+muoonw	mươn
+luoonw	lươn
+thuoongfw	thường
+ruowifo	ruồi
+ruowiof	ruồi
+tuowio	tuôi
+ruowngo	ruông
+muowno	muôn
+uowngso	uống
+ruooiwo	ruôi
+ruowiow	rươi
+quoocsw	quớc
 # --- Literal / revert (non-Vietnamese kept verbatim) ---
 file	file
 from	from

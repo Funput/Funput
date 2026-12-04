@@ -1,5 +1,5 @@
 use crate::unicode::marks::{is_vowel, vowel_stem};
-use crate::unicode::shapes::{VowelShape, shape_on_vowel};
+use crate::unicode::shapes::{VowelShape, base_vowel, shape_on_vowel};
 
 fn plain_stem(ch: char, base: char) -> bool {
     if ch.eq_ignore_ascii_case(&base) {
@@ -11,13 +11,45 @@ fn plain_stem(ch: char, base: char) -> bool {
 
 /// Adjacent unshaped `uo`, allowing either vowel to already carry a tone.
 pub(crate) fn uo_pair_in_vowel_cluster(buffer: &str) -> Option<(usize, usize)> {
+    pair_in_vowel_cluster(buffer, |u| plain_stem(u, 'u'), |o| plain_stem(o, 'o'))
+}
+
+/// Adjacent `u` + `ô` (`ruỗi`, `muôn`): the pair a horn key turns into `ươ`.
+pub(super) fn circumflexed_uo_pair(buffer: &str) -> Option<(usize, usize)> {
+    pair_in_vowel_cluster(
+        buffer,
+        |u| plain_stem(u, 'u'),
+        |o| shaped_stem(o, 'o', VowelShape::Circumflex),
+    )
+}
+
+/// Adjacent `ư` + `ơ` (`rưỡi`, `mươn`): the pair a mũ key turns into `uô`.
+pub(super) fn horned_uo_pair(buffer: &str) -> Option<(usize, usize)> {
+    pair_in_vowel_cluster(
+        buffer,
+        |u| shaped_stem(u, 'u', VowelShape::Horn),
+        |o| shaped_stem(o, 'o', VowelShape::Horn),
+    )
+}
+
+fn shaped_stem(ch: char, base: char, shape: VowelShape) -> bool {
+    shape_on_vowel(ch) == Some(shape)
+        && base_vowel(ch).is_some_and(|stem| stem.eq_ignore_ascii_case(&base))
+}
+
+/// Char indices of the first adjacent `u`/`o` pair in the leading vowel cluster.
+fn pair_in_vowel_cluster(
+    buffer: &str,
+    is_u: impl Fn(char) -> bool,
+    is_o: impl Fn(char) -> bool,
+) -> Option<(usize, usize)> {
     let mut in_cluster = false;
     let mut previous = None;
     for (index, ch) in buffer.chars().enumerate() {
         if is_vowel(ch) {
             if let Some((u_index, u)) = previous
-                && plain_stem(u, 'u')
-                && plain_stem(ch, 'o')
+                && is_u(u)
+                && is_o(ch)
             {
                 return Some((u_index, index));
             }

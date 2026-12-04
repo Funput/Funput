@@ -6,7 +6,7 @@
 //! `Vec<char>` collections.
 
 use crate::composition::replace_char_at;
-use crate::composition::uo_horn::{apply_uo_compound, uo_pair_in_vowel_cluster};
+use crate::composition::uo_horn::{reshape_pair, uo_pair_in_vowel_cluster};
 use crate::orthography::{reposition_existing_tone, tone_target_vowel, tone_vowel_index};
 use crate::unicode::marks::{
     Tone, apply_tone_to_vowel, is_vowel, stroke_d, tone_on_vowel, vowel_stem,
@@ -104,15 +104,14 @@ pub(crate) fn shape_apply_target_exists(buffer: &str, shape: VowelShape) -> bool
 /// Apply a vowel shape. For an adjacent plain `uo`, initially horn only the `o`
 /// (`uơ`): that is the completed open rhyme in `thuở`/`huơ`/`quơ`. If another
 /// vowel or coda arrives, [`crate::composition::uo_horn::complete_uo_horn_for_continuation`]
-/// turns it into `ươ` (`thương`, `hươu`).
+/// turns it into `ươ` (`thương`, `hươu`). A pair already shaped switches as a unit:
+/// `uô` + móc → `ươ`, `ươ` + mũ → `uô`.
 pub(crate) fn apply_shape_key(
     buffer: &str,
     shape: VowelShape,
     options: ComposeOptions,
 ) -> TransformResult {
-    if shape == VowelShape::Horn
-        && let Some(text) = apply_uo_compound(buffer)
-    {
+    if let Some(text) = reshape_pair(buffer, shape) {
         return applied(text);
     }
 
