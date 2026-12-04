@@ -43,7 +43,7 @@ slint = { version = "~1.17.1", default-features = false, features = [
 ] }
 # Tray icon + menu — the standalone crate Tauri itself wraps, so no WebView2. The
 # menu types come from tray-icon's re-exported `muda` (kept version-matched).
-tray-icon = "0.26"
+tray-icon = "0.27"
 # Launch-at-login (writes the HKCU\...\Run registry value).
 auto-launch = "0.6"
 # Open external links in the system browser.
@@ -54,7 +54,7 @@ rfd = "0.18.0"
 # Draw the tray glyph from icons/tray.svg at the taskbar's exact icon size (see
 # src/background/tray/glyph.rs). Already linked through Slint's SVG support, so
 # this adds no crate; no default features, as the logo has no text or images.
-resvg = { version = "0.49", default-features = false }
+resvg = { version = "0.50", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "7"
@@ -86,7 +86,7 @@ window-vibrancy = "0.8"
 # Same version Slint's `raw-window-handle-06` feature pulls; used to read HWND
 # for DWM corner preference on the Control Center flyout.
 raw-window-handle = "0.6.2"
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Foundation",
     "ApplicationModel",
     "Win32_Foundation",
