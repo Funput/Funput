@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.view.inputmethod.EditorInfo
 import app.funput.funput.ime.ImeEditingSession
 import app.funput.funput.ime.editing.CompositionCompatibilityPolicy
+import app.funput.funput.ime.editing.field.SearchFieldInputType
 import app.funput.funput.ime.speech.editor.SpeechEditorPolicy
 import app.funput.funput.ime.speech.editor.SpeechEditorTracker
 import app.funput.funput.ime.speech.integration.actions.ImeSpeechInputActions
@@ -54,7 +55,8 @@ internal class ImeSpeechRuntime(
     fun startInput(info: EditorInfo) {
         if (closed) return
         flow.cancel(false)
-        tracker.startInput(SpeechEditorPolicy.allows(info.inputType,
+        val inputType = SearchFieldInputType.normalize(info.inputType, info.imeOptions)
+        tracker.startInput(SpeechEditorPolicy.allows(inputType,
             CompositionCompatibilityPolicy.renderMode(info.packageName)), info.initialSelStart, info.initialSelEnd)
         flow.refresh()
     }

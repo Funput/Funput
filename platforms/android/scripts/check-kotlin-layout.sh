@@ -25,6 +25,8 @@ readonly roots=(
     "$android_root/keyboard-ui/src/androidTest/java/app/funput/funput/keyboard/ui/speech"
     "$ime_main/editing/mode"
     "$ime_test/editing/mode"
+    "$ime_main/editing/field"
+    "$ime_test/editing/field"
     "$ime_main/nativebridge/correction"
     "$ime_test/nativebridge/correction"
     "$ime_main/editing/composition"
