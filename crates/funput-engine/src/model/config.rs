@@ -78,6 +78,12 @@ pub struct EngineConfig {
     /// nhầm phím"). Off by default, and inert until the host also reports where each
     /// touch landed — see [`crate::Engine::set_next_key_touch`].
     pub typo_correction: bool,
+    /// Advanced Telex turns `[` into `ơ` and `]` into `ư`. On by default.
+    ///
+    /// Off, those keys are punctuation again and end the word; `w` still makes `ư`
+    /// wherever the syllable has no vowel. Telex and VNI ignore it. Rust-only for
+    /// now: no settings field or FFI setter carries it yet.
+    pub bracket_vowels: bool,
 }
 
 impl Default for EngineConfig {
@@ -97,6 +103,7 @@ impl Default for EngineConfig {
             shortcuts_in_english: true,
             shortcut_affixes: false,
             typo_correction: false,
+            bracket_vowels: true,
         }
     }
 }
@@ -109,5 +116,14 @@ impl EngineConfig {
             .with_tone_style(self.tone_style)
             .with_spell_check(self.spell_check)
             .with_syllable_rules(self.syllable_rules)
+    }
+
+    /// Whether `key` is an Advanced Telex vowel shortcut (`[` → `ơ`, `]` → `ư`).
+    ///
+    /// False for every other key, and whenever [`Self::bracket_vowels`] is off or
+    /// the method is not Advanced Telex — those callers treat `[` and `]` as
+    /// punctuation.
+    pub(crate) fn composes_bracket(&self, key: char) -> bool {
+        self.bracket_vowels && self.method.is_advanced_telex() && matches!(key, '[' | ']')
     }
 }

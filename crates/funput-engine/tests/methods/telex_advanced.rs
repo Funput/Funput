@@ -81,6 +81,55 @@ fn raw_keys_flip_and_sticky_latin_survive_boundary() {
 }
 
 #[test]
+fn brackets_stay_punctuation_when_the_switch_is_off() {
+    let mut engine = engine();
+    engine.update_config(|config| config.bracket_vowels = false);
+    engine.process_char('t');
+    assert_eq!(engine.process_char(']').action, Action::None);
+    assert!(engine.buffer().is_empty());
+    engine.process_char('m');
+    assert_eq!(engine.process_char('[').action, Action::None);
+    assert!(engine.buffer().is_empty());
+}
+
+#[test]
+fn leading_w_stays_when_brackets_are_punctuation() {
+    let mut engine = engine();
+    engine.update_config(|config| config.bracket_vowels = false);
+    for (keys, output) in [("w ", "ư "), ("wf ", "ừ "), ("thw ", "thư ")] {
+        assert_eq!(
+            crate::support::app_text_in(&mut engine, keys),
+            output,
+            "{keys}"
+        );
+        engine.clear();
+    }
+}
+
+#[test]
+fn turning_bracket_vowels_off_drops_the_open_word() {
+    let mut engine = engine();
+    engine.process_char('t');
+    engine.process_char(']');
+    assert_eq!(engine.buffer(), "tư");
+    engine.update_config(|config| config.bracket_vowels = false);
+    assert!(engine.buffer().is_empty());
+    assert!(engine.keys().is_empty());
+}
+
+#[test]
+fn bracket_switch_leaves_a_plain_telex_word_alone() {
+    let mut engine = Engine::new();
+    for key in "chaof".chars() {
+        engine.process_char(key);
+    }
+    assert_eq!(engine.buffer(), "chào");
+    engine.update_config(|config| config.bracket_vowels = false);
+    assert_eq!(engine.buffer(), "chào");
+    assert_eq!(engine.keys(), "chaof");
+}
+
+#[test]
 fn brackets_are_boundaries_only_outside_advanced_telex() {
     let mut standard = Engine::new();
     standard.process_char('t');
