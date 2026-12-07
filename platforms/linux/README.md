@@ -44,8 +44,8 @@
 | | |
 |---|---|
 | **Framework** | **Fcitx5** hoặc **IBus** — chọn đúng cái mà phiên desktop đang chạy |
-| **Distro** | Debian/Ubuntu (`.deb`) · Fedora/openSUSE (`.rpm`) · Arch (`pacman`) |
-| **Kiến trúc** | x86-64 |
+| **Distro** | Ubuntu 24.04+, Debian 13+ và các bản dựa trên chúng như Linux Mint 22 (`.deb`) · Fedora/openSUSE (`.rpm`) · Arch (`pacman`) |
+| **Kiến trúc** | x86-64 và arm64 (`.deb`, `.rpm`, `install.sh --user`) · Arch chỉ có x86-64 |
 | **Quyền root** | Cần, trừ khi dùng `install.sh --user` |
 
 | Framework | Gói | Dùng khi |
