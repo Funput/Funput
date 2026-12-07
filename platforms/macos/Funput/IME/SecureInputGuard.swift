@@ -9,14 +9,22 @@ import Foundation
 /// (#720). Such a field gets every key raw, the way a keyboard layout would type it.
 ///
 /// Secure input only says that some field wants it, so the focused field is asked: a key that
-/// types text is marked, and the marked range the field then reports is its answer.
+/// types text is marked, and the marked range the field then reports is its answer, or, when
+/// it reports none, where its caret went.
 /// - A non-empty range: the field holds marked text. The probe is cleared and the key is
 ///   composed as usual, so a secure field that holds marked text, as a browser's may, is
 ///   still typed in Vietnamese (`docs/KNOWN_ISSUES.md`).
 /// - An empty range at the caret: the field typed the probe. It refuses marked text, and
 ///   every key goes to it raw until secure input ends or focus moves to another client.
-/// - No range at all: the field does not say (Warp never reports marked text), so it may
-///   be showing the probe. The probe is cleared and the field composes as it always has.
+/// - No range, but the caret moved past the probe: the field typed it. Safari's and every
+///   other WebKit password field answers this way (#826): WebKit types a one-letter mark as
+///   plain text and has no marked text to report, so composing the key again typed every
+///   letter twice. It refuses marked text like the field above. A field that shows the mark
+///   without reporting it, yet reports its caret after the mark, reads the same way and
+///   loses the probed letter (`docs/KNOWN_ISSUES.md`); none is known.
+/// - No range, and the caret did not move past the probe: the field does not say (Warp
+///   never reports marked text, and its caret is believed to read 0), so it may be showing
+///   the probe. The probe is cleared and the field composes as it always has.
 ///
 /// The system's own password prompts are not asked: their answer is known
 /// (`systemPasswordPrompts`), and every key goes to them raw.
@@ -95,15 +103,25 @@ struct SecureInputGuard {
     }
 
     private mutating func probe(with key: String, on surface: CompositionSurface) -> Decision {
+        let caret = surface.selection()
         surface.mark(key, replacing: nil)
-        // Ask for the marked text, not the caret: within one key IMKit may report the caret
-        // as it was when the key arrived, while the client answers for its marked text live.
-        guard surface.markedRange()?.length == 0 else {
+        // Ask for the marked text first: within one key IMKit may report AppKit's caret as it
+        // was when the key arrived, while the client answers for its marked text live. Only
+        // a field with no marked text to report is judged by its caret.
+        let typed = surface.markedRange().map { $0.length == 0 }
+            ?? Self.caret(from: caret, to: surface.selection(), movedPast: key)
+        guard typed else {
             answer = .holdsMarkedText
             surface.mark("", replacing: nil)
             return .compose
         }
         answer = .refusesMarkedText
         return .typed
+    }
+
+    /// Whether the caret ended right after `key` typed over the selection it started from.
+    private static func caret(from before: NSRange?, to after: NSRange?, movedPast key: String) -> Bool {
+        guard let before, let after else { return false }
+        return after == NSRange(location: before.location + key.utf16.count, length: 0)
     }
 }

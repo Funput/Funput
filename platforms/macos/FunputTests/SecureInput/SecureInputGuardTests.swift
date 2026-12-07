@@ -36,7 +36,7 @@ final class SecureInputGuardTests: XCTestCase {
         XCTAssertEqual(guarded.decide(typing: "1", on: field), .handOver)
         XCTAssertEqual(guarded.decide(typing: "b", on: field, composing: true), .handOver)
         XCTAssertEqual(guarded.decide(typing: nil, on: field), .handOver)
-        XCTAssertEqual(field.calls, [.mark("a", nil), .markedRange], "asked once, never for the caret")
+        XCTAssertEqual(field.calls, [.selection, .mark("a", nil), .markedRange], "probed once")
     }
 
     func testAFieldThatHoldsMarkedTextKeepsComposing() {
@@ -46,18 +46,18 @@ final class SecureInputGuardTests: XCTestCase {
         XCTAssertEqual(field.document, "x ", "the probe is cleared before the key goes on")
         XCTAssertEqual(guarded.decide(typing: "i", on: field, composing: true) { XCTFail("word ended") }, .compose)
         XCTAssertEqual(guarded.decide(typing: nil, on: field), .compose, "Backspace between words")
-        XCTAssertEqual(field.calls, [.mark("t", nil), .markedRange, .mark("", nil)])
+        XCTAssertEqual(field.calls, [.selection, .mark("t", nil), .markedRange, .mark("", nil)])
     }
 
-    /// Warp shows marked text but never reports it: the probe must not be left on screen,
-    /// and the field composes as it did before the guard existed.
+    /// Warp shows marked text but never reports it, and its caret stays at 0: the probe must
+    /// not be left on screen, and the field composes as it did before the guard existed.
     func testAFieldThatNeverReportsMarkedTextKeepsComposing() {
         var guarded = makeGuard()
         let field = FakeCompositionSurface.unreportedMarksField()
         XCTAssertEqual(guarded.decide(typing: "a", on: field), .compose)
         XCTAssertNil(field.shownMarkedText, "the probe was cleared")
         XCTAssertEqual(field.document, "")
-        XCTAssertEqual(field.calls, [.mark("a", nil), .markedRange, .mark("", nil)])
+        XCTAssertEqual(field.calls, [.selection, .mark("a", nil), .markedRange, .selection, .mark("", nil)])
     }
 
     func testAWordInProgressEndsBeforeTheFieldIsAsked() {
@@ -65,7 +65,7 @@ final class SecureInputGuardTests: XCTestCase {
         let field = FakeCompositionSurface()
         let decision = guarded.decide(typing: "t", on: field, composing: true) { field.insert("vie", replacing: nil) }
         XCTAssertEqual(decision, .compose)
-        XCTAssertEqual(field.calls, [.insert("vie", nil), .mark("t", nil), .markedRange, .mark("", nil)])
+        XCTAssertEqual(field.calls, [.insert("vie", nil), .selection, .mark("t", nil), .markedRange, .mark("", nil)])
         XCTAssertEqual(field.document, "vie")
     }
 

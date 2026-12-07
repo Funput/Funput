@@ -69,6 +69,9 @@ final class FakeCompositionSurface: CompositionSurface {
         case typesFirst
         /// Holds marked text but never reports a marked range, like Warp.
         case holdsUnreported
+        /// A WebKit password field (Safari, `WKWebView`): types a one-letter ASCII mark as
+        /// plain text, beeps at any other, and never reports a marked range.
+        case typesUnreported
     }
 
     /// A password field that cannot hold marked text (`Marking.typesFirst`).
@@ -78,10 +81,19 @@ final class FakeCompositionSurface: CompositionSurface {
         return field
     }
 
-    /// A field that shows marked text without ever reporting it (`Marking.holdsUnreported`).
+    /// Warp's view: shows marked text without ever reporting it (`Marking.holdsUnreported`),
+    /// and answers `(0, 0)` for the caret (`blind`).
     static func unreportedMarksField() -> FakeCompositionSurface {
         let field = FakeCompositionSurface()
         field.marking = .holdsUnreported
+        field.blind = true
+        return field
+    }
+
+    /// A WebKit password field (`Marking.typesUnreported`).
+    static func webKitPasswordField() -> FakeCompositionSurface {
+        let field = FakeCompositionSurface()
+        field.marking = .typesUnreported
         return field
     }
 
@@ -113,6 +125,10 @@ final class FakeCompositionSurface: CompositionSurface {
             if !typedAMark, !text.isEmpty { write(text, over: range); typedAMark = true }
             return
         }
+        if marking == .typesUnreported {
+            if text.utf16.count == 1, text.unicodeScalars.allSatisfy(\.isASCII) { write(text, over: range) }
+            return
+        }
         let start = write(text, over: blind ? nil : range)
         marked = text.isEmpty ? nil : NSRange(location: start, length: text.utf16.count)
     }
@@ -122,7 +138,7 @@ final class FakeCompositionSurface: CompositionSurface {
         switch marking {
         case .holds: return marked
         case .typesFirst: return typedAMark ? NSRange(location: caret, length: 0) : nil
-        case .holdsUnreported: return nil
+        case .holdsUnreported, .typesUnreported: return nil
         }
     }
 
