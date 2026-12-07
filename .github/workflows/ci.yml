@@ -229,6 +229,17 @@ jobs:
           python3 platforms/windows/scripts/store/tests/test_store_flight.py
           python3 platforms/windows/scripts/store/tests/test_submit_msix.py
 
+  # The Windows update feed is signed by a pure-Python Ed25519 (sign_feed.py) so the
+  # release can run it on Ubuntu. The real key only exists in release runs, so this
+  # is where the signer meets RFC 8032's test vectors. Not a required status check.
+  windows-update-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify update feed signer
+        run: python3 -I platforms/windows/scripts/update/tests/test_sign_feed.py
+
   # The line budgets for the three shell languages, none of which ran anywhere a
   # pull request could see. The Swift ones were called from deploy-ios.yml
   # (`workflow_dispatch`, a manual release) and build-macos.yml (`workflow_call`,
