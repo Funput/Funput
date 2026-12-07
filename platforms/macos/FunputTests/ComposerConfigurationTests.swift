@@ -18,6 +18,7 @@ final class ComposerConfigurationTests: XCTestCase {
         settings.autoCapitalizeEnabled = true
         settings.shortcutsEnabled = false
         settings.shortcutSmartCase = false
+        settings.bracketVowels = false
 
         let configuration = ComposerConfiguration(settings: settings)
 
@@ -30,11 +31,12 @@ final class ComposerConfigurationTests: XCTestCase {
         XCTAssertTrue(configuration.autoCapitalizeEnabled)
         XCTAssertFalse(configuration.shortcutsEnabled)
         XCTAssertFalse(configuration.shortcutSmartCase)
+        XCTAssertFalse(configuration.bracketVowels)
     }
 
-    /// Both gõ tắt switches are on by default, which only holds because their keys are
-    /// in `defaults.register` — `UserDefaults.bool` reads a missing key as `false`, so
-    /// forgetting a line there would silently kill everyone's shortcuts on update.
+    /// Both gõ tắt switches and the bracket switch are on by default, which only holds
+    /// because their keys are in `defaults.register` — `UserDefaults.bool` reads a missing
+    /// key as `false`, so forgetting a line there would silently turn them off on update.
     func testShortcutSwitchesDefaultToOn() {
         let suiteName = "app.funput.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
@@ -44,10 +46,12 @@ final class ComposerConfigurationTests: XCTestCase {
 
         XCTAssertTrue(settings.shortcutsEnabled)
         XCTAssertTrue(settings.shortcutSmartCase)
+        XCTAssertTrue(settings.bracketVowels)
 
         let configuration = ComposerConfiguration(settings: settings)
         XCTAssertTrue(configuration.shortcutsEnabled)
         XCTAssertTrue(configuration.shortcutSmartCase)
+        XCTAssertTrue(configuration.bracketVowels)
     }
 
     func testToneStyleDefaultsOnlyNewInstallsToModern() {

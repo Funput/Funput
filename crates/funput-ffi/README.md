@@ -73,6 +73,8 @@ void          funput_configure(FunputEngine *engine, FunputConfig config);   // 
 void          funput_set_method(FunputEngine *engine, uint8_t method);       // đổi kiểu gõ lúc chạy
 void          funput_set_enabled(FunputEngine *engine, bool enabled);        // VI/EN lúc chạy
 void          funput_set_extra_onsets(FunputEngine *engine, uint8_t letters); // z/f/w/j đầu từ: ONSET_F|J|W|Z, 0 = tắt
+void          funput_set_bracket_vowels(FunputEngine *engine, bool on);      // Telex nâng cao: [ → ơ, ] → ư; tắt = dấu ngoặc
+bool          funput_composes_bracket(const FunputEngine *engine, uint32_t codepoint); // [ hoặc ] có đang là nguyên âm không
 void          funput_clear(FunputEngine *engine);                            // ranh giới từ / đổi focus
 
 FunputResult  funput_process_char(FunputEngine *engine, uint32_t codepoint);

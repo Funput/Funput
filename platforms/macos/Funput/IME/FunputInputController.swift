@@ -110,7 +110,7 @@ final class FunputInputController: IMKInputController {
             return commitBoundary(scalar, into: client, source: .numpad)
         }
 
-        if InputEventPolicy.isBoundary(scalar, method: AppSettings.shared.inputMethod) {
+        if composer.isWordBoundary(scalar) {
             return commitBoundary(scalar, into: client)
         }
 

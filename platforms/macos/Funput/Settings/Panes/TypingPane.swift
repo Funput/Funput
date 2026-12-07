@@ -2,11 +2,17 @@ import SwiftUI
 
 struct TypingPane: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         @Bindable var settings = settings
 
         SettingsPage(destination: .typing) {
+            if settings.inputMethod == .telexAdvanced {
+                BracketVowelsSection()
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
             Section("Cách đặt dấu") {
                 Picker("Kiểu đặt dấu", selection: $settings.toneStyle) {
                     ForEach(ToneStyle.allCases) { style in
@@ -73,6 +79,7 @@ struct TypingPane: View {
 
             ExtraOnsetsSection()
         }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: settings.inputMethod)
     }
 }
 

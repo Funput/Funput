@@ -166,6 +166,9 @@ Mode mới dùng mapping ổn định qua biên platform:
 - C FFI: giữ `0 = Telex`, `1 = VNI`, thêm `2 = TelexAdvanced`; macOS và Linux dùng ID `2`.
 - JNI: giữ cùng mapping `0/1/2`; Android truyền Telex nâng cao bằng ID `2`.
 - Giá trị không nhận diện vẫn fallback về Telex để tương thích ngược.
+- Công tắc `bracket_vowels` mặc định bật. Tắt thì `[`/`]` là dấu ngoặc, `w` vẫn ra `ư`.
+  C FFI đặt bằng `funput_set_bracket_vowels`; shell tự xét ranh giới từ thì hỏi
+  `funput_composes_bracket` thay vì tự chép luật theo mode.
 
 Không cần thêm state riêng nếu enum `InputMethod` vẫn vừa layout hiện tại; phải kiểm
 chứng lại `size_of::<Engine>()` và ABI tests.

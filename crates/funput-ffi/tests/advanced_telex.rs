@@ -1,6 +1,7 @@
 use funput_ffi::{
     ACTION_NONE, FunputResult, METHOD_TELEX, METHOD_TELEX_ADVANCED, METHOD_VNI, funput_engine_free,
-    funput_engine_new, funput_flip_composing, funput_process_char, funput_set_method,
+    funput_engine_new, funput_flip_composing, funput_process_char, funput_set_bracket_vowels,
+    funput_set_method,
 };
 
 unsafe fn type_on(engine: *mut funput_ffi::FunputEngine, keys: &str) -> String {
@@ -52,6 +53,21 @@ fn stable_method_ids_select_the_expected_grammar() {
     assert_eq!(typed(METHOD_TELEX, "w "), "w ");
     assert_eq!(typed(METHOD_VNI, "a1 "), "á ");
     assert_eq!(typed(METHOD_TELEX_ADVANCED, "tr][ngf "), "trường ");
+}
+
+/// With the switch off, a bracket is punctuation: it ends the word, and the host
+/// types it itself, while `w` still makes `ư`.
+#[test]
+fn bracket_vowels_off_keeps_brackets_literal() {
+    for (on, output) in [(true, "trơ thư "), (false, "tr[ thư ")] {
+        unsafe {
+            let engine = funput_engine_new();
+            funput_set_method(engine, METHOD_TELEX_ADVANCED);
+            funput_set_bracket_vowels(engine, on);
+            assert_eq!(type_on(engine, "tr[ thw "), output, "{on}");
+            funput_engine_free(engine);
+        }
+    }
 }
 
 #[test]
