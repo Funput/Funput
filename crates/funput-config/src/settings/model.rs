@@ -125,6 +125,9 @@ pub struct Settings {
     /// The suspension itself is live state, not settings — see `funput_desktop`.
     #[serde(default = "default_true")]
     pub auto_english_on_foreign_layout: bool,
+    /// `[` and `]` as ơ/ư in Advanced Telex. Absent in an older file means on.
+    #[serde(default = "default_true")]
+    pub bracket_vowels: bool,
 }
 
 impl Settings {
@@ -145,6 +148,5 @@ mod defaults;
 
 use defaults::default_true;
 pub(super) use defaults::{SCHEMA, legacy_tone_style_default};
-
 #[cfg(test)]
 mod tests;

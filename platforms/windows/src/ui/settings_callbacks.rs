@@ -10,10 +10,12 @@ use funput_config::{FlipHotkey, Hotkey, Method, ToneStyle};
 
 use super::models;
 
+mod bracket;
 mod config;
 mod content;
 mod extra_onsets;
 
+pub(super) use bracket::show as show_bracket_vowels;
 pub(super) use extra_onsets::show as show_extra_onsets;
 
 pub(super) fn wire(window: &SettingsWindow) {
@@ -126,6 +128,7 @@ pub(super) fn wire(window: &SettingsWindow) {
 
     content::wire(window);
     extra_onsets::wire(window);
+    bracket::wire(window);
 
     window.on_open_link(|url| commands::open_url(url.as_str()));
     window.on_check_update(commands::check_for_updates);

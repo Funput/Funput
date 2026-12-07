@@ -59,6 +59,7 @@ impl Default for Settings {
             shortcut_on_enter: false,
             shortcut_on_tab: false,
             auto_english_on_foreign_layout: true,
+            bracket_vowels: true,
         }
     }
 }

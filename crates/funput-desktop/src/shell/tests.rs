@@ -862,6 +862,46 @@ fn settings_survive_a_restart() {
 }
 
 #[test]
+fn bracket_vowels_reach_the_engine_and_survive_a_restart() {
+    let dir = std::env::temp_dir().join(format!("funput-brackets-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("settings.json");
+
+    let mut state = ShellState::new(Some(path.clone()));
+    assert!(state.engine.config().bracket_vowels);
+    state.set_bracket_vowels(false);
+    assert!(!state.engine.config().bracket_vowels);
+
+    let reopened = ShellState::new(Some(path));
+    assert!(!reopened.settings().bracket_vowels);
+    assert!(!reopened.engine.config().bracket_vowels);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The switch changes how Advanced Telex composes, like a change of method: the
+/// open word goes, and so does the committed text Backspace would re-open.
+#[test]
+fn the_bracket_switch_throws_away_the_composition() {
+    let mut state = shell();
+    state.set_method(InputMethod::TelexAdvanced);
+    state.process_key('t', KeySource::Standard);
+    state.process_key(']', KeySource::Standard);
+    state.set_bracket_vowels(false);
+    assert!(!state.is_composing());
+
+    for key in "phur ".chars() {
+        state.process_key(key, KeySource::Standard);
+    }
+    state.set_bracket_vowels(true);
+    state.on_backspace();
+    assert!(
+        !state.is_composing(),
+        "phủ was composed under the old rules"
+    );
+    assert_eq!(app_text(&mut state, "m[ "), "mơ ");
+}
+
+#[test]
 fn without_a_settings_file_everything_still_works_in_memory() {
     let mut state = ShellState::new(None);
     assert_eq!(state.tone_style(), funput_core::ToneStyle::Modern);

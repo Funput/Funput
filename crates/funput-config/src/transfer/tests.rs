@@ -79,6 +79,37 @@ fn round_trip_preserves_state() {
     );
     assert!(!b.ctrl_seals_word, "and so is sealing a word with Ctrl");
     assert!(b.shortcuts_enabled);
+    assert!(b.bracket_vowels);
+}
+
+#[test]
+fn bracket_vowels_survive_export_and_import_when_off() {
+    let exported = Settings {
+        bracket_vowels: false,
+        ..Settings::default()
+    };
+    let json = serde_json::to_string(&to_document(&exported, source())).unwrap();
+    assert!(json.contains("\"bracketVowels\":false"), "{json}");
+
+    let mut local = Settings::default();
+    apply(&mut local, &serde_json::from_str(&json).unwrap());
+    assert!(!local.bracket_vowels);
+}
+
+/// An export written before the switch says nothing about it. Silence is not
+/// "turn it back on" — a local off stays off.
+#[test]
+fn a_file_without_bracket_vowels_keeps_the_local_choice() {
+    let mut s = Settings {
+        bracket_vowels: false,
+        ..Settings::default()
+    };
+    let doc: ConfigDocument = serde_json::from_str(
+        r#"{"schema":"app.funput.config","version":1,"preferences":{"inputMethod":"telex_advanced"}}"#,
+    )
+    .unwrap();
+    apply(&mut s, &doc);
+    assert!(!s.bracket_vowels);
 }
 
 /// The switch travels with the pins it governs: a file that carried the map but

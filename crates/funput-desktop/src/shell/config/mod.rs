@@ -46,8 +46,7 @@ impl ShellState {
             // included, so triggers like `;ct` and `ct;` can be honored.
             shortcut_affixes: true,
             typo_correction: false, // no touch positions from a physical keyboard
-            // No desktop setting yet: follow the engine rather than restating its default.
-            bracket_vowels: EngineConfig::default().bracket_vowels,
+            bracket_vowels: self.settings.bracket_vowels,
         });
     }
 
@@ -117,6 +116,18 @@ impl ShellState {
     pub(super) fn update_config(&mut self, edit: impl FnOnce(&mut Settings)) {
         edit(&mut self.settings);
         self.sync_engine_config();
+        self.save();
+    }
+
+    /// [`Self::update_config`] for an option that changes how keys compose (the
+    /// method, Advanced Telex's bracket vowels): the word on screen was composed
+    /// under the old rules, so the composition goes too. Done here rather than after
+    /// the call so the reset happens under the *same* lock the caller holds: the
+    /// hook thread must never see the new rules with a buffer composed under the old.
+    pub(super) fn change_grammar(&mut self, edit: impl FnOnce(&mut Settings)) {
+        edit(&mut self.settings);
+        self.sync_engine_config();
+        self.reset_composition();
         self.save();
     }
 }
