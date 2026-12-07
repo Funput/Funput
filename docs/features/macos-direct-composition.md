@@ -96,10 +96,11 @@ CompositionSession ── chọn cách trình bày cho mỗi từ, nhớ khả n
 | `CompositionSurface` | Những gì một cách trình bày cần từ client: `insert`, `mark`, `selection`, `text(in:)`, `supportsDocumentAccess`. Test dùng bản giả ghi lại mọi lời gọi |
 | `CompositionPresenter` | Protocol một cách trình bày: `show` (trả `.shown` / `.dropped` / `.unsupported`), `commit(word, boundary)`, `reopen`, `writesIntoDocument` |
 | `MarkedPresenter` | Đường cũ, không trạng thái. Test khoá chuỗi lời gọi IMK giống hệt code trước khi tách tầng |
-| `DirectPresenter` | Chỉ lưu `shown` (chữ đã ghi cho từ này). **Không lưu vị trí trong tài liệu**, xem 3.3 |
+| `DirectPresenter` | Lưu `shown` (chữ đã ghi cho từ này) và lần đọc khớp gần nhất (`StaleEcho`). **Không lưu vị trí của từ trong tài liệu**, xem 3.3 |
 | `CompositionSession` | Chọn presenter ở đầu từ, giữ nó tới khi chốt; chuyển từ marked sang ghi thẳng khi client vừa chứng minh; chốt từ khi có click |
 | `ClientTrust` | Client có được ghi thẳng không: hỏi khả năng, bắt chứng minh, nhớ lời chứng minh theo app, rút lại khi thất bại (3.8) |
-| `DirectEdit` | Phép tính thuần: phần cần thay và range của nó (cùng file với `DirectPresenter`) |
+| `DirectEdit` | Phép tính thuần: phần cần thay và range của nó |
+| `StaleEcho` | Phép so thuần: lần đọc này có phải client nhắc lại lần đọc trước khi thay chữ không (3.3) |
 
 Mở rộng về sau: thêm một cách trình bày mới là thêm một `CompositionPresenter` và một dòng
 trong lựa chọn của session; controller không đổi. Xoá cờ khi ổn định là bỏ closure
@@ -132,6 +133,42 @@ Bản hiện tại chỉ dựa vào hai điều mọi app hỗ trợ truy cập 
    gợi ý) hoặc con trỏ đã đi chỗ khác: **bỏ từ, không ghi đè**.
 
 Đây là cách chung, không có nhánh riêng cho app nào.
+
+#### Client nhắc lại câu trả lời cũ (`StaleEcho`)
+
+Claude desktop 18.35363.2 (Electron 45.6.1) có bộ nhớ đệm bị cũ: sau một lần ghi qua
+`replacementRange`, màn hình hiện chữ mới nhưng client vẫn báo tài liệu như **trước** lần
+ghi đó (cùng con trỏ, chữ cũ), đo được vẫn cũ sau 516 ms, cho tới lần gõ thêm thường kế
+tiếp ở con trỏ. Vì vậy từ nào cần thay hai lần liền nhau đều hỏng ở lần thứ hai. Log thật
+(VNI `roi62`):
+
+```text
+rewrite shown=roi to=rôi located=found(selection: {21, 0}) before=...ra roi
+rewrite shown=rôi to=rồi located=moved(selection: {21, 0}) before=...ra roi   ← cũ, bỏ từ → "rôi2"
+```
+
+`hiệ`, `dấu`, `từ`, `lỗi`, `Để` hỏng cùng kiểu. Sau `d→đ` rồi gõ `o`, `c` thì client đọc
+đúng trở lại.
+
+`DirectPresenter` nhớ lần đọc khớp gần nhất (vùng chọn và chữ đọc được). Khi lần đọc sau
+không khớp `shown`, vẫn thay chữ nếu **cả ba** điều sau đúng:
+
+1. vùng chọn client báo đúng bằng vùng chọn đã nhớ;
+2. chữ vừa đọc (chính lần đọc của `locate`, không hỏi client thêm) đúng bằng chữ đã nhớ;
+3. từ không đổi độ dài UTF-16 từ lúc đó (dấu thanh và dấu mũ dạng NFC giữ nguyên độ dài).
+
+Lần ghi dùng lại vùng chọn đã nhớ và giữ nguyên điều đã nhớ, nên chuỗi `lôi→lỗi→lội` chạy
+được suốt lúc client còn cũ. An toàn vì: nếu tài liệu thật sự đang chứa đúng chữ cũ ở
+đúng con trỏ đó thì thay phần đuôi cùng độ dài vẫn ra đúng từ cần có; còn mọi việc người
+dùng hay app làm xen vào đều đổi con trỏ hoặc đổi chữ, và từ vẫn bị bỏ như trước. Thêm
+vài giới hạn:
+
+- Lần ghi này trả `.shown`, không phải `.rewritten`: một câu trả lời đã biết là cũ không
+  chứng minh gì về client, nên `ClientTrust.confirm` không chạy.
+- Dấu hiệu Google Docs (`takesTypedTextAway`, 3.8) được xét trước, vẫn là `.unsupported`.
+- Điều đã nhớ bị xoá khi gõ thêm thường (client đọc mới lại), khi Backspace và khi reopen.
+- Lần đọc có vùng bôi đen sau con trỏ (3.4) không bao giờ được dùng lại: lần thay đầu đã
+  phủ gợi ý đó, range cũ giờ có thể trùm lên chữ thật.
 
 ### 3.4 Gợi ý bôi đen sau con trỏ
 
@@ -364,10 +401,17 @@ dấu**, là giới hạn của API chứ không phải của thiết kế. Ghi 
   một từ mỗi lần activate.
 - **Chromium báo vị trí từ bộ nhớ đệm bất đồng bộ.** Gõ rất nhanh có thể làm lệch;
   thiết kế chọn bỏ từ chứ không ghi sai chỗ.
+- **Client nhắc lại câu trả lời cũ sau khi thay chữ** (Claude desktop 18.35363.2, Electron
+  45.6.1; vẫn cũ sau 516 ms). Quy tắc ba điều kiện ở 3.3 (`StaleEcho`) cho phép thay tiếp
+  khi client báo y hệt lần đọc trước và từ không đổi độ dài. Phần còn hở: trong lúc client còn
+  cũ, Funput không thấy được việc app tự sửa chữ quanh từ (phím và click của người dùng thì
+  đã chốt từ trước rồi), nên lần thay kế tiếp vẫn ghi vào chỗ cũ. Lần thay làm đổi độ dài từ (bung gõ tắt rồi sửa tiếp)
+  trên client như vậy vẫn bị bỏ. Mới đo trên một app; client khác cũ theo kiểu khác (đổi
+  cả con trỏ) thì vẫn bỏ từ như trước.
 
 ## 8. Kiểm thử
 
-Tự động, `FunputTests/Composition/`:
+Tự động, `FunputTests/Composition/` (phần gõ thẳng nằm trong `Direct/`):
 
 | File | Khoá điều gì |
 | :--- | :--- |
@@ -376,12 +420,14 @@ Tự động, `FunputTests/Composition/`:
 | `CompositionSessionTests` | Chọn presenter theo công tắc và khả năng client; hỏi client một lần mỗi activate; từ giữ presenter khi đổi công tắc; `.unsupported` dùng marked tới khi đổi ô; click chỉ chốt từ ghi thẳng |
 | `CompositionTrustTests` | Chứng minh bằng ký tự trước con trỏ; ô trống chuyển sang ghi thẳng ở phím thứ hai; client mù kiểu Warp giữ marked và chỉ bị hỏi 4 lần; nhớ lời chứng minh theo app; rút lại khi thất bại; mất con trỏ thì marked tới khi đổi ô |
 | `DirectEditTests` | Phép ghi nhỏ nhất và range, tính theo UTF-16, không tách dấu tổ hợp |
+| `StaleEchoTests` | Client nhắc lại câu trả lời cũ: hai, ba lần thay liền nhau vẫn ra đúng chữ và lần sau trả `.shown`; gõ thêm thường thì về đường bình thường; chữ khác, con trỏ khác, từ đổi độ dài thì vẫn bỏ; Google Docs và client mù không đổi; Backspace và reopen xoá điều đã nhớ |
 
 `FunputTests/FakeCompositionSurface.swift` là ô nhập giả dùng chung: áp dụng ghi và marked
-text như app thật, mô phỏng client đánh số lại và client mù, ghi lại mọi lời gọi.
+text như app thật, mô phỏng client đánh số lại, client mù và client nhắc lại câu trả lời cũ
+(`echoesBeforeRewrite`), ghi lại mọi lời gọi.
 
 `ConfigDocumentTests` khoá xuất/nhập công tắc. `scripts/check-swift-loc.sh` giới hạn hai
-thư mục `Composition` ở 5 file.
+thư mục `Composition` ở 5 file mỗi thư mục, tính cả thư mục con `Direct/`.
 
 Bằng tay, kịch bản: gõ từ có dấu, đổi dấu giữa từ, Backspace giữa từ, retone sau Backspace, gõ
 tắt, khôi phục tiếng Anh, click chỗ khác giữa từ rồi gõ tiếp, Undo, ô tự hoàn thành
@@ -396,7 +442,9 @@ Chrome, Terminal.
 | :--- | :--- |
 | `Funput/IME/Composition/CompositionSurface.swift` | Protocol surface và `IMKCompositionSurface` |
 | `Funput/IME/Composition/CompositionPresenter.swift` | Protocol presenter, `CompositionOutcome`, `MarkedPresenter` |
-| `Funput/IME/Composition/DirectPresenter.swift` | Gõ thẳng: thay chữ có kiểm tra, cách chứng minh client; kèm `DirectEdit` |
+| `Funput/IME/Composition/Direct/DirectPresenter.swift` | Gõ thẳng: thay chữ có kiểm tra, cách chứng minh client |
+| `Funput/IME/Composition/Direct/DirectEdit.swift` | `DirectEdit`: phép ghi nhỏ nhất và range |
+| `Funput/IME/Composition/Direct/StaleEcho.swift` | `StaleEcho`: nhận ra client nhắc lại lần đọc trước khi thay chữ |
 | `Funput/IME/Composition/ClientTrust.swift` | `ClientTrust` và `ProvenClients` |
 | `Funput/IME/Composition/CompositionSession.swift` | Chọn presenter, nhớ khả năng client, chốt từ khi click |
 | `Funput/IME/MouseClickCounter.swift` | Đếm click chuột toàn hệ thống, cài lười |

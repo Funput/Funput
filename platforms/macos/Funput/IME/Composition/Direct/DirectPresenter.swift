@@ -12,6 +12,9 @@ import Foundation
 struct DirectPresenter: CompositionPresenter {
     /// What the document holds just before the caret: the last text written for this word.
     private(set) var shown = ""
+    /// The last read that found the word, kept for a client that goes on repeating it after
+    /// the rewrite (`StaleEcho`). Any step that makes the client read afresh forgets it.
+    private var echo: StaleEcho?
 
     var writesIntoDocument: Bool { true }
 
@@ -22,15 +25,23 @@ struct DirectPresenter: CompositionPresenter {
         guard edit.replacedTail > 0 else {
             surface.insert(edit.text, replacing: nil)
             shown = text
+            echo = nil
             return .shown
         }
         switch Self.locate(shown, on: surface) {
         case .found(let selection):
+            echo = StaleEcho(selection: selection, text: shown)
             surface.insert(edit.text, replacing: DirectEdit.rewriteRange(edit, selection: selection))
             shown = text
             return .rewritten
-        case .moved(let selection):
-            return Self.takesTypedTextAway(selection) ? .unsupported : .dropped
+        case .moved(let selection, let read):
+            if Self.takesTypedTextAway(selection) { return .unsupported }
+            guard let echo, echo.matches(selection: selection, text: read, shownLength: shown.utf16.count)
+            else { return .dropped }
+            // Not `.rewritten`: a read known to be stale proves nothing about the client.
+            surface.insert(edit.text, replacing: DirectEdit.rewriteRange(edit, selection: echo.selection))
+            shown = text
+            return .shown
         case .unknown: return .unsupported
         }
     }
@@ -50,6 +61,7 @@ struct DirectPresenter: CompositionPresenter {
     /// consonant goes), the next key's `show` reconciles the document.
     mutating func backspace(to text: String, on surface: CompositionSurface) -> Bool {
         shown = String(shown.dropLast())
+        echo = nil
         return false
     }
 
@@ -57,12 +69,15 @@ struct DirectPresenter: CompositionPresenter {
     /// delete, so nothing is written: the app deletes that character and the word is live.
     mutating func reopen(_ word: String, replacing range: NSRange, on surface: CompositionSurface) -> Bool {
         shown = word
+        echo = nil
         return false
     }
 
     enum Location: Equatable {
         case found(selection: NSRange)
-        case moved(selection: NSRange)
+        /// `text` is what the client showed where the word should be; nil when it showed
+        /// nothing, or the caret is too close to the start to hold the word.
+        case moved(selection: NSRange, text: String?)
         case unknown
     }
 
@@ -71,10 +86,9 @@ struct DirectPresenter: CompositionPresenter {
     /// including a caret too close to the start to hold the text, is `moved`.
     static func locate(_ text: String, on surface: CompositionSurface) -> Location {
         guard let selection = surface.selection() else { return .unknown }
-        guard let range = DirectEdit.wordRange(length: text.utf16.count, selection: selection),
-            surface.text(in: range) == text
-        else { return .moved(selection: selection) }
-        return .found(selection: selection)
+        let range = DirectEdit.wordRange(length: text.utf16.count, selection: selection)
+        let read = range.flatMap { surface.text(in: $0) }
+        return read == text ? .found(selection: selection) : .moved(selection: selection, text: read)
     }
 
     /// What the client shows before its caret, asked before anything is written.
@@ -104,42 +118,5 @@ struct DirectPresenter: CompositionPresenter {
     /// underlined.
     static func takesTypedTextAway(_ selection: NSRange) -> Bool {
         selection == NSRange(location: 0, length: 1) || selection == NSRange(location: 1, length: 0)
-    }
-}
-
-/// The arithmetic behind `DirectPresenter`: which part of a word to rewrite, and where in
-/// the document that part sits. Pure, so every offset is pinned by tests in UTF-16 units.
-enum DirectEdit {
-    /// One write to the document: replace the last `replacedTail` UTF-16 units of the word
-    /// with `text`. Zero types `text` at the caret, exactly like an ordinary keystroke.
-    struct Edit: Equatable {
-        let text: String
-        let replacedTail: Int
-    }
-
-    /// The smallest write turning `shown` into `new`, or nil when they are equal.
-    /// Compared by `Character`, so a tone mark is never split from its vowel.
-    static func edit(from shown: String, to new: String) -> Edit? {
-        guard shown != new else { return nil }
-        let common = zip(shown, new).prefix { $0 == $1 }.count
-        let kept = shown.prefix(common).utf16.count
-        return Edit(text: String(new.dropFirst(common)), replacedTail: shown.utf16.count - kept)
-    }
-
-    /// Where a word of `length` UTF-16 units sits, given the client's selection: it ends
-    /// where the selection starts. Nil when the caret is too close to the start to hold it.
-    static func wordRange(length: Int, selection: NSRange) -> NSRange? {
-        guard selection.location != NSNotFound, selection.location >= length else { return nil }
-        return NSRange(location: selection.location - length, length: length)
-    }
-
-    /// The document range a rewrite replaces: the word's changed tail, plus any inline
-    /// suggestion selected after it (Excel, URL bars, Spotlight). Typing would replace that
-    /// suggestion, so the rewrite does too and the app suggests afresh.
-    static func rewriteRange(_ edit: Edit, selection: NSRange) -> NSRange {
-        NSRange(
-            location: selection.location - edit.replacedTail,
-            length: edit.replacedTail + selection.length
-        )
     }
 }
