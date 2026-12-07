@@ -15,10 +15,10 @@ use resvg::usvg::{Options, Tree};
 const LOGO_SVG: &[u8] = include_bytes!("../../../icons/tray.svg");
 
 /// Straight (not premultiplied) RGBA for a `px`-square icon, or `None` if the
-/// logo fails to parse, which a unit test rules out.
+/// logo fails to parse or has nothing to draw, which a unit test rules out.
 pub(super) fn draw(px: u32, mono: bool) -> Option<Vec<u8>> {
     let tree = Tree::from_data(LOGO_SVG, &Options::default()).ok()?;
-    let bounds = tree.root().abs_bounding_box();
+    let bounds = tree.root().abs_bounding_box()?;
     let fit = Fit::new(px, bounds.width(), bounds.height());
     let transform = Transform::from_row(
         fit.scale,
@@ -84,7 +84,10 @@ mod tests {
     /// The logo's glyph box, in its 1024-unit viewBox.
     fn logo() -> (f32, f32) {
         let tree = Tree::from_data(LOGO_SVG, &Options::default()).expect("tray.svg parses");
-        let bounds = tree.root().abs_bounding_box();
+        let bounds = tree
+            .root()
+            .abs_bounding_box()
+            .expect("tray.svg has a glyph");
         (bounds.width(), bounds.height())
     }
 
