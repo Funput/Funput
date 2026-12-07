@@ -2,22 +2,48 @@ use super::*;
 use crate::Action;
 use crate::compose::boundary::{is_word_boundary, on_word_boundary};
 
+fn boundary_config(method: InputMethod, bracket_vowels: bool) -> EngineConfig {
+    EngineConfig {
+        method,
+        bracket_vowels,
+        ..EngineConfig::default()
+    }
+}
+
 #[test]
 fn boundary_character_inventory() {
+    let telex = boundary_config(InputMethod::Telex, true);
     for key in [' ', '\n', '\t', ',', '.', '!', '?', ')', '-', '"'] {
-        assert!(is_word_boundary(funput_core::InputMethod::Telex, key));
+        assert!(is_word_boundary(&telex, key));
     }
     for key in ['a', 'z', 'A', '1', '9'] {
-        assert!(!is_word_boundary(funput_core::InputMethod::Telex, key));
+        assert!(!is_word_boundary(&telex, key));
     }
-    assert!(!is_word_boundary(
-        funput_core::InputMethod::TelexAdvanced,
-        '['
-    ));
-    assert!(!is_word_boundary(
-        funput_core::InputMethod::TelexAdvanced,
-        ']'
-    ));
+    let advanced = boundary_config(InputMethod::TelexAdvanced, true);
+    assert!(!is_word_boundary(&advanced, '['));
+    assert!(!is_word_boundary(&advanced, ']'));
+    // Everywhere else brackets end the word: Advanced Telex with the switch off,
+    // and Telex and VNI, which ignore it.
+    for method in [
+        InputMethod::TelexAdvanced,
+        InputMethod::Telex,
+        InputMethod::Vni,
+    ] {
+        for bracket_vowels in [true, false] {
+            if method == InputMethod::TelexAdvanced && bracket_vowels {
+                continue;
+            }
+            let config = boundary_config(method, bracket_vowels);
+            assert!(
+                is_word_boundary(&config, '['),
+                "{method:?} {bracket_vowels}"
+            );
+            assert!(
+                is_word_boundary(&config, ']'),
+                "{method:?} {bracket_vowels}"
+            );
+        }
+    }
 }
 
 #[test]

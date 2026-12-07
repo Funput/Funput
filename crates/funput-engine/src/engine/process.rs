@@ -66,8 +66,7 @@ impl Engine {
         source: KeySource,
         touch: Option<StoredTouch>,
     ) -> ImeResult {
-        if source.forces_literal_digit(key)
-            || boundary::is_word_boundary(self.session.config.method, key)
+        if source.forces_literal_digit(key) || boundary::is_word_boundary(&self.session.config, key)
         {
             return boundary::on_word_boundary(&mut self.session, key);
         }
@@ -140,7 +139,7 @@ impl Engine {
         if key.is_alphabetic() {
             return (key.to_ascii_uppercase(), false);
         }
-        let shortcut = self.session.config.method.is_advanced_telex() && matches!(key, '[' | ']');
+        let shortcut = self.session.config.composes_bracket(key);
         (key, shortcut)
     }
 }

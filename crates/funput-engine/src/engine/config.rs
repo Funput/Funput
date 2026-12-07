@@ -10,15 +10,18 @@ impl Engine {
     /// Apply a whole [`EngineConfig`] — the entry point platform shells use to push
     /// their settings.
     ///
-    /// Two side effects: switching input method discards a word composed under the
-    /// old grammar, and turning auto-capitalize off drops its pending state.
-    /// `enabled` and the gõ tắt shortcuts are separate and left untouched.
+    /// Switching input method discards a word composed under the old grammar, and
+    /// so does turning bracket vowels on or off while Advanced Telex is selected
+    /// (`[` and `]` share that switch). Turning auto-capitalize off drops its
+    /// pending state. `enabled` and the gõ tắt shortcuts are separate and left
+    /// untouched.
     pub fn configure(&mut self, config: EngineConfig) {
-        let method_changed = self.session.config.method != config.method;
+        let drop_word = self.session.config.method != config.method
+            || self.session.config.composes_bracket('[') != config.composes_bracket('[');
         let auto_capitalize_off = !config.auto_capitalize;
         self.session.config = config;
         correction::sync(&mut self.session);
-        if method_changed {
+        if drop_word {
             self.session.clear();
         }
         if auto_capitalize_off {

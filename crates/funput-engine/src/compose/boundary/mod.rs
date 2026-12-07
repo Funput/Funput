@@ -5,12 +5,12 @@ pub(crate) mod shortcut_undo;
 
 pub(crate) use shortcut::{ShortcutTable, expansion_in_place, starts_a_trigger};
 
-use funput_core::{InputMethod, is_bare_shaped_vowel};
+use funput_core::is_bare_shaped_vowel;
 
 use crate::ImeResult;
 use crate::compose::{RestoreOverride, collision, doubled};
 use crate::correction;
-use crate::model::Session;
+use crate::model::{EngineConfig, Session};
 
 /// What ends a word with no input method in play — English mode, where nothing
 /// composes and so no key is spoken for.
@@ -18,9 +18,8 @@ pub(crate) fn is_english_boundary(key: char) -> bool {
     key.is_whitespace() || key.is_ascii_punctuation()
 }
 
-pub(crate) fn is_word_boundary(method: InputMethod, key: char) -> bool {
-    let full_telex_shortcut = method.is_advanced_telex() && matches!(key, '[' | ']');
-    !full_telex_shortcut && is_english_boundary(key)
+pub(crate) fn is_word_boundary(config: &EngineConfig, key: char) -> bool {
+    !config.composes_bracket(key) && is_english_boundary(key)
 }
 
 /// The boundary's read of the word it is about to commit.

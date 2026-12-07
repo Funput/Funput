@@ -53,7 +53,11 @@ impl std::error::Error for TriggerError {}
 /// most one symbol after it.
 ///
 /// `[` and `]` count as letters, since advanced Telex composes them into `ư` and
-/// `ơ`. A non-ASCII symbol (`“`) is part of the word, as the engine reads it.
+/// `ơ`. That makes the answer an upper bound: one table serves every input method,
+/// and a trigger holding `[` or `]` fires only under Advanced Telex with bracket
+/// vowels on (elsewhere they end the word). It is not refused here, because an
+/// import would then drop it for a user who switches method later. A non-ASCII
+/// symbol (`“`) is part of the word, as the engine reads it.
 pub fn check_trigger(trigger: &str) -> Result<(), TriggerError> {
     if trigger.is_empty() {
         return Err(TriggerError::Empty);

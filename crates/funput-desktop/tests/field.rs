@@ -237,3 +237,20 @@ fn the_field_follows_the_chosen_onsets() {
     assert_eq!(typed("z"), "zô jowf");
     assert_eq!(typed("zj"), "zô jờ");
 }
+
+/// The field asks the engine whether `[` and `]` compose, so it agrees with global
+/// typing: vowels in Advanced Telex, plain punctuation in Telex.
+#[test]
+fn brackets_follow_the_engine() {
+    let typed = |method: Method| {
+        let settings = Settings {
+            method,
+            ..Settings::default()
+        };
+        let mut field = Field::with_settings("", &settings);
+        field.type_str("t] m[");
+        field.text
+    };
+    assert_eq!(typed(Method::TelexAdvanced), "tư mơ");
+    assert_eq!(typed(Method::Telex), "t] m[");
+}
