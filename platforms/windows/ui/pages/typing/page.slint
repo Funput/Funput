@@ -3,6 +3,7 @@
 
 import { Theme, PageHeader, Section, Segmented } from "../../theme/mod.slint";
 import { MethodSelector } from "method_selector.slint";
+import { BracketVowelsRow } from "bracket.slint";
 import { SmartSection } from "smart.slint";
 import { ExtraOnsetsSection } from "extra_onsets/section.slint";
 
@@ -32,9 +33,9 @@ export component TypingPage inherits VerticalLayout {
         title: "Phương thức";
         MethodSelector {
             method: root.method;
-            show-bracket-switch: true;
             picked(value) => { root.pick-method(value); }
         }
+        if root.method == "telex_advanced": BracketVowelsRow { }
     }
 
     Section {

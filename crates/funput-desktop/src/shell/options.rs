@@ -7,14 +7,7 @@ use super::ShellState;
 
 impl ShellState {
     pub fn set_method(&mut self, method: InputMethod) {
-        // Spelled out rather than routed through `update_config` so the extra
-        // composition reset happens under the *same* lock the caller holds: the
-        // hook thread must never see the new method with a buffer still composed
-        // under the old grammar.
-        self.settings.method = Method::from_core(method);
-        self.sync_engine_config();
-        self.reset_composition();
-        self.save();
+        self.change_grammar(|s| s.method = Method::from_core(method));
     }
 
     pub fn set_tone_style(&mut self, style: CoreToneStyle) {
@@ -39,7 +32,7 @@ impl ShellState {
 
     /// Advanced Telex only: `[`/`]` as ơ/ư. Off, those keys are punctuation again.
     pub fn set_bracket_vowels(&mut self, on: bool) {
-        self.update_config(|s| s.bracket_vowels = on);
+        self.change_grammar(|s| s.bracket_vowels = on);
     }
 
     /// Admit `letters` as initial consonants (`zô`, `fải`, `wá`, `jờ`); `NONE` is
