@@ -66,7 +66,7 @@ final class SystemPasswordPromptTests: XCTestCase {
         guarded.reset()
         let field = FakeCompositionSurface()
         XCTAssertEqual(guarded.decide(typing: "t", on: field), .compose)
-        XCTAssertEqual(field.calls, [.mark("t", nil), .markedRange, .mark("", nil)])
+        XCTAssertEqual(field.calls, [.selection, .mark("t", nil), .markedRange, .mark("", nil)])
     }
 
     func testAClientThatDoesNotNameItselfIsProbed() {
@@ -74,6 +74,6 @@ final class SystemPasswordPromptTests: XCTestCase {
         let field = FakeCompositionSurface.passwordField()
         field.clientID = nil
         XCTAssertEqual(guarded.decide(typing: "a", on: field), .typed)
-        XCTAssertEqual(field.calls, [.mark("a", nil), .markedRange])
+        XCTAssertEqual(field.calls, [.selection, .mark("a", nil), .markedRange])
     }
 }

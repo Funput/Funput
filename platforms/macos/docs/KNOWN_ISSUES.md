@@ -50,9 +50,14 @@ A password field that does hold marked text, as a browser's may, is still compos
 Vietnamese, gõ tắt included. Switch to English before typing a password there.
 
 Funput tells the two apart by marking the first key typed while secure input is on and
-asking the field for its marked text. A field that never reports marked text (Warp) cannot
-answer, so it keeps composing as it did before; if such a field is a password field that
-cannot hold marked text, the first letter of each word can still be typed twice there.
+asking the field for its marked text. Safari's password fields, and every other WebKit one,
+type that mark as plain text and report no marked text at all; their caret moving past the
+key is their answer, and they too get every key untouched ([#826](https://github.com/Funput/Funput/issues/826)).
+A field that reports neither (Warp, whose caret is believed to read 0) cannot answer, so it
+keeps composing as it did before; if such a field is a password field that cannot hold
+marked text, letters can still be typed twice there. A field that shows the marked key
+without reporting it, yet reports its caret after it, is read as having typed the key: the
+key stays marked and the next one replaces it, so that letter is lost. No such app is known.
 
 The system's own password prompts are never probed: the lock screen (`loginwindow`), the
 authorization dialogs (System Settings' `LocalAuthenticationRemoteService` and the older
