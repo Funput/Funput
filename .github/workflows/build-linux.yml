@@ -7,8 +7,9 @@ name: Build Linux
 # per format: funput (Fcitx5) and funput-ibus (IBus). The `linux` job builds the
 # .debs on Ubuntu; the `linux-rpm` job builds the .rpms in a Fedora container so
 # GNUInstallDirs resolves the rpm-distro libdir (/usr/lib64) and the deps match
-# Fedora package names. Called by release.yml; artifacts (names: linux-<arch> and
-# linux-rpm-<arch>) are picked up by its `publish` job.
+# Fedora package names. The `deb-floor` job then resolves the finished .debs on
+# the oldest distros they promise to install on. Called by release.yml; artifacts
+# (names: linux-<arch> and linux-rpm-<arch>) are picked up by its `publish` job.
 on:
   workflow_call:
     inputs:
@@ -36,9 +37,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The build image IS the install floor: shlibdeps records every library at
+        # the version found here, so a newer image raises the minimum the .debs ask
+        # for. Both arches pin the same Ubuntu release, never `ubuntu-latest` — it
+        # moved to 26.04 unannounced and the amd64 .deb stopped installing on
+        # 24.04 (#837). Raise both together, and `deb-floor` below with them.
         include:
           - arch: amd64
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -122,8 +128,8 @@ jobs:
       # payload into an ~/.local-shaped tree. IBus ships its component manifest as a
       # template with the version pre-filled (install.sh substitutes
       # @IBUS_ENGINE_PATH@ with the real $HOME path); Fcitx5 loads its addon by
-      # Library= name, so its .conf files need no rewrite. .deb job only (glibc
-      # from ubuntu-latest).
+      # Library= name, so its .conf files need no rewrite. .deb job only, so the
+      # binaries need no newer glibc than the Ubuntu release this job is pinned to.
       - name: Stage portable --user tarballs
         run: |
           set -euo pipefail
@@ -176,6 +182,40 @@ jobs:
         with:
           name: linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/out/*
+
+  # ---- .deb install floor (clean distro containers) --------------------------
+  # The verify step above resolves the .debs on the machine that built them, where
+  # every library is new enough by definition, so it cannot see the floor move.
+  # This resolves the uploaded artifact in a clean image of each oldest distro the
+  # README promises, so an image change that raises a dependency fails the release
+  # here instead of on users' machines.
+  deb-floor:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        image: ["ubuntu:24.04", "debian:13"]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-${{ matrix.arch }}
+          path: debs
+
+      - name: Resolve the .debs on ${{ matrix.image }}
+        run: |
+          # The whole set in one simulation, as in the build job: both shells Depend
+          # on funput-settings at this exact version.
+          apt-get update
+          apt-get install --simulate ./debs/*.deb
 
   # ---- .rpm packages (Fedora container, native per arch) --------------------
   # Mirrors the `linux` job but on Fedora so the rpm-distro libdir (/usr/lib64),
