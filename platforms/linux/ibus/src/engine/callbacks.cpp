@@ -86,7 +86,7 @@ gboolean processKeyEvent(IBusEngine *engine, guint keyval, guint, guint modifier
 
     // Pure, so asking once up front for both the trace and the Backspace test below
     // changes nothing the composer decides.
-    const funput::KeyKind kind = funput::classify(ev, state->composer.settings());
+    const funput::KeyKind kind = state->composer.classify(ev);
     if (trace.enabled()) trace.key(kind, ev);
 
     // Between words, re-ask whether this client can take a document repair.

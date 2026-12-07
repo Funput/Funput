@@ -78,6 +78,7 @@ void Composer::applySettings() {
     if (!keepsWord) {
         handle_.configure(settings_);
         handle_.setExtraOnsets(settings_.extraOnsets);
+        handle_.setBracketVowels(settings_.bracketVowels);
         effectiveEnabled_ = settings_.enabled;
         handle_.setEnabled(effectiveEnabled_);
     }
@@ -109,11 +110,6 @@ ComposePlan Composer::toggleEnabled() {
     handle_.setEnabled(effectiveEnabled_);
     settings_.save();
     return plan;
-}
-
-bool Composer::englishShortcutsActive() const {
-    return settings_.shortcutsEnabled && settings_.shortcutsInEnglish &&
-           !settings_.shortcuts.empty();
 }
 
 } // namespace funput

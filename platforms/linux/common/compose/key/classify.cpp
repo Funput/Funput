@@ -60,7 +60,7 @@ bool isEnter(const KeyEvent &ev) {
     return ev.keysym == keysym::Return || ev.keysym == keysym::KP_Enter;
 }
 
-KeyKind classify(const KeyEvent &ev, const Settings &settings) {
+KeyKind classify(const KeyEvent &ev, const Settings &settings, const Handle &engine) {
     if (isModifierKeysym(ev.keysym)) return KeyKind::Modifier;
     // Both hotkeys hold a non-Shift modifier, so they must be matched before the
     // Shortcut test would swallow them.
@@ -85,7 +85,7 @@ KeyKind classify(const KeyEvent &ev, const Settings &settings) {
     // this line rather than being tested apart.
     if (ev.ch < 0x20 || ev.ch == 0x7F) return KeyKind::NonText;
     if (isNumpadDigitKeysym(ev.keysym)) return KeyKind::NumpadDigit;
-    if (isBoundary(ev.ch, settings.method)) return KeyKind::Boundary;
+    if (isBoundary(ev.ch) && !engine.composesBracket(ev.ch)) return KeyKind::Boundary;
     return KeyKind::Compose;
 }
 

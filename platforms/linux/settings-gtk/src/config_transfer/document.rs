@@ -47,6 +47,9 @@ pub(super) struct Preferences {
     /// none). Absent leaves the local choice alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extra_onsets: Option<String>,
+    /// Telex nâng cao's `[` → ơ and `]` → ư. Absent leaves the local choice alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bracket_vowels: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shortcuts_enabled: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

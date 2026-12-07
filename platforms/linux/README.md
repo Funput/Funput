@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| ⌨️ **Ba kiểu gõ** | Telex · **Telex nâng cao** (thêm `w` đầu từ và phím tắt `[` `]`) · VNI |
+| ⌨️ **Ba kiểu gõ** | Telex · **Telex nâng cao** (thêm `w` đầu từ và phím tắt `[` `]`, có công tắc để `[` `]` là dấu ngoặc khi viết code) · VNI |
 | 🔤 **Kiểu đặt dấu** | Truyền thống (`hòa`, `khỏe`) hoặc hiện đại (`hoà`, `khoẻ`) |
 | 🧠 **Gõ thông minh** | Tự khôi phục tiếng Anh · khôi phục tức thì · kiểm tra chính tả · tự động viết hoa |
 | 🔠 **Phụ âm đầu mở rộng** | Cho phép `z`, `f`, `w`, `j` đầu từ (`zô`, `fải`, `wá`, `jờ`), chọn từng chữ — mặc định tắt |

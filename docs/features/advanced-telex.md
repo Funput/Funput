@@ -180,6 +180,10 @@ Platform không tự hiện thực quy tắc gõ. macOS, Windows, Linux và iOS 
 macOS, iOS và hai backend Linux (Fcitx5/IBus) truyền mode qua C FFI; Windows dùng
 trực tiếp Rust engine.
 
+Công tắc `bracketVowels` ("Gõ [ ra ơ, ] ra ư") có trên Windows, macOS và Linux, chỉ
+hiện khi đang chọn Telex nâng cao. Ở cả ba, ranh giới từ hỏi engine
+(`composes_bracket`) thay vì tự chép luật. iOS và Android chưa có công tắc này.
+
 Android hiển thị cùng thứ tự, persist `telex_advanced` và route `[`/`]` vào
 composition chỉ trong mode này. Khi một consumer không hỗ trợ đọc
 `telex_advanced`, nó phải giữ input method hiện tại thay vì ép về một method khác.

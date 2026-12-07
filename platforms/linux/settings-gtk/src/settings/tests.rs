@@ -97,3 +97,17 @@ fn enter_and_tab_expand_only_when_asked_and_share_the_windows_keys() {
     assert_eq!(saved["shortcutOnEnter"], true);
     assert_eq!(saved["shortcutOnTab"], true);
 }
+
+#[test]
+fn bracket_vowels_default_on_and_share_the_windows_key() {
+    let settings: Settings = serde_json::from_str(LEGACY).unwrap();
+    assert!(settings.bracket_vowels && Settings::default().bracket_vowels);
+    let json = LEGACY.replace('{', "{\n    \"bracketVowels\":false,");
+    let settings: Settings = serde_json::from_str(&json).unwrap();
+    assert!(!settings.bracket_vowels);
+    // The key the addon, Windows, macOS and the export format read.
+    assert_eq!(
+        serde_json::to_value(&settings).unwrap()["bracketVowels"],
+        false
+    );
+}

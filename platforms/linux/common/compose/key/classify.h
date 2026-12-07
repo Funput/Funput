@@ -4,6 +4,7 @@
 #define FUNPUT_COMPOSE_KEY_CLASSIFY_H
 
 #include "compose/key/event.h"
+#include "ffi/handle.h"
 #include "settings/settings.h"
 
 namespace funput {
@@ -23,9 +24,10 @@ enum class KeyKind {
     Compose,     // an ordinary character to feed the engine
 };
 
-// Classify one key against the user's settings. Pure: no engine state is consulted,
-// so the VI/EN gate lives in the composer, between `Toggle` and everything else —
-// exactly where both shells put it today.
+// Classify one key against the user's settings. Pure: the engine is only asked whether
+// it takes a `[` or `]` as a Telex nâng cao vowel (`Handle::composesBracket`), never
+// changed, so the VI/EN gate lives in the composer, between `Toggle` and everything
+// else — exactly where both shells put it today.
 //
 // A modifier key is matched before anything else. Both shells deliver its press, and
 // Ctrl+Shift+Z is three of them: the two modifiers arrive before the Z, so treating
@@ -36,7 +38,7 @@ enum class KeyKind {
 // which would otherwise be swallowed by the `Shortcut` test. `Backspace` is
 // matched on its keysym before `ch` is looked at, so Ctrl+BackSpace stays a
 // `Shortcut`; `Trigger` likewise, so Ctrl+Enter stays one (an app's own shortcut).
-KeyKind classify(const KeyEvent &ev, const Settings &settings);
+KeyKind classify(const KeyEvent &ev, const Settings &settings, const Handle &engine);
 
 // Whether `ev` is the configured VI/EN toggle on key-down. Hotkey::AltShift never
 // matches here — both shells resolve it on release via ToggleChord.

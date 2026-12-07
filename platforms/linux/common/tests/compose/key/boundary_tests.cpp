@@ -5,51 +5,46 @@
 using namespace funput;
 
 TEST_CASE("whitespace ends a word") {
-    CHECK(isBoundary(U' ', Method::Telex));
-    CHECK(isBoundary(U'\t', Method::Telex));
-    CHECK(isBoundary(U'\n', Method::Telex));
-    CHECK(isBoundary(U'\r', Method::Telex));
+    CHECK(isBoundary(U' '));
+    CHECK(isBoundary(U'\t'));
+    CHECK(isBoundary(U'\n'));
+    CHECK(isBoundary(U'\r'));
 }
 
 TEST_CASE("digits are never boundaries") {
     // VNI spells tones with digits, so a digit has to keep reaching the engine.
-    for (char32_t c = U'0'; c <= U'9'; ++c) {
-        CHECK_FALSE(isBoundary(c, Method::Vni));
-        CHECK_FALSE(isBoundary(c, Method::Telex));
-    }
+    for (char32_t c = U'0'; c <= U'9'; ++c) CHECK_FALSE(isBoundary(c));
 }
 
 TEST_CASE("letters are never boundaries") {
-    for (char32_t c = U'a'; c <= U'z'; ++c) CHECK_FALSE(isBoundary(c, Method::Telex));
-    for (char32_t c = U'A'; c <= U'Z'; ++c) CHECK_FALSE(isBoundary(c, Method::Telex));
+    for (char32_t c = U'a'; c <= U'z'; ++c) CHECK_FALSE(isBoundary(c));
+    for (char32_t c = U'A'; c <= U'Z'; ++c) CHECK_FALSE(isBoundary(c));
 }
 
 TEST_CASE("the four ASCII punctuation ranges are boundaries") {
-    CHECK(isBoundary(U'!', Method::Telex)); // 0x21, start of the first range
-    CHECK(isBoundary(U'/', Method::Telex)); // 0x2F, end of the first
-    CHECK(isBoundary(U':', Method::Telex)); // 0x3A
-    CHECK(isBoundary(U'@', Method::Telex)); // 0x40
-    CHECK(isBoundary(U'[', Method::Telex)); // 0x5B
-    CHECK(isBoundary(U'`', Method::Telex)); // 0x60
-    CHECK(isBoundary(U'{', Method::Telex)); // 0x7B
-    CHECK(isBoundary(U'~', Method::Telex)); // 0x7E
+    CHECK(isBoundary(U'!')); // 0x21, start of the first range
+    CHECK(isBoundary(U'/')); // 0x2F, end of the first
+    CHECK(isBoundary(U':')); // 0x3A
+    CHECK(isBoundary(U'@')); // 0x40
+    CHECK(isBoundary(U'[')); // 0x5B
+    CHECK(isBoundary(U'`')); // 0x60
+    CHECK(isBoundary(U'{')); // 0x7B
+    CHECK(isBoundary(U'~')); // 0x7E
 }
 
-TEST_CASE("brackets stay composable under Telex Advanced") {
-    // Advanced Telex spells ư/ơ with [ and ], so those two must reach the engine
-    // instead of ending the word — but only in that method.
-    CHECK_FALSE(isBoundary(U'[', Method::TelexAdvanced));
-    CHECK_FALSE(isBoundary(U']', Method::TelexAdvanced));
-    CHECK(isBoundary(U'[', Method::Telex));
-    CHECK(isBoundary(U']', Method::Vni));
-    // Its neighbours in the same range are unaffected.
-    CHECK(isBoundary(U'\\', Method::TelexAdvanced));
+TEST_CASE("brackets end a word in text, whatever the method") {
+    // Telex nâng cao spells ơ/ư with [ and ] only while typing, and only when the engine
+    // says so: `classify` asks `Handle::composesBracket` (state/brackets_tests.cpp).
+    // Text already in the document is just text, and there a bracket ends a word.
+    CHECK(isBoundary(U'['));
+    CHECK(isBoundary(U']'));
+    CHECK(isBoundary(U'\\'));
 }
 
 TEST_CASE("non-ASCII is never a boundary") {
-    CHECK_FALSE(isBoundary(U'ế', Method::Telex));
-    CHECK_FALSE(isBoundary(static_cast<char32_t>(0x0080), Method::Telex)); // first past ASCII
-    CHECK_FALSE(isBoundary(static_cast<char32_t>(0x00A0), Method::Telex)); // no-break space
+    CHECK_FALSE(isBoundary(U'ế'));
+    CHECK_FALSE(isBoundary(static_cast<char32_t>(0x0080))); // first past ASCII
+    CHECK_FALSE(isBoundary(static_cast<char32_t>(0x00A0))); // no-break space
 }
 
 TEST_CASE("isNumpadDigitKeysym matches KP_0..KP_9 and nothing else") {

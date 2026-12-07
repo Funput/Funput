@@ -163,3 +163,33 @@ fn extra_onsets_import_empty_as_none_and_skip_unknown_letters() {
     assert_eq!(import("zxq"), ExtraOnsetLetters::from_id("z"));
     assert_eq!(import("WJ"), ExtraOnsetLetters::from_id("wj"));
 }
+
+// --- bracket vowels ----------------------------------------------------------
+
+#[test]
+fn bracket_vowels_off_survives_export_and_import() {
+    let source = Settings {
+        bracket_vowels: false,
+        ..Settings::default()
+    };
+    let json = serde_json::to_string(&to_document(&source)).unwrap();
+    assert!(json.contains("\"bracketVowels\":false"), "{json}");
+    let mut imported = Settings::default();
+    apply(&mut imported, &serde_json::from_str(&json).unwrap());
+    assert!(!imported.bracket_vowels);
+}
+
+#[test]
+fn a_document_without_bracket_vowels_keeps_the_local_choice() {
+    let mut settings = Settings {
+        bracket_vowels: false,
+        ..Settings::default()
+    };
+    let doc = serde_json::from_str(
+        r#"{"schema":"app.funput.config","version":1,"preferences":{"inputMethod":"telex_advanced"}}"#,
+    )
+    .unwrap();
+    apply(&mut settings, &doc);
+    assert_eq!(settings.method, Method::TelexAdvanced); // the block was read
+    assert!(!settings.bracket_vowels);
+}

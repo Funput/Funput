@@ -42,7 +42,7 @@ void FunputEngine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &ev
 
     // Pure, so asking once up front for both the trace and the Backspace test below
     // changes nothing the composer decides.
-    const funput::KeyKind kind = funput::classify(ev, composer_.settings());
+    const funput::KeyKind kind = composer_.classify(ev);
     if (trace.enabled()) trace.key(kind, ev);
 
     // Between words, re-ask whether this client can take a document repair. Surrounding

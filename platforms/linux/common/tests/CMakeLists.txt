@@ -31,6 +31,7 @@ add_executable(funput_linux_tests
     compose/composer/keys/trigger_tests.cpp
     compose/composer/state_tests.cpp
     compose/composer/state/onsets_tests.cpp
+    compose/composer/state/brackets_tests.cpp
     compose/composer/state/applied_tests.cpp
     compose/composer/nonpreedit_tests.cpp
     compose/composer/retone_tests.cpp
