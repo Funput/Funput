@@ -28,6 +28,11 @@ final class FakeCompositionSurface: CompositionSurface {
     /// Positions are reported relative to this offset, the way Cursor's editor numbers
     /// from the start of a hidden text area it rebuilds between keystrokes.
     var windowStart = 0
+    /// Behave like Claude desktop 18.35363: after a write through a replacement range, go on
+    /// reporting the caret and text as they were just before that write, until the next
+    /// plain insert at the caret. Writes still land in `document`, as they do on screen.
+    var echoesBeforeRewrite = false
+    private var stale: (document: String, caret: Int, selectionLength: Int)?
     /// What a Google Docs field (`googleDocsField()`) has taken out of itself.
     private(set) var taken = ""
     private var takesTypedText = false
@@ -86,6 +91,11 @@ final class FakeCompositionSurface: CompositionSurface {
 
     func insert(_ text: String, replacing range: NSRange?) {
         calls.append(.insert(text, range))
+        if range == nil {
+            stale = nil
+        } else if echoesBeforeRewrite, stale == nil {
+            stale = (document, caret, selectionLength)
+        }
         write(text, over: blind ? nil : range)
         marked = nil
         typedAMark = false
@@ -124,12 +134,15 @@ final class FakeCompositionSurface: CompositionSurface {
     func selection() -> NSRange? {
         calls.append(.selection)
         if blind { return NSRange(location: 0, length: 0) }
-        return placesCaret ? NSRange(location: caret - windowStart, length: selectionLength) : nil
+        guard placesCaret else { return nil }
+        let (caret, length) = stale.map { ($0.caret, $0.selectionLength) } ?? (caret, selectionLength)
+        return NSRange(location: caret - windowStart, length: length)
     }
 
     func text(in range: NSRange) -> String? {
         calls.append(.text(range))
         let absolute = NSRange(location: range.location + windowStart, length: range.length)
+        let document = stale?.document ?? document
         guard !blind, absolute.location >= 0, NSMaxRange(absolute) <= document.utf16.count else { return nil }
         return (document as NSString).substring(with: absolute)
     }
@@ -141,6 +154,7 @@ final class FakeCompositionSurface: CompositionSurface {
 
     /// Simulate the user, or the app, editing the document behind Funput's back.
     func replaceDocument(_ text: String) {
+        stale = nil
         document = text
         caret = text.utf16.count
         selectionLength = 0
