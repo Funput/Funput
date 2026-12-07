@@ -22,9 +22,28 @@ fn boundary_character_inventory() {
     let advanced = boundary_config(InputMethod::TelexAdvanced, true);
     assert!(!is_word_boundary(&advanced, '['));
     assert!(!is_word_boundary(&advanced, ']'));
-    let literal = boundary_config(InputMethod::TelexAdvanced, false);
-    assert!(is_word_boundary(&literal, '['));
-    assert!(is_word_boundary(&literal, ']'));
+    // Everywhere else brackets end the word: Advanced Telex with the switch off,
+    // and Telex and VNI, which ignore it.
+    for method in [
+        InputMethod::TelexAdvanced,
+        InputMethod::Telex,
+        InputMethod::Vni,
+    ] {
+        for bracket_vowels in [true, false] {
+            if method == InputMethod::TelexAdvanced && bracket_vowels {
+                continue;
+            }
+            let config = boundary_config(method, bracket_vowels);
+            assert!(
+                is_word_boundary(&config, '['),
+                "{method:?} {bracket_vowels}"
+            );
+            assert!(
+                is_word_boundary(&config, ']'),
+                "{method:?} {bracket_vowels}"
+            );
+        }
+    }
 }
 
 #[test]

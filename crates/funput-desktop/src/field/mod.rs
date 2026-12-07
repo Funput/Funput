@@ -15,7 +15,6 @@ mod sync;
 mod view;
 
 use funput_config::Settings;
-use funput_core::InputMethod;
 use funput_engine::Engine;
 
 pub use view::FieldView;
@@ -32,7 +31,6 @@ pub struct FieldEdit {
 /// focus-in, and the model is rebuilt from the field on the first key.
 pub struct FieldComposer {
     engine: Engine,
-    method: InputMethod,
     /// Text before the word being composed, which the engine holds in its buffer.
     before: String,
     /// Text after the caret, untouched by typing.
@@ -48,7 +46,6 @@ impl FieldComposer {
         engine.update_config(|c| c.smart_restore = false);
         Self {
             engine,
-            method: InputMethod::Telex,
             before: String::new(),
             after: String::new(),
             synced: false,
@@ -59,8 +56,7 @@ impl FieldComposer {
     /// placement, extra onsets) so the field composes the way global typing does.
     /// The next key rebuilds the model from the field.
     pub fn reset(&mut self, settings: &Settings) {
-        self.method = settings.method.core();
-        self.engine.set_method(self.method);
+        self.engine.set_method(settings.method.core());
         self.engine.update_config(|c| {
             c.tone_style = settings.tone_style.core();
             c.syllable_rules = c
@@ -78,7 +74,9 @@ impl FieldComposer {
             return None;
         }
         self.sync(field);
-        if c.is_whitespace() || (c.is_ascii_punctuation() && !self.is_advanced_shortcut(c)) {
+        if c.is_whitespace()
+            || (c.is_ascii_punctuation() && !self.engine.config().composes_bracket(c))
+        {
             // A word boundary: the composed word and the separator become plain text.
             self.before.push_str(self.engine.buffer());
             self.before.push(c);
@@ -107,10 +105,6 @@ impl FieldComposer {
             }
         }
         self.edit()
-    }
-
-    fn is_advanced_shortcut(&self, c: char) -> bool {
-        self.method == InputMethod::TelexAdvanced && matches!(c, '[' | ']')
     }
 }
 

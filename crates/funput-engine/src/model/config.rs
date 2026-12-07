@@ -122,8 +122,9 @@ impl EngineConfig {
     ///
     /// False for every other key, and whenever [`Self::bracket_vowels`] is off or
     /// the method is not Advanced Telex — those callers treat `[` and `]` as
-    /// punctuation.
-    pub(crate) fn composes_bracket(&self, key: char) -> bool {
+    /// punctuation. Public so a shell that decides word boundaries itself asks the
+    /// engine instead of keeping its own copy of the rule.
+    pub fn composes_bracket(&self, key: char) -> bool {
         self.bracket_vowels && self.method.is_advanced_telex() && matches!(key, '[' | ']')
     }
 }

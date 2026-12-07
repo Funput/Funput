@@ -117,6 +117,23 @@ fn turning_bracket_vowels_off_drops_the_open_word() {
     assert!(engine.keys().is_empty());
 }
 
+/// The switch changes the Advanced Telex grammar, so any open word goes, even one
+/// typed without a bracket, and in either direction.
+#[test]
+fn flipping_bracket_vowels_drops_any_advanced_word() {
+    for (from, to) in [(true, false), (false, true)] {
+        let mut engine = engine();
+        engine.update_config(|config| config.bracket_vowels = from);
+        for key in "chaof".chars() {
+            engine.process_char(key);
+        }
+        assert_eq!(engine.buffer(), "chào", "{from} -> {to}");
+        engine.update_config(|config| config.bracket_vowels = to);
+        assert!(engine.buffer().is_empty(), "{from} -> {to}");
+        assert!(engine.keys().is_empty(), "{from} -> {to}");
+    }
+}
+
 #[test]
 fn bracket_switch_leaves_a_plain_telex_word_alone() {
     let mut engine = Engine::new();
