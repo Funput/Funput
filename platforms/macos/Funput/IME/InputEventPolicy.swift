@@ -23,11 +23,11 @@ enum InputEventPolicy {
         scalar.value >= 0x20 && scalar.value != 0x7F && !(0xF700...0xF8FF).contains(scalar.value)
     }
 
-    static func isBoundary(_ scalar: Unicode.Scalar, method: InputMethod) -> Bool {
+    /// Whitespace and ASCII punctuation: the keys that end a word in text. While typing,
+    /// ask `FunputComposer.isWordBoundary` instead, which also knows when Advanced Telex
+    /// takes `[` and `]` as vowels.
+    static func isBoundary(_ scalar: Unicode.Scalar) -> Bool {
         guard scalar.isASCII else { return false }
-        if method == .telexAdvanced, scalar == "[" || scalar == "]" {
-            return false
-        }
         if scalar == " " || scalar == "\t" || scalar == "\n" || scalar == "\r" {
             return true
         }

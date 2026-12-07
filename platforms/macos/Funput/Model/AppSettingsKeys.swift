@@ -19,6 +19,7 @@ extension AppSettings {
         static let shortcutsEnabled = "shortcutsEnabled"
         static let shortcutSmartCase = "shortcutSmartCase"
         static let extraOnsets = "extraOnsets"
+        static let bracketVowels = "bracketVowels"
     }
 
     /// Preferences that default to on. `UserDefaults.bool` reads a missing key as
@@ -33,5 +34,6 @@ extension AppSettings {
         Keys.shortcutsEnabled: true,
         Keys.shortcutsInEnglish: true,
         Keys.shortcutSmartCase: true,
+        Keys.bracketVowels: true,
     ]
 }

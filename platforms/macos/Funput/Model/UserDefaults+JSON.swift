@@ -10,4 +10,10 @@ extension UserDefaults {
             removeObject(forKey: key)
         }
     }
+
+    /// The value stored as JSON under `key`, or nil when it is missing or no longer
+    /// decodes as `Value`, so the caller falls back to its default.
+    func json<Value: Decodable>(_ type: Value.Type, forKey key: String) -> Value? {
+        data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
 }

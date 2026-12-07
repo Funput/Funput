@@ -3,6 +3,7 @@
 //!
 //! - [`compose`] — feed keys, read the composing buffer, and edit a word on screen.
 //! - [`config`] — method, tone style, and the boolean feature toggles.
+//! - [`brackets`] — Advanced Telex's `[`/`]` vowels, and whether the engine takes one.
 //! - [`correction`] — the typo-correction handshake at a word boundary.
 //! - [`shortcuts`] — the gõ tắt (text-expansion) table, its one-Backspace undo, and
 //!   expansion for Enter or Tab.
@@ -12,6 +13,7 @@
 //! `funput_engine::Engine`, created by [`funput_engine_new`] and released by
 //! [`funput_engine_free`].
 
+mod brackets;
 mod compose;
 mod config;
 mod correction;
@@ -22,6 +24,7 @@ use funput_engine::Engine;
 
 pub(crate) use config::decode_tone_style;
 
+pub use brackets::{funput_composes_bracket, funput_set_bracket_vowels};
 pub use compose::{
     SOURCE_NUMPAD, SOURCE_STANDARD, funput_adopt, funput_arm_capitalization, funput_backspace,
     funput_buffer, funput_clear, funput_engine_seal, funput_flip_composing, funput_process_char,

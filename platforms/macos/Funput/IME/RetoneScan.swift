@@ -91,11 +91,11 @@ enum Retone {
         return start == text.endIndex ? nil : String(text[start...])
     }
 
-    /// Mirrors the engine's own word-boundary rule via `InputEventPolicy`. `.telex` is
-    /// passed deliberately: Telex-advanced's `[` and `]` compose while *typing*, but text
-    /// already sitting in the document is just text, and there a bracket ends a word — the
-    /// same reading `funput_desktop`'s `is_separator` settled on.
+    /// The plain text rule from `InputEventPolicy`, never the engine's: Advanced Telex's
+    /// `[` and `]` compose while *typing*, but text already sitting in the document is
+    /// just text, and there a bracket ends a word, the same reading `funput_desktop`'s
+    /// `is_separator` settled on.
     private static func isSeparator(_ scalar: Unicode.Scalar) -> Bool {
-        InputEventPolicy.isBoundary(scalar, method: .telex)
+        InputEventPolicy.isBoundary(scalar)
     }
 }

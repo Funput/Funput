@@ -14,6 +14,7 @@ struct ComposerConfiguration: Equatable {
     let shortcutsEnabled: Bool
     let shortcutSmartCase: Bool
     let shortcutsInEnglish: Bool
+    let bracketVowels: Bool
 
     init(settings: AppSettings) {
         inputMethod = settings.inputMethod
@@ -27,6 +28,7 @@ struct ComposerConfiguration: Equatable {
         shortcutsEnabled = settings.shortcutsEnabled
         shortcutSmartCase = settings.shortcutSmartCase
         shortcutsInEnglish = settings.shortcutsInEnglish
+        bracketVowels = settings.bracketVowels
     }
 
     init(
@@ -40,7 +42,8 @@ struct ComposerConfiguration: Equatable {
         extraOnsets: ExtraOnsetLetters = [],
         shortcutsEnabled: Bool = true,
         shortcutSmartCase: Bool = true,
-        shortcutsInEnglish: Bool = true
+        shortcutsInEnglish: Bool = true,
+        bracketVowels: Bool = true
     ) {
         self.inputMethod = inputMethod
         self.toneStyle = toneStyle
@@ -53,6 +56,7 @@ struct ComposerConfiguration: Equatable {
         self.shortcutsEnabled = shortcutsEnabled
         self.shortcutSmartCase = shortcutSmartCase
         self.shortcutsInEnglish = shortcutsInEnglish
+        self.bracketVowels = bracketVowels
     }
 }
 
@@ -69,13 +73,14 @@ extension FunputComposer {
             )
         )
         // None of these ride the by-value `FunputConfig`: `enabled` is a runtime
-        // toggle, and the gõ tắt switches and extra onsets are kept off the C struct for
-        // ABI stability.
+        // toggle, and the gõ tắt switches, extra onsets and bracket vowels are kept off
+        // the C struct for ABI stability.
         // Order does not matter — `configure` edits the engine config, never replaces it.
         setShortcutsEnabled(configuration.shortcutsEnabled)
         setShortcutSmartCase(configuration.shortcutSmartCase)
         setShortcutsInEnglish(configuration.shortcutsInEnglish)
         setExtraOnsets(configuration.extraOnsets)
+        setBracketVowels(configuration.bracketVowels)
         setEnabled(configuration.enabled)
     }
 }

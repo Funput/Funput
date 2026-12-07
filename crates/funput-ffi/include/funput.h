@@ -869,6 +869,34 @@ FunputEngine *funput_engine_new(void);
 void funput_engine_free(FunputEngine *engine);
 
 /**
+ * Let Advanced Telex type `ơ` with `[` and `ư` with `]` (`true`, the default), or
+ * keep both keys as punctuation that ends the word (`false`). `w` still makes `ư`
+ * either way, and Telex and VNI ignore the switch.
+ *
+ * Its own function rather than a `FunputConfig` field, so
+ * `funput_configure` leaves it alone. Flipping it while Advanced Telex is selected
+ * drops the word being composed, which was typed under the other rule.
+ *
+ * # Safety
+ * `engine` must be a valid handle or null.
+ */
+void funput_set_bracket_vowels(FunputEngine *engine, bool on);
+
+/**
+ * Whether the engine takes `codepoint` as an Advanced Telex vowel rather than as
+ * punctuation: true only for `[` and `]`, under Advanced Telex, with the switch on.
+ *
+ * A host that decides word boundaries itself asks this for `[` and `]` instead of
+ * keeping its own copy of the rule, so it can never hand the engine a bracket the
+ * engine reads as the end of the word. A null handle or an invalid `codepoint`
+ * yields `false`.
+ *
+ * # Safety
+ * `engine` must be a valid handle or null.
+ */
+bool funput_composes_bracket(const FunputEngine *engine, uint32_t codepoint);
+
+/**
  * Arm capitalization for the next word — call on text-field focus so the first
  * letter typed (start of input) is capitalized. A no-op unless auto-capitalize is on.
  *

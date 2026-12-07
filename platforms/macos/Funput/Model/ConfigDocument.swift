@@ -45,6 +45,9 @@ struct ConfigDocument: Codable {
         /// Letters admitted as extra initial consonants, spelled out (`"zf"`; `""` =
         /// none). Absent means leave the local choice — see `CONFIG_FORMAT.md`.
         var extraOnsets: String?
+        /// Whether Advanced Telex types `ơ`/`ư` with `[`/`]`. Absent means leave the
+        /// local choice — see `CONFIG_FORMAT.md`.
+        var bracketVowels: Bool?
     }
 
     /// A text-expansion shortcut without the local UUID (recreated on import).

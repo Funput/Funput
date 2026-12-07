@@ -44,6 +44,10 @@ final class AppSettings {
     var extraOnsets: ExtraOnsetLetters {
         didSet { defaults.set(Int(extraOnsets.rawValue), forKey: Keys.extraOnsets) }
     }
+    /// Advanced Telex's `[` → `ơ` and `]` → `ư`. On by default; off, both stay brackets.
+    var bracketVowels: Bool {
+        didSet { defaults.set(bracketVowels, forKey: Keys.bracketVowels) }
+    }
     /// Re-open the previous word on Backspace so the next keystroke retones it
     /// (`chào` + Space + ⌫ + `s` → `cháo`). On by default and deliberately without UI —
     /// Windows and Android just do it too. It exists as an escape hatch for an app whose
@@ -119,30 +123,26 @@ final class AppSettings {
         let hasExistingSettings = defaults.object(forKey: Keys.inputMethod) != nil
         defaults.register(defaults: Self.registeredDefaults)
         inputMethod = InputMethod.persisted(defaults.object(forKey: Keys.inputMethod))
-        toneStyle = ToneStyle.persisted(
-            defaults.object(forKey: Keys.toneStyle), existingInstall: hasExistingSettings)
+        toneStyle = .persisted(defaults.object(forKey: Keys.toneStyle), existingInstall: hasExistingSettings)
         vietnameseEnabled = defaults.bool(forKey: Keys.vietnameseEnabled)
         smartEnglishRestore = defaults.bool(forKey: Keys.smartEnglishRestore)
         eagerRestore = defaults.bool(forKey: Keys.eagerRestore)
         spellCheckEnabled = defaults.bool(forKey: Keys.spellCheckEnabled)
         autoCapitalizeEnabled = defaults.bool(forKey: Keys.autoCapitalizeEnabled)
-        extraOnsets = ExtraOnsetLetters(
-            rawValue: UInt8(clamping: defaults.integer(forKey: Keys.extraOnsets)))
+        extraOnsets = .init(rawValue: UInt8(clamping: defaults.integer(forKey: Keys.extraOnsets)))
+        bracketVowels = defaults.bool(forKey: Keys.bracketVowels)
         retoneAfterBackspace = defaults.bool(forKey: Keys.retoneAfterBackspace)
         directComposition = defaults.bool(forKey: Keys.directComposition)
         shortcutsEnabled = defaults.bool(forKey: Keys.shortcutsEnabled)
         shortcutsInEnglish = defaults.bool(forKey: Keys.shortcutsInEnglish)
         shortcutSmartCase = defaults.bool(forKey: Keys.shortcutSmartCase)
-        toggleShortcut = defaults.data(forKey: Keys.toggleShortcut)
-            .flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) } ?? .defaultToggle
-        flipShortcut = defaults.data(forKey: Keys.flipShortcut)
-            .flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) }
+        toggleShortcut = defaults.json(KeyCombo.self, forKey: Keys.toggleShortcut) ?? .defaultToggle
+        flipShortcut = defaults.json(KeyCombo.self, forKey: Keys.flipShortcut)
         launchAtLogin = defaults.bool(forKey: Keys.launchAtLogin)
         showMenuBarIcon = defaults.bool(forKey: Keys.showMenuBarIcon)
         hasCompletedOnboarding = defaults.bool(forKey: Keys.hasCompletedOnboarding)
         appLanguageMemory = AppLanguageMemory(defaults: defaults)
-        shortcuts = defaults.data(forKey: Keys.shortcuts)
-            .flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
+        shortcuts = defaults.json([TextShortcut].self, forKey: Keys.shortcuts) ?? []
         defaults.set(inputMethod.rawValue, forKey: Keys.inputMethod)
         if !hasExistingSettings { defaults.set(toneStyle.rawValue, forKey: Keys.toneStyle) }
     }
