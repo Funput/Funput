@@ -59,6 +59,7 @@ bool Settings::reload() {
     spellCheck = data.value("spellCheck", spellCheck);
     autoCapitalize = data.value("autoCapitalize", autoCapitalize);
     extraOnsets = parseOnsets(data);
+    bracketVowels = data.value("bracketVowels", bracketVowels);
     shortcutsEnabled = data.value("shortcutsEnabled", shortcutsEnabled);
     shortcutSmartCase = data.value("shortcutSmartCase", shortcutSmartCase);
     shortcutsInEnglish = data.value("shortcutsInEnglish", shortcutsInEnglish);
@@ -84,6 +85,7 @@ bool Settings::reload() {
            enabled != previous.enabled || smartRestore != previous.smartRestore ||
            eagerRestore != previous.eagerRestore || spellCheck != previous.spellCheck ||
            autoCapitalize != previous.autoCapitalize || extraOnsets != previous.extraOnsets ||
+           bracketVowels != previous.bracketVowels ||
            toggleHotkey != previous.toggleHotkey || flipHotkey != previous.flipHotkey ||
            shortcuts != previous.shortcuts || shortcutsEnabled != previous.shortcutsEnabled ||
            shortcutSmartCase != previous.shortcutSmartCase ||
@@ -96,7 +98,8 @@ bool Settings::sameTyping(const Settings &other) const {
     return method == other.method && toneStyle == other.toneStyle &&
            enabled == other.enabled && smartRestore == other.smartRestore &&
            eagerRestore == other.eagerRestore && spellCheck == other.spellCheck &&
-           autoCapitalize == other.autoCapitalize && extraOnsets == other.extraOnsets;
+           autoCapitalize == other.autoCapitalize && extraOnsets == other.extraOnsets &&
+           bracketVowels == other.bracketVowels;
 }
 
 void Settings::save() const {
@@ -114,9 +117,9 @@ void Settings::save() const {
     data["eagerRestore"] = eagerRestore;
     data["spellCheck"] = spellCheck;
     data["autoCapitalize"] = autoCapitalize;
-    // Not `extraOnsets`: the addon never changes the letters, so writing its copy
-    // back could only undo a choice the Settings app saved since the last reload,
-    // or drop a letter a newer build wrote. The merge above keeps the key as is.
+    // Not `extraOnsets` or `bracketVowels`: the addon never changes them, so writing
+    // its copy back could only undo a choice the Settings app saved since the last
+    // reload, or drop a letter a newer build wrote. The merge above keeps both keys.
     // The key that used to switch direct typing off. Nothing reads it any more, and a
     // stale `false` in the file would only suggest that it still does something.
     data.erase("nonPreedit");

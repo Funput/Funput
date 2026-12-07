@@ -29,6 +29,7 @@ pub(super) fn to_document(settings: &Settings) -> ConfigDocument {
             spell_check: Some(settings.spell_check),
             auto_capitalize: Some(settings.auto_capitalize),
             extra_onsets: Some(settings.extra_onsets.id()),
+            bracket_vowels: Some(settings.bracket_vowels),
             shortcuts_enabled: Some(settings.shortcuts_enabled),
             shortcut_smart_case: Some(settings.shortcut_smart_case),
             shortcuts_in_english: Some(settings.shortcuts_in_english),
@@ -87,6 +88,9 @@ pub(super) fn apply(settings: &mut Settings, doc: &ConfigDocument) -> ImportSumm
         // ones known here.
         if let Some(letters) = prefs.extra_onsets.as_deref() {
             settings.extra_onsets = ExtraOnsetLetters::from_id(letters);
+        }
+        if let Some(value) = prefs.bracket_vowels {
+            settings.bracket_vowels = value;
         }
         // Absent means the exporter had nothing to say, not "off" — the format's
         // non-destructive-import rule. A file predating these fields carries a

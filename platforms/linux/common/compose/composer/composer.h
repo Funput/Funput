@@ -33,8 +33,9 @@ public:
 
     // --- typing ---------------------------------------------------------------
 
-    // Handle one key press. Key releases must be dropped by the shell first.
+    // Handle one key press; `classify` names it as `onKey` will. Drop releases first.
     ComposePlan onKey(const KeyEvent &ev);
+    KeyKind classify(const KeyEvent &ev) const { return funput::classify(ev, settings_, handle_); }
 
     // Commit whatever is composing and end it, for an event that is not a focus loss:
     // Fcitx5's input-method-switch `deactivate()`. `consumed` is left false (unused).
@@ -118,7 +119,6 @@ private:
     ComposePlan commitBuffer(bool consumed);
     ComposePlan onBoundary(char32_t scalar, KeySource source);
     ComposePlan onTriggerKey(const KeyEvent &ev);
-    bool englishShortcutsActive() const;
 
     // --- non-preedit (nonpreedit.cpp) -----------------------------------------
 

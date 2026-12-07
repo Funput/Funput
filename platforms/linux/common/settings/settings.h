@@ -42,6 +42,11 @@ struct Settings {
     // Vietnamese rhyme compose (Telex `fast` → `fát`). Owned by the Settings UI:
     // read here, never written back by `save()`.
     ExtraOnsetLetters extraOnsets;
+    // Telex nâng cao types `[` as ơ and `]` as ư ("Gõ [ ra ơ, ] ra ư"); off, both are
+    // punctuation that ends the word, and `w` still makes ư. On by default, including
+    // for a file written before the key existed: that is how Telex nâng cao has always
+    // typed. Owned by the Settings UI like `extraOnsets`: never written by `save()`.
+    bool bracketVowels = true;
     // There is no setting for typing straight into the document ("Gõ thẳng"): it is
     // how Funput types, and a client that cannot take it is detected and put back on
     // the preedit by itself (compose/composer/nonpreedit.h). A `nonPreedit` key left

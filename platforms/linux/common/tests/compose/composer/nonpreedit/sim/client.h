@@ -64,7 +64,7 @@ public:
     ComposePlan press(const KeyEvent &ev) {
         bool answered = false;
         const std::string before = answer(answered);
-        const KeyKind kind = classify(ev, composer_.settings());
+        const KeyKind kind = composer_.classify(ev);
         // Between words the shell re-asks for the mode; the composer's latch answers.
         if (!composer_.isComposing()) composer_.setNonPreedit(wantsNonPreedit(before));
         if (composer_.nonPreedit()) {

@@ -89,8 +89,10 @@ bool Composer::adoptWordBeforeBackspace() {
     nonPreedit_.backspaceJournaled = false;
     std::vector<uint32_t> chars = decodeUtf8(nonPreedit_.document.predicted());
 
+    // The text rule, without asking the engine: a bracket already in the document ends
+    // a word even under Telex nâng cao, as on Windows and macOS.
     size_t start = chars.size();
-    while (start > 0 && !isBoundary(static_cast<char32_t>(chars[start - 1]), settings_.method)) {
+    while (start > 0 && !isBoundary(static_cast<char32_t>(chars[start - 1]))) {
         --start;
     }
     // The caret landed on a separator, not on a word — nothing to re-open. Mirrors

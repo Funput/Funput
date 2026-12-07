@@ -12,12 +12,21 @@
 
 namespace funput {
 
+namespace {
+
+// Gõ tắt still expands while Vietnamese is off, when the user lets it.
+bool englishShortcutsActive(const Settings &s) {
+    return s.shortcutsEnabled && s.shortcutsInEnglish && !s.shortcuts.empty();
+}
+
+} // namespace
+
 ComposePlan Composer::onKey(const KeyEvent &ev) {
-    const KeyKind kind = classify(ev, settings_);
+    const KeyKind kind = classify(ev);
     // The toggle works in either mode — it is how the user gets back out of English.
     if (kind == KeyKind::Toggle) return toggleEnabled();
     if (!effectiveEnabled_) {
-        if (!englishShortcutsActive()) return ComposePlan::passThrough();
+        if (!englishShortcutsActive(settings_)) return ComposePlan::passThrough();
         // No Vietnamese form to flip; swallowing the chord would steal Redo.
         if (kind == KeyKind::Flip) return ComposePlan::passThrough();
     }

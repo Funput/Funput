@@ -3,7 +3,7 @@
 
 #include <doctest/doctest.h>
 
-#include "compose/key/classify.h"
+#include "compose/key/classify_support.h"
 #include "support.h"
 
 using namespace funput;
@@ -133,8 +133,5 @@ TEST_CASE("boundaries and ordinary characters") {
     CHECK(classify(ascii('.'), settings) == KeyKind::Boundary);
     CHECK(classify(ascii('['), settings) == KeyKind::Boundary);
     CHECK(classify(ascii('a'), settings) == KeyKind::Compose);
-
-    // The method reaches classify through isBoundary.
-    settings.method = Method::TelexAdvanced;
-    CHECK(classify(ascii('['), settings) == KeyKind::Compose);
+    // Telex nâng cao's brackets: state/brackets_tests.cpp, against the engine.
 }

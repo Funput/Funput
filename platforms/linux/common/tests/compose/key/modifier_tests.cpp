@@ -5,7 +5,7 @@
 #include <doctest/doctest.h>
 
 #include "compose/key/chord.h"
-#include "compose/key/classify.h"
+#include "compose/key/classify_support.h"
 #include "support.h"
 
 using namespace funput;
