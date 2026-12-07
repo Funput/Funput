@@ -5,7 +5,7 @@ mod continuation;
 mod pair;
 mod revert;
 
-pub(crate) use apply::{apply_uo_compound, apply_uo_compound_in_place};
+pub(crate) use apply::{apply_uo_compound_in_place, circumflex_uo, reshape_pair};
 pub(crate) use continuation::{
     complete_uo_horn_for_continuation, drop_stray_u_after_horn_u, normalize_horned_uo_open,
 };

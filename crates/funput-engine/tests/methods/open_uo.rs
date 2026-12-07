@@ -37,3 +37,24 @@ fn vni_digits_still_mean_vietnamese() {
     assert_eq!(app_text(InputMethod::Vni, "tu7o1 "), "tuớ ");
     assert_eq!(app_text(InputMethod::Vni, "thu7o3 "), "thuở ");
 }
+
+#[test]
+fn second_mark_switches_the_whole_uo_pair() {
+    // Issue #801: with `uô` or `ươ` already shaped, the other mark used to reach
+    // one vowel only — the Telex word came back as raw keys at the space, VNI
+    // kept the misspelled `ưô`.
+    for method in [InputMethod::Telex, InputMethod::TelexAdvanced] {
+        assert_eq!(
+            app_text(method, "ruooixw ruooiw muoonw ruowifo tuowio ruowngo "),
+            "rưỡi rươi mươn ruồi tuôi ruông ",
+            "{method:?}"
+        );
+    }
+    assert_eq!(
+        app_text(
+            InputMethod::Vni,
+            "ruo6i47 muo6n7 ruo6ng7 ruo7i26 tuo7i6 thuo7ng6 "
+        ),
+        "rưỡi mươn rương ruồi tuôi thuông "
+    );
+}

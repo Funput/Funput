@@ -330,6 +330,37 @@ fn vni_tone_digit_before_the_nucleus_reaches_the_glide_onsets() {
 }
 
 #[test]
+fn vni_uo_pair_switches_between_circumflex_and_horn() {
+    // Issue #801: the second mark replaces the first on the whole pair, instead
+    // of shaping one vowel and leaving the misspelled `ưô`.
+    let cases = [
+        // mũ first, then móc: `uô` → `ươ`.
+        ("ruo6i47", "rưỡi"),
+        ("ruo6i74", "rưỡi"),
+        ("muo6n7", "mươn"),
+        ("ruo6ng7", "rương"),
+        // móc first, then mũ: `ươ` → `uô`.
+        ("ruo7i26", "ruồi"),
+        ("ruo7i62", "ruồi"),
+        ("tuo7i6", "tuôi"),
+        ("thuo7ng6", "thuông"),
+        // Back and forth.
+        ("muo6n76", "muôn"),
+        ("muo7n67", "mươn"),
+        // A word-final pair and the `u` of `qu` horn only the `o`.
+        ("ruo67", "ruơ"),
+        ("quo6c17", "quớc"),
+    ];
+    for (keys, expected) in cases {
+        assert_eq!(
+            crate::support::type_keys(InputMethod::Vni, keys),
+            expected,
+            "{keys}"
+        );
+    }
+}
+
+#[test]
 fn vni_shaped_vowel_takes_tone() {
     // A vowel carrying mũ/móc/trần receives the tone, wherever it sits.
     assert_eq!(crate::support::type_keys(InputMethod::Vni, "lay61"), "lấy");
