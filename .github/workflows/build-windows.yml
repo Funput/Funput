@@ -138,14 +138,15 @@ jobs:
   # runner held up whole releases, so sign_feed.py does the same signing in pure
   # Python on Ubuntu (identical bytes: Ed25519 is deterministic). It refuses a key
   # whose public half is not the updater's PUBLIC_ED_KEY. Needs the built .exe,
-  # hence `needs: windows`.
+  # hence `needs: windows`. This job holds the signing key, so its actions are
+  # pinned by commit SHA: a moved tag cannot run code next to the key.
   windows-feed:
     needs: windows
     if: inputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -153,10 +154,16 @@ jobs:
             platforms/windows/src/shared/update
 
       - name: Download Windows artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows
           path: win
+
+      # The signer's self-check verifies with its own Ed25519 code, so it cannot
+      # catch a bug shared by sign and verify. The RFC 8032 vectors can, and the CI
+      # job that runs them is not a required check, so run them here before signing.
+      - name: Verify the signer against RFC 8032 vectors
+        run: python3 -I platforms/windows/scripts/update/tests/test_sign_feed.py
 
       - name: Sign .exe + emit funput-windows.json
         env:
@@ -170,7 +177,7 @@ jobs:
             --public-key-source platforms/windows/src/shared/update/mod.rs \
             --out "$RUNNER_TEMP/out/funput-windows.json"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-feed
           path: ${{ runner.temp }}/out/*

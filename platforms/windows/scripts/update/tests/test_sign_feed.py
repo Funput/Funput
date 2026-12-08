@@ -6,6 +6,7 @@ import base64
 import hashlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -123,6 +124,53 @@ class KeyTests(unittest.TestCase):
 
     def test_reads_the_real_updater_key(self):
         self.assertEqual(len(read_public_key(MOD_RS)), 32)
+
+
+class PublicKeySourceTests(unittest.TestCase):
+    KEY = base64.b64encode(public_of()).decode()
+    OTHER = base64.b64encode(public_of(bytes(32))).decode()
+
+    def read(self, text: str) -> bytes:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "mod.rs"
+            source.write_text(text)
+            return read_public_key(source)
+
+    def test_ignores_copies_in_comments_and_indented_items(self):
+        text = (
+            f'// const PUBLIC_ED_KEY: &str = "{self.OTHER}";\n'
+            f'/// e.g. `const PUBLIC_ED_KEY: &str = "{self.OTHER}";`\n'
+            "#[cfg(test)]\nmod tests {\n"
+            f'    const PUBLIC_ED_KEY: &str = "{self.OTHER}";\n}}\n'
+            f'const PUBLIC_ED_KEY: &str = "{self.KEY}";\n'
+        )
+        self.assertEqual(self.read(text), public_of())
+
+    def test_rejects_two_top_level_constants(self):
+        text = f'const PUBLIC_ED_KEY: &str = "{self.KEY}";\nconst PUBLIC_ED_KEY: &str = "{self.OTHER}";\n'
+        with self.assertRaisesRegex(SignError, "found 2"):
+            self.read(text)
+
+    def test_rejects_missing_or_malformed_key(self):
+        with self.assertRaisesRegex(SignError, "found 0"):
+            self.read("const OTHER: &str = \"x\";\n")
+        with self.assertRaisesRegex(SignError, "not 32"):
+            self.read(f'const PUBLIC_ED_KEY: &str = "{base64.b64encode(bytes(31)).decode()}";\n')
+        with self.assertRaisesRegex(SignError, "base64"):
+            self.read('const PUBLIC_ED_KEY: &str = "not*base64";\n')
+
+
+class IsolationTests(unittest.TestCase):
+    def test_importing_the_signer_leaves_sys_path_alone(self):
+        # Run in a fresh interpreter: this test file itself puts SCRIPTS on sys.path.
+        code = (
+            "import sys, runpy; before = list(sys.path); "
+            f"sys.argv = ['x']; ns = runpy.run_path({str(SCRIPTS / 'sign_feed.py')!r}, run_name='lib'); "
+            "assert sys.path == before, sys.path; assert 'ed25519' not in sys.modules; "
+            "assert ns['ed25519'].__file__.endswith('ed25519.py')"
+        )
+        result = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class FeedTests(unittest.TestCase):

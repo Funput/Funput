@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import importlib.util
 import json
 import os
 import re
@@ -30,13 +31,29 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import ed25519  # noqa: E402
+def _load_sibling(name: str):
+    """Import a module from this script's folder by explicit path.
+
+    Putting the folder on sys.path would let any file in it shadow a standard
+    module (hashlib, json...) and undo the `python3 -I` isolation the release
+    job runs this script under.
+    """
+    spec = importlib.util.spec_from_file_location(
+        f"funput_{name}", Path(__file__).resolve().with_name(f"{name}.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ed25519 = _load_sibling("ed25519")
 
 KEY_ENV = "SPARKLE_ED_PRIVATE_KEY"
 RELEASES = "https://github.com/Funput/Funput/releases"
-_PUBLIC_KEY_RE = re.compile(r'const\s+PUBLIC_ED_KEY\s*:\s*&str\s*=\s*"([^"]+)"')
+# Anchored to a top-level item at the start of a line, so a copy in a comment,
+# doc example or indented test module never counts.
+_PUBLIC_KEY_RE = re.compile(r'^const\s+PUBLIC_ED_KEY\s*:\s*&str\s*=\s*"([^"]+)"\s*;', re.M)
 
 
 class SignError(Exception):
@@ -62,10 +79,17 @@ def load_secret(encoded: str) -> tuple[int, bytes, bytes]:
 
 
 def read_public_key(source: Path) -> bytes:
-    match = _PUBLIC_KEY_RE.search(source.read_text(encoding="utf-8"))
-    if not match:
-        raise SignError(f"no PUBLIC_ED_KEY constant in {source}")
-    return base64.b64decode(match.group(1), validate=True)
+    """The updater's embedded key: exactly one top-level constant, 32 bytes."""
+    matches = _PUBLIC_KEY_RE.findall(source.read_text(encoding="utf-8"))
+    if len(matches) != 1:
+        raise SignError(f"expected one top-level PUBLIC_ED_KEY in {source}, found {len(matches)}")
+    try:
+        key = base64.b64decode(matches[0], validate=True)
+    except (binascii.Error, ValueError):
+        raise SignError(f"PUBLIC_ED_KEY in {source} is not valid base64") from None
+    if len(key) != 32:
+        raise SignError(f"PUBLIC_ED_KEY in {source} is {len(key)} bytes, not 32")
+    return key
 
 
 def sign_file(data: bytes, secret: str, expected_pub: bytes) -> str:
