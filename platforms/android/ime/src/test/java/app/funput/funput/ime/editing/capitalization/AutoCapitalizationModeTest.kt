@@ -54,8 +54,18 @@ class AutoCapitalizationModeTest {
         assertEquals(AutoCapitalizationMode.NONE, policy.autoCapitalizationMode(true))
     }
 
-    private fun mode(requested: Int, preference: Boolean = true) =
+    @Test
+    fun `a field that turned suggestions off is only capitalized when it asks`() {
+        assertEquals(AutoCapitalizationMode.NONE, mode(requested = 0, unasked = false))
+        assertEquals(
+            AutoCapitalizationMode.SENTENCES,
+            mode(TextUtils.CAP_MODE_SENTENCES, unasked = false),
+        )
+        assertEquals(AutoCapitalizationMode.WORDS, mode(TextUtils.CAP_MODE_WORDS, unasked = false))
+    }
+
+    private fun mode(requested: Int, preference: Boolean = true, unasked: Boolean = true) =
         EditorInfoPolicy.Default
-            .copy(capitalizationModes = requested)
+            .copy(capitalizationModes = requested, capitalizesUnasked = unasked)
             .autoCapitalizationMode(preference)
 }

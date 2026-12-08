@@ -39,6 +39,13 @@ class EditorInfoCapitalizationPolicyTest {
     }
 
     @Test
+    fun `a field that turned suggestions off gets no unasked sentence capitals`() {
+        // ViettelPost's password field (#847): plain text, suggestions off, no CAP flag.
+        assertFalse(resolve(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).capitalizesUnasked)
+        assertTrue(resolve(InputType.TYPE_CLASS_TEXT).capitalizesUnasked)
+    }
+
+    @Test
     fun `non text editors do not`() {
         listOf(InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE).forEach { inputType ->
             assertFalse(resolve(inputType).allowsAutoCapitalization)
