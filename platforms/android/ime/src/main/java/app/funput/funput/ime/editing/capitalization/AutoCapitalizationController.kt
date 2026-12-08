@@ -1,6 +1,7 @@
 package app.funput.funput.ime.editing.capitalization
 
 import app.funput.funput.ime.editing.EditorInfoPolicy
+import app.funput.funput.ime.editing.writesKeyEvents
 import app.funput.funput.keyboard.model.ShiftState
 
 /**
@@ -20,10 +21,17 @@ internal class AutoCapitalizationController(
     private var enabled = true
     private var mode = AutoCapitalizationMode.NONE
 
-    /** `null` means no editor is attached, which capitalizes nothing. */
+    /**
+     * `null` means no editor is attached, which capitalizes nothing.
+     *
+     * Neither do sandbox hosts (WPS Office PC): their connection is a sink that keeps what we
+     * insert and drops our Deletes, so it holds `ngaày` while the document shows `ngày`. Every
+     * answer read from it is a guess, and the guesses raised Shift in the middle of words.
+     */
     fun configure(policy: EditorInfoPolicy?) {
         this.policy = policy
-        mode = policy?.autoCapitalizationMode(enabled) ?: AutoCapitalizationMode.NONE
+        mode = policy?.takeUnless { it.compositionRenderMode.writesKeyEvents }
+            ?.autoCapitalizationMode(enabled) ?: AutoCapitalizationMode.NONE
     }
 
     fun setEnabled(enabled: Boolean) {

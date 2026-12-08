@@ -142,6 +142,15 @@ về ABC luôn xoá mất chữ hoa mà dấu cách vừa dựng lên — đó l
 đây không bao giờ viết hoa. `ImeKeyboardCallbackBinder` nối `onPanelChanged` vào
 `updateCapitalization()` để dựng lại.
 
+### Host chỉ nhận KeyEvent
+
+WPS Office PC trên tablet Xiaomi và Huawei PC Engine (`KeyEventHosts`, chế độ `KEY_EVENT`)
+không cho đọc tài liệu. Funput chỉ thấy một ô sink ẩn: ô này giữ chữ Funput chèn nhưng bỏ qua
+phím Xoá, nên đang giữ `ngaày` trong khi tài liệu hiện `ngày`. Đọc ngữ cảnh từ ô đó để đoán
+đầu câu thì Shift bật giữa từ (`nGày`, `coN`). `AutoCapitalizationController.configure` vì
+vậy không tự viết hoa ở các host này, kể cả khi ô không đặt cờ `CAP_*` nào. Người dùng tự bấm
+Shift như trên bàn phím thường (#245).
+
 ## iOS
 
 `KeyboardCapitalizationResolver` chỉ còn phân nhánh theo chế độ: `.none` và
