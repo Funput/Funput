@@ -35,6 +35,27 @@ class KeyEventTextPlanTest {
     }
 
     @Test
+    fun toneTransformKeepsTheSharedPrefix() {
+        assertEquals(KeyEventTextPlan(1, "ô"), KeyEventTextPlan.replace("kho", "khô"))
+        assertEquals(KeyEventTextPlan(2, "ời"), KeyEventTextPlan.replace("ngươi", "người"))
+        assertEquals(
+            listOf(KeyEventStroke.Delete, KeyEventStroke.Text("ô")),
+            KeyEventTextPlan.replace("kho", "khô").strokes(),
+        )
+    }
+
+    @Test
+    fun unrelatedReplacementStillDeletesEverything() {
+        assertEquals(KeyEventTextPlan(2, "cd"), KeyEventTextPlan.replace("ab", "cd"))
+    }
+
+    @Test
+    fun sharedPrefixNeverSplitsASurrogatePair() {
+        // U+1F600 and U+1F601 share their high surrogate; both must be rewritten whole.
+        assertEquals(KeyEventTextPlan(2, "😁"), KeyEventTextPlan.replace("😀", "😁"))
+    }
+
+    @Test
     fun identicalBuffersEmitNothing() {
         assertEquals(emptyList<KeyEventStroke>(), KeyEventTextPlan.replace("á", "á").strokes())
     }

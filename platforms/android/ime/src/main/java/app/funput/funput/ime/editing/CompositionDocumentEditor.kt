@@ -3,6 +3,7 @@ package app.funput.funput.ime.editing
 import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.editing.composition.CommittedSelectionTracker
 import app.funput.funput.ime.editing.keyevent.KeyEventBufferWriter
+import app.funput.funput.ime.editing.keyevent.KeyEventSinkCaret
 
 /**
  * Applies the engine buffer without exposing host-specific behavior to the engine session.
@@ -16,6 +17,7 @@ internal class CompositionDocumentEditor(
 ) {
     private val committedWriter = CommittedBufferWriter()
     private val selection = CommittedSelectionTracker()
+    private val sinkCaret = KeyEventSinkCaret()
 
     fun update(
         connection: InputConnection,
@@ -97,11 +99,14 @@ internal class CompositionDocumentEditor(
         selectionStart: Int,
         selectionEnd: Int,
         composingEnd: Int,
-    ): Boolean = if (mode.usesComposingSpans) {
-        selectionStart == composingEnd && selectionEnd == composingEnd
-    } else {
-        selection.owns(connection, text, selectionStart, selectionEnd)
+    ): Boolean = when {
+        mode.usesComposingSpans -> selectionStart == composingEnd && selectionEnd == composingEnd
+        mode.writesKeyEvents -> sinkCaret.owns(selectionStart, selectionEnd)
+        else -> selection.owns(connection, text, selectionStart, selectionEnd)
     }
+
+    /** A new input session begins; carets remembered from the last one mean nothing now. */
+    fun startInput() = sinkCaret.forget()
 
     private fun replaceBeforeCursor(
         connection: InputConnection,
@@ -109,12 +114,9 @@ internal class CompositionDocumentEditor(
         previous: String,
         replacement: String,
     ): Boolean {
+        if (mode.writesKeyEvents) return keyEventWriter.replace(connection, previous, replacement)
         selection.expect(previous, replacement)
-        return if (mode.writesKeyEvents) {
-            keyEventWriter.replace(connection, previous, replacement)
-        } else {
-            committedWriter.replace(connection, previous, replacement, mode.deleteWithKeyEvents)
-        }
+        return committedWriter.replace(connection, previous, replacement, mode.deleteWithKeyEvents)
     }
 
     private companion object {
