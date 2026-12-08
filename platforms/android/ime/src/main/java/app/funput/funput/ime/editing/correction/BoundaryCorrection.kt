@@ -1,5 +1,7 @@
 package app.funput.funput.ime.editing.correction
 
+import app.funput.funput.ime.nativebridge.correction.CorrectionEdit
+
 /**
  * Answers a correction the engine parked at a word boundary, before anything is written:
  * the repair replaces the boundary's output, so the document only ever sees one write and
@@ -7,7 +9,12 @@ package app.funput.funput.ime.editing.correction
  */
 internal class BoundaryCorrection(private val state: TypoCorrection) {
     private sealed interface Choice {
+        /** The engine's own pick: it lands with a one-tap undo behind it. */
         data class Apply(val index: Int) : Choice
+
+        /** The user's pick from the bar: a choice is not a slip, so Backspace cannot take it back. */
+        data class Accept(val index: Int) : Choice
+
         data class Park(val texts: List<String>) : Choice
         data object Decline : Choice
     }
@@ -29,14 +36,17 @@ internal class BoundaryCorrection(private val state: TypoCorrection) {
         }
         val shown = document.lastScalars(backspace).dropLastScalars(1)
         return when (val choice = choose(forced, shown, previous, candidates)) {
-            is Choice.Apply -> apply(choice.index, document, shown, previous) ?: written
+            is Choice.Apply -> apply(choice.index, document) { edit ->
+                state.applied = AppliedCorrection(typed = shown, composed = previous, corrected = edit.text)
+            } ?: written
+            is Choice.Accept -> apply(choice.index, document) { state.engine.dismissUndo() } ?: written
             is Choice.Park -> written.also { state.parked = ParkedCorrection(shown, document, choice.texts) }
             Choice.Decline -> decline(written)
         }
     }
 
     private fun choose(forced: String?, shown: String, composed: String, candidates: List<String>): Choice {
-        if (forced != null) return candidates.indexOf(forced).let { if (it >= 0) Choice.Apply(it) else Choice.Decline }
+        if (forced != null) return candidates.indexOf(forced).let { if (it >= 0) Choice.Accept(it) else Choice.Decline }
         if (!state.fieldAllows) {
             state.declines.fieldRefused += 1
             return Choice.Decline
@@ -52,9 +62,10 @@ internal class BoundaryCorrection(private val state: TypoCorrection) {
         return state.rankedTexts(candidates, uses)?.let { Choice.Park(it) } ?: Choice.Decline
     }
 
-    private fun apply(index: Int, document: String, shown: String, composed: String): String? {
+    /** Applies the candidate at [index] over [document]; [landed] settles what Backspace may undo. */
+    private inline fun apply(index: Int, document: String, landed: (CorrectionEdit) -> Unit): String? {
         val edit = state.engine.apply(index) ?: return null
-        state.applied = AppliedCorrection(typed = shown, composed = composed, corrected = edit.text)
+        landed(edit)
         return document.dropLastScalars(edit.backspace) + edit.text
     }
 

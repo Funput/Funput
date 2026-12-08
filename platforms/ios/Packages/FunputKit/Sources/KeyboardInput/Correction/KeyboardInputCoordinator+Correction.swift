@@ -25,19 +25,19 @@ extension KeyboardInputCoordinator {
     ) {
         guard usesEngine, composer.hasPendingCorrection else { return }
         let shown = pendingWord(context: context)
-        let chosen: Int?
-        switch chooseCorrection(shown: shown, composed: composed) {
-        case let .apply(index):
-            chosen = index
-        case .decline:
-            chosen = nil
-        case let .park(candidates):
+        let choice = chooseCorrection(shown: shown, composed: composed)
+        if case let .park(candidates) = choice {
             parkedCorrection = ParkedCorrection(shown: shown ?? composed, candidates: candidates)
             return
         }
-        let result = composer.applyCorrection(chosen)
-        if chosen != nil {
+        let result = composer.applyCorrection(choice.index)
+        switch choice {
+        case .apply:
             appliedCorrection = AppliedCorrection(shown: shown ?? composed, composed: composed)
+        case .accept:
+            composer.dismissCorrectionUndo()
+        case .decline, .park:
+            break
         }
         guard result.action != .none else { return }
         guard let count = KeyboardReplacement.deletionCount(
@@ -54,12 +54,23 @@ extension KeyboardInputCoordinator {
 
     /// What the boundary does with the correction it parked.
     enum CorrectionChoice: Equatable {
-        /// Apply the candidate at this index.
+        /// Apply the candidate at this index, with the one-tap undo behind it.
         case apply(Int)
+        /// The user tapped this candidate: apply it, and leave Backspace nothing to
+        /// take back, since a choice is not a slip.
+        case accept(Int)
         /// Answer "no", and nothing is worth showing either.
         case decline
         /// Leave it parked: the engine would not pick, but these are worth a tap.
         case park(candidates: [String])
+
+        /// The candidate the engine is told to apply; nil answers "no".
+        var index: Int? {
+            switch self {
+            case let .apply(index), let .accept(index): index
+            case .decline, .park: nil
+            }
+        }
     }
 
     private func chooseCorrection(shown: String?, composed: String) -> CorrectionChoice {
@@ -67,7 +78,7 @@ extension KeyboardInputCoordinator {
         // The user tapped this word on the bar: no dictionary and no margin stands
         // between them and the word they asked for.
         if let forced = forcedCorrection {
-            return candidates.firstIndex { $0.text == forced }.map(CorrectionChoice.apply) ?? .decline
+            return candidates.firstIndex { $0.text == forced }.map(CorrectionChoice.accept) ?? .decline
         }
         guard allowsAutocorrect else {
             correctionDeclines.fieldRefused += 1

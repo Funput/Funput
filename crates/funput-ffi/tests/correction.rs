@@ -5,8 +5,9 @@ use funput_ffi::{
     CORRECTION_VERDICT_APPLY, CORRECTION_VERDICT_REFUSED, FunputCorrectionCandidate,
     FunputCorrectionRanking, FunputEngine, FunputKeyTouch, FunputResult, TOUCH_ALTERNATE_CAP,
     funput_backspace, funput_engine_apply_correction, funput_engine_choose_correction,
-    funput_engine_correction_candidates, funput_engine_correction_undo_text, funput_engine_free,
-    funput_engine_has_correction_undo, funput_engine_has_pending_correction, funput_engine_new,
+    funput_engine_correction_candidates, funput_engine_correction_undo_text,
+    funput_engine_dismiss_correction_undo, funput_engine_free, funput_engine_has_correction_undo,
+    funput_engine_has_pending_correction, funput_engine_new,
     funput_engine_pending_correction_backspace, funput_engine_preview_correction,
     funput_engine_rank_correction, funput_engine_refuse_correction,
     funput_engine_set_next_key_touch, funput_process_char, funput_set_typo_correction,
@@ -134,6 +135,23 @@ fn backspace_after_a_correction_undoes_it_through_the_abi() {
 }
 
 #[test]
+fn a_picked_correction_leaves_backspace_to_the_host_through_the_abi() {
+    unsafe {
+        let engine = funput_engine_new();
+        funput_set_typo_correction(engine, true);
+        let mut app = String::new();
+        type_word(engine, &mut app, "dduwowfnh ", (8, 'g'));
+        funput_engine_apply_correction(engine, 0);
+        funput_engine_dismiss_correction_undo(engine);
+
+        assert!(!funput_engine_has_correction_undo(engine));
+        assert_eq!(funput_backspace(engine).action, ACTION_NONE);
+
+        funput_engine_free(engine);
+    }
+}
+
+#[test]
 fn the_word_store_breaks_a_tie_the_touches_cannot() {
     unsafe {
         let engine = funput_engine_new();
@@ -235,6 +253,7 @@ fn every_call_is_null_safe() {
         );
         assert_eq!(funput_engine_apply_correction(null, 0).action, ACTION_NONE);
         assert!(!funput_engine_has_correction_undo(null));
+        funput_engine_dismiss_correction_undo(null);
         assert_eq!(
             funput_engine_correction_undo_text(null, std::ptr::null_mut(), 0),
             0

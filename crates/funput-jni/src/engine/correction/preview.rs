@@ -1,7 +1,8 @@
 //! Asking before the word ends: preview the repair, rank it, or turn it down.
 //!
-//! The three calls a suggestion bar runs while a word is still being typed, and the
-//! text its undo chip shows once a repair has landed. The
+//! The three calls a suggestion bar runs while a word is still being typed, the one
+//! that keeps a repair the user picked from being undone, and the text its undo chip
+//! shows once a repair has landed. The
 //! ranking comes back as an `IntArray` `[best, second, verdict]` — `-1` for a slot
 //! with nothing in it, and the verdict numbered as the C header does: 0 apply,
 //! 1 ambiguous, 2 as typed, 3 refused.
@@ -44,6 +45,20 @@ pub extern "system" fn Java_app_funput_funput_ime_nativebridge_FunputNative_nati
 ) {
     safe((), || {
         registry::with_mut(handle, |engine| engine.refuse_correction());
+    })
+}
+
+/// The user picked the correction just applied, from the bar: disarm its one-tap undo,
+/// so Backspace deletes the space after the pick instead of putting the typed word
+/// back. Nothing happens with no undo armed.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_funput_funput_ime_nativebridge_FunputNative_nativeDismissCorrectionUndo(
+    _env: EnvUnowned<'_>,
+    _this: JavaObject<'_>,
+    handle: jlong,
+) {
+    safe((), || {
+        registry::with_mut(handle, |engine| engine.dismiss_correction_undo());
     })
 }
 

@@ -11,7 +11,7 @@ mod metrics;
 
 pub use metrics::CorrectionMetrics;
 
-pub(crate) use apply::{apply, take_undo};
+pub(crate) use apply::{apply, dismiss_undo, take_undo};
 
 use crate::correction::score::CorrectionCandidate;
 use crate::correction::touch::{StoredTouch, TouchLog};

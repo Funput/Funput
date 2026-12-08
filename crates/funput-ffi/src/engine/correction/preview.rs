@@ -85,6 +85,17 @@ pub unsafe extern "C" fn funput_engine_refuse_correction(engine: *mut FunputEngi
     unsafe { abi::with_engine_mut(engine, funput_engine::Engine::refuse_correction) }
 }
 
+/// The user picked the correction just applied, from the bar: disarm the one-tap undo
+/// `funput_engine_apply_correction` armed, so Backspace deletes the space after the
+/// pick instead of putting the typed word back. Nothing happens with no undo armed.
+///
+/// # Safety
+/// `engine` must be a valid handle or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn funput_engine_dismiss_correction_undo(engine: *mut FunputEngine) {
+    unsafe { abi::with_engine_mut(engine, funput_engine::Engine::dismiss_correction_undo) }
+}
+
 /// Rank the candidates in hand — a preview's, or a parked correction's — with the
 /// host's prior folded in. `uses` and `allowed` read exactly as in
 /// `funput_engine_choose_correction`; unlike it, this counts nothing, so the bar may

@@ -129,6 +129,10 @@ Telex.
   phiên vẫn được đề nghị sửa, giống bàn phím hệ thống.
 - Gõ phím khác: mất khả năng hoàn tác một chạm, như iOS.
 - Chạm chip trên thanh gợi ý: tương đương bấm Xoá.
+- **Người dùng tự chạm chọn ứng viên** (trước hay sau Space): không có hoàn tác, chip `↩` không
+  hiện. Lựa chọn chủ động không phải gõ nhầm, nên Xoá ngay sau đó chỉ xoá dấu cách, để người
+  dùng gõ tiếp `,` hay `;`. Nền tảng gọi `Engine::dismiss_correction_undo` ngay sau
+  `apply_correction` cho đường này.
 
 ### 3.4. Ví dụ (đã kiểm bằng engine)
 

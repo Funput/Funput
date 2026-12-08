@@ -26,8 +26,9 @@ mod types;
 
 pub use preview::{
     CORRECTION_VERDICT_AMBIGUOUS, CORRECTION_VERDICT_APPLY, CORRECTION_VERDICT_AS_TYPED,
-    CORRECTION_VERDICT_REFUSED, FunputCorrectionRanking, funput_engine_preview_correction,
-    funput_engine_rank_correction, funput_engine_refuse_correction,
+    CORRECTION_VERDICT_REFUSED, FunputCorrectionRanking, funput_engine_dismiss_correction_undo,
+    funput_engine_preview_correction, funput_engine_rank_correction,
+    funput_engine_refuse_correction,
 };
 pub use query::{
     funput_engine_choose_correction, funput_engine_correction_candidates,

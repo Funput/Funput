@@ -59,7 +59,7 @@ struct KeyboardCorrectionPreviewTests {
         #expect(fixture.coordinator.correctionPreview == nil)
     }
 
-    @Test("Tapping the repair commits it with its space, in one transaction")
+    @Test("Tapping the repair commits it with its space, in one transaction, and no undo")
     func accept() {
         let fixture = PreviewFixture()
         fixture.type("dduwowfnh")
@@ -68,7 +68,9 @@ struct KeyboardCorrectionPreviewTests {
 
         #expect(fixture.document.text == "đường ")
         #expect(fixture.document.transactions.count == 10, "nine keys and one tap")
-        #expect(fixture.coordinator.correctionPreview == .applied(undoText: "dduwowfnh"))
+        #expect(fixture.coordinator.correctionPreview == nil, "a choice has nothing to undo")
+        fixture.coordinator.handle(testKey(.backspace), writer: fixture.document)
+        #expect(fixture.document.text == "đường", "Backspace deletes only the space")
     }
 
     @Test("Tapping the typed word keeps it, now and from then on")
