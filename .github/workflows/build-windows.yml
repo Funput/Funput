@@ -132,56 +132,52 @@ jobs:
           path: ${{ runner.temp }}/out/*
 
   # Sign the .exe with the shared Sparkle EdDSA key and emit funput-windows.json.
-  # The in-app updater (platforms/windows/src/update.rs) fetches it from
+  # The in-app updater (platforms/windows/src/shared/update/) fetches it from
   # releases/latest/download and verifies the .exe against the *same* Ed25519 key
-  # macOS uses. Sparkle's sign_update is macOS-only, so this runs on a macOS runner;
-  # it just needs the built .exe, hence `needs: windows`.
+  # macOS uses. Sparkle's sign_update only ships for macOS, and waiting for a macOS
+  # runner held up whole releases, so sign_feed.py does the same signing in pure
+  # Python on Ubuntu (identical bytes: Ed25519 is deterministic). It refuses a key
+  # whose public half is not the updater's PUBLIC_ED_KEY. Needs the built .exe,
+  # hence `needs: windows`. This job holds the signing key, so its actions are
+  # pinned by commit SHA: a moved tag cannot run code next to the key.
   windows-feed:
     needs: windows
     if: inputs.version != ''
-    runs-on: macos-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            platforms/windows/scripts/update
+            platforms/windows/src/shared/update
+
       - name: Download Windows artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows
           path: win
+
+      # The signer's self-check verifies with its own Ed25519 code, so it cannot
+      # catch a bug shared by sign and verify. The RFC 8032 vectors can, and the CI
+      # job that runs them is not a required check, so run them here before signing.
+      - name: Verify the signer against RFC 8032 vectors
+        run: python3 -I platforms/windows/scripts/update/tests/test_sign_feed.py
 
       - name: Sign .exe + emit funput-windows.json
         env:
           VERSION: ${{ inputs.version }}
           SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
-          # Keep the CLI tools in lockstep with the macOS job (and the framework).
-          SPARKLE_VERSION: "2.9.3"
         run: |
           set -euo pipefail
-          EXE="win/Funput-$VERSION.exe"
-          # Fetch Sparkle's command-line tools (sign_update).
-          TOOLS="$RUNNER_TEMP/sparkle"; mkdir -p "$TOOLS"
-          curl -fsSL "https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_VERSION/Sparkle-$SPARKLE_VERSION.tar.xz" \
-            | tar -xJ -C "$TOOLS"
-          KEYFILE="$RUNNER_TEMP/sparkle_ed_key"
-          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$KEYFILE"
-          # sign_update prints one line: sparkle:edSignature="<base64>" length="<bytes>"
-          SIGLINE="$("$TOOLS/bin/sign_update" "$EXE" -f "$KEYFILE")"
-          rm -f "$KEYFILE"
-          ED_SIG="$(printf '%s' "$SIGLINE" | sed -E 's/.*edSignature="([^"]+)".*/\1/')"
-          LENGTH="$(printf '%s' "$SIGLINE" | sed -E 's/.*length="([^"]+)".*/\1/')"
-          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
-          cat > "$OUT/funput-windows.json" <<EOF
-          {
-            "version": "$VERSION",
-            "url": "https://github.com/Funput/Funput/releases/download/v$VERSION/Funput-$VERSION.exe",
-            "ed_signature": "$ED_SIG",
-            "length": $LENGTH,
-            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "notes_url": "https://github.com/Funput/Funput/releases/tag/v$VERSION"
-          }
-          EOF
-          cat "$OUT/funput-windows.json"
+          python3 -I platforms/windows/scripts/update/sign_feed.py \
+            --exe "win/Funput-$VERSION.exe" \
+            --version "$VERSION" \
+            --public-key-source platforms/windows/src/shared/update/mod.rs \
+            --out "$RUNNER_TEMP/out/funput-windows.json"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-feed
           path: ${{ runner.temp }}/out/*

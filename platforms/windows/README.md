@@ -324,7 +324,7 @@ Test cần trỏ cấu hình đi chỗ khác thì đặt `FUNPUT_CONFIG` — nó
 | Workflow | Việc |
 |---|---|
 | [`ci.yml`](../../.github/workflows/ci.yml) | Job `windows`: clippy + test *(profile dev)*. Job `windows-store-submit`: test mock các script đóng gói và gửi bản Microsoft Store. Job `cargo-deny` có bước riêng cho shell này |
-| [`build-windows.yml`](../../.github/workflows/build-windows.yml) | Build bản portable `Funput.exe` và `funput` CLI; job `windows-feed` chạy trên **macOS runner** để ký Ed25519 và phát `funput-windows.json` cho cập nhật bản portable |
+| [`build-windows.yml`](../../.github/workflows/build-windows.yml) | Build bản portable `Funput.exe` và `funput` CLI; job `windows-feed` ký Ed25519 trên Ubuntu bằng [`sign_feed.py`](scripts/update/sign_feed.py) (cho chữ ký giống hệt `sign_update` của Sparkle) và phát `funput-windows.json` cho cập nhật bản portable |
 | [`deploy-windows-store.yml`](../../.github/workflows/deploy-windows-store.yml) | Chạy tay: đóng gói `.msix` cho [Funput trên Microsoft Store](https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS) và upload lên Package flight trong Partner Center; đưa bản flight lên production thực hiện riêng trong Partner Center |
 | [`release.yml`](../../.github/workflows/release.yml) | Gom artifact lên GitHub Releases, gồm bản Windows portable; bản Microsoft Store được gửi qua workflow riêng ở trên |
 | [`audit.yml`](../../.github/workflows/audit.yml) | Rà advisory của dependency |
