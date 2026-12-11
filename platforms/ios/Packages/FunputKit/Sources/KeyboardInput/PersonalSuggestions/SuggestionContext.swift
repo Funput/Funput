@@ -20,8 +20,9 @@ struct SuggestionContext {
     }
 
     /// Takes the words `text` ends with, what the host shows before the caret. Any
-    /// ending but a word and one space leaves nothing to follow: the caret is inside
-    /// a word, after punctuation, after two spaces, or at the start of a line.
+    /// ending but a word and one space (a no-break one included) leaves nothing to
+    /// follow: the caret is inside a word, after punctuation, after two spaces, or at
+    /// the start of a line.
     mutating func borrow(from text: String?) {
         let found = text.flatMap(Self.words(before:))
         word = found?.last
@@ -30,11 +31,22 @@ struct SuggestionContext {
     }
 
     private static func words(before text: String) -> (last: String, older: String?)? {
-        guard text.last == " ", let last = token(endingAt: text.dropLast()) else { return nil }
+        guard isWordSpace(text.last),
+              let last = token(endingAt: text.dropLast()) else { return nil }
         let rest = text.dropLast(last.count + 1)
-        guard rest.last == " " else { return (last, nil) }
+        guard isWordSpace(rest.last) else { return (last, nil) }
         return (last, token(endingAt: rest.dropLast()))
     }
+
+    /// A space between words as the host reports it back. Rich-text editors (a web
+    /// page's `contenteditable`, such as a forum's comment box) store a trailing space,
+    /// and every other one in a run, as a no-break space so the browser does not
+    /// collapse it, and a browser may hand that character to the keyboard as it is.
+    private static func isWordSpace(_ character: Character?) -> Bool {
+        character == " " || character == noBreakSpace
+    }
+
+    private static let noBreakSpace: Character = "\u{00A0}"
 
     /// The whole word `text` ends with, when it is one the tracker would learn.
     private static func token(endingAt text: Substring) -> String? {

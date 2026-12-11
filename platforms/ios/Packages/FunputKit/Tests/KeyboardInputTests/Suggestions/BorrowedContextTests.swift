@@ -20,7 +20,12 @@ struct BorrowedContextTests {
 
     @Test(
         "Only a word and one space before the caret is a word to follow",
-        arguments: ["", " ", "cảm", "cảm  ", "cảm.", "cảm. ", "cảm\n", "a ", "302 "]
+        arguments: [
+            "", " ", "cảm", "cảm  ", "cảm.", "cảm. ", "cảm\n", "a ", "302 ",
+            // Two spaces end the run whichever kind they are,
+            // and a mark on the space makes it no space at all.
+            "cảm \u{00A0}", "cảm\u{00A0}\u{00A0}", "cảm\u{00A0}\u{0301}",
+        ]
     )
     func otherEndingsLendNothing(text: String) {
         #expect(updateAfterHostWrote(text) == .empty)
@@ -34,6 +39,22 @@ struct BorrowedContextTests {
         let long = String(repeating: "a", count: 33)
         #expect(updateAfterHostWrote(long + " ") == .empty)
         #expect(updateAfterHostWrote(long + " ơn ").queryContext == "ơn")
+    }
+
+    @Test(
+        "A no-break space from a rich-text editor parts words like a space",
+        arguments: [
+            ("tiếng\u{00A0}", "tiếng"),
+            ("Xin\u{00A0}cảm ơn\u{00A0}", "cảm ơn"),
+            ("Xin cảm\u{00A0}ơn ", "cảm ơn"),
+        ]
+    )
+    func noBreakSpaceIsASpace(text: String, context: String) {
+        // A web page's contenteditable keeps its trailing space, and every other one
+        // in a run, as U+00A0.
+        let update = updateAfterHostWrote(text)
+        #expect(update.queryContext == context)
+        #expect(update.borrowed)
     }
 
     @Test("A selection lends nothing")
