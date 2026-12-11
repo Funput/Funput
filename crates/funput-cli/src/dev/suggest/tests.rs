@@ -112,6 +112,13 @@ fn a_one_letter_word_drops_the_context() {
 }
 
 #[test]
+fn the_bar_answers_from_the_first_letter() {
+    // A two-letter word can be completed from its first letter; a one-letter word is typed in full.
+    assert_eq!(replay("đi", true, false).completion_words, 1);
+    assert_eq!(replay("x", true, false).completion_words, 0);
+}
+
+#[test]
 fn a_completion_saves_the_keys_left_after_its_prefix() {
     let tally = replay("được", true, false);
     assert_eq!(tally.completion_words, 1);

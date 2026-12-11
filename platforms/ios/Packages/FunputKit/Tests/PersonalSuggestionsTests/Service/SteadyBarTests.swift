@@ -65,11 +65,29 @@ struct SteadyBarTests {
         await probe.answer("ơn")
         #expect(probe.shown == ["ơn"])
 
-        // One letter is neither a prefix worth completing nor a word boundary.
-        probe.type("c", after: "cảm")
+        // No prefix and no word before the caret: nothing to complete, nothing to predict after.
+        probe.type("")
 
         #expect(probe.shown.isEmpty)
         #expect(probe.queries.count == 1)
+    }
+
+    @Test("The first letter of a word is asked about, with the word before it")
+    func firstLetterIsAsked() async throws {
+        let probe = ServiceProbe()
+        probe.type("", after: "cảm")
+        await probe.answer("ơn")
+
+        probe.type("c", after: "cảm")
+
+        #expect(probe.queries.count == 2)
+        #expect(probe.queries.last?.prefix == "c")
+        #expect(probe.queries.last?.context == "cảm")
+        #expect(probe.shown == ["ơn"], "the prediction stays up while the letter is asked about")
+
+        await probe.answer("cảm", "cũng")
+        let fresh = try #require(probe.drawn.last?.first)
+        #expect(probe.service.acceptance(for: fresh)?.0 == "c")
     }
 
     @Test("A correction is drawn at once, beside the words still kept")

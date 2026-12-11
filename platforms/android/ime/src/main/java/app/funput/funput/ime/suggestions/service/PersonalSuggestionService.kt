@@ -73,8 +73,8 @@ internal class PersonalSuggestionService(
         // The caret can move to other words with no key typed: then the same empty prefix asks anew.
         val unchanged = update.prefix == prefix && update.queryContext == latest.queryContext
         latest = update
-        // A prediction answers a context with no prefix at all. One character is
-        // neither a prefix worth completing nor a word boundary, and stays out.
+        // A prediction answers a context with no prefix at all; from the first
+        // letter on, the bar completes the word instead.
         val predicts = eligible() && update.prefix.isEmpty() && latest.context != null
         if (update.completedToken == null && unchanged && predicts == predicting) {
             // Shift arrives here: same words, new shape, nothing to ask the engine.
@@ -83,9 +83,7 @@ internal class PersonalSuggestionService(
         }
         prefix = update.prefix
         predicting = predicts
-        if (!eligible() || (!predicts && prefix.codePointCount(0, prefix.length) < MinimumPrefix)) {
-            return clear()
-        }
+        if (!eligible() || (!predicts && prefix.isEmpty())) return clear()
         requery()
     }
 
@@ -145,6 +143,3 @@ internal class PersonalSuggestionService(
         candidates.clear()
     }
 }
-
-/** The shortest prefix worth completing. A single character is asked about only as a prediction's context. */
-private const val MinimumPrefix = 2

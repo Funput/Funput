@@ -165,9 +165,13 @@ any of them moves, up or down. See `docs/features/doubled-key-restore.md` §11.3
 
 How much the iOS and Android suggestion bar helps, measured offline. `dev suggest` types a
 chat-style text back through `funput-suggestions` the way both keyboards drive it: Predict is
-asked after a space that followed a word, completions from the second letter of a word on,
+asked after a space that followed a word, completions from the first letter of a word on,
 and each word is learned with the one before it. Punctuation, digits and line ends drop the
 context, as the keyboards' token trackers do. Words are compared in lowercase.
+
+Completions started at the second letter before #852, and two-letter words were left out of
+them. Completion and keystroke figures from before that change are not comparable with later
+ones.
 
 ```sh
 cargo run --release -p funput-cli -- dev suggest                     # benchmarks/chat-vi.txt

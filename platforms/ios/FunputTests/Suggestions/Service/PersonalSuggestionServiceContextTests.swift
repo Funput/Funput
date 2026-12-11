@@ -61,8 +61,8 @@ struct PersonalSuggestionServiceContextTests {
         #expect(query.context == "xin")
     }
 
-    @Test("One character is neither a prefix nor a boundary")
-    func oneCharacterAsksNothing() throws {
+    @Test("The first letter is asked about, with the word before it")
+    func firstLetterAsksWithContext() throws {
         let factory = SuggestionWorkerFactorySpy()
         let service = factory.makeService()
         _ = factory.configure(service)
@@ -72,7 +72,10 @@ struct PersonalSuggestionServiceContextTests {
         let afterSpace = worker.events.compactMap(\.query).count
 
         service.update(.init(prefix: "c", completedToken: nil, context: "xin"), canQuery: true)
-        #expect(worker.events.compactMap(\.query).count == afterSpace)
+        let queries = worker.events.compactMap(\.query)
+        #expect(queries.count == afterSpace + 1)
+        #expect(queries.last?.prefix == "c")
+        #expect(queries.last?.context == "xin")
     }
 
     @Test("A prediction can be accepted, replacing nothing")

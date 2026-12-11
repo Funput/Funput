@@ -3,12 +3,12 @@
 use funput_core::InputMethod;
 use funput_suggestions::SuggestionSet;
 
-use super::replay::{Engines, MIN_LETTERS};
+use super::replay::{Engines, MIN_PREFIX};
 use super::report::Tally;
 use crate::dev::encode::encode;
 
 /// Type `word` (`word_keys` keystrokes in full) a letter at a time from the
-/// second letter on, and stop at the first prefix whose bar holds it.
+/// first letter on, and stop at the first prefix whose bar holds it.
 pub(super) fn complete(
     word: &str,
     word_keys: usize,
@@ -18,11 +18,11 @@ pub(super) fn complete(
     tally: &mut Tally,
 ) {
     let letters: Vec<(usize, char)> = word.char_indices().collect();
-    if letters.len() <= MIN_LETTERS {
+    if letters.len() <= MIN_PREFIX {
         return;
     }
     tally.completion_words += 1;
-    for (typed, &(end, _)) in letters.iter().enumerate().skip(MIN_LETTERS) {
+    for (typed, &(end, _)) in letters.iter().enumerate().skip(MIN_PREFIX) {
         let prefix = &word[..end];
         let bar = lowercase(engines.main.suggest_after_words(context, prefix));
         tally.bar[bar.len().min(3)] += 1;

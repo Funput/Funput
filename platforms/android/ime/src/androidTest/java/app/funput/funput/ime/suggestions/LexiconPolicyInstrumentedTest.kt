@@ -39,7 +39,6 @@ class LexiconPolicyInstrumentedTest {
             { service.start(EditorInfoPolicy.Default.copy(allowsPersonalSuggestions = false)) },
             { service.finish() },
             { service.start(EditorInfoPolicy.Default) },
-            { service.consume(AuthoredSuggestionUpdate("i", null)) },
             { service.consume(AuthoredSuggestionUpdate.Empty) },
         )
         try {
