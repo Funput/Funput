@@ -24,7 +24,10 @@ internal enum class AutoCapitalizationMode {
  * 4. Otherwise sentences, **including when the editor set no CAP flag at all**.
  *    Android has no default here and most apps never set one, so waiting to be
  *    asked left the feature off nearly everywhere; iOS gets `.sentences` by default
- *    from UIKit and that is the behaviour being matched.
+ *    from UIKit and that is the behaviour being matched. The one field that keeps
+ *    its silence is one that also turned suggestions off
+ *    ([EditorInfoPolicy.capitalizesUnasked]): it wants exact text, and a password
+ *    the app masks with `*` would otherwise read as a sentence that never began.
  */
 internal fun EditorInfoPolicy.autoCapitalizationMode(
     preferenceEnabled: Boolean,
@@ -33,7 +36,9 @@ internal fun EditorInfoPolicy.autoCapitalizationMode(
     capitalizationModes has TextUtils.CAP_MODE_CHARACTERS -> AutoCapitalizationMode.ALL_CHARACTERS
     !preferenceEnabled -> AutoCapitalizationMode.NONE
     capitalizationModes has TextUtils.CAP_MODE_WORDS -> AutoCapitalizationMode.WORDS
-    else -> AutoCapitalizationMode.SENTENCES
+    capitalizationModes has TextUtils.CAP_MODE_SENTENCES || capitalizesUnasked ->
+        AutoCapitalizationMode.SENTENCES
+    else -> AutoCapitalizationMode.NONE
 }
 
 private infix fun Int.has(flag: Int): Boolean = this and flag != 0

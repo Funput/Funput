@@ -37,6 +37,7 @@ internal object EditorInfoPolicyResolver {
             allowsAutoCapitalization = isText &&
                 !editorMode.isPassword &&
                 variation !in UncapitalizedVariations,
+            capitalizesUnasked = !(inputType has InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS),
             isMultiline = isText && inputType has InputType.TYPE_TEXT_FLAG_MULTI_LINE,
             suggestionSource = source,
             allowsPersonalizedLearning = learningAllowed,

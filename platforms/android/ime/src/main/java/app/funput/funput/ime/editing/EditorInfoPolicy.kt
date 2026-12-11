@@ -19,6 +19,12 @@ internal data class EditorInfoPolicy(
      * detection out of them now that it no longer waits to be asked.
      */
     val allowsAutoCapitalization: Boolean,
+    /**
+     * Whether a field that set no `CAP_*` flag still gets sentence capitals. False where the
+     * field turned suggestions off: it wants text exactly as typed, such as a code, a user name
+     * or a password the app masks itself, the same signal `CorrectionFieldPolicy` reads.
+     */
+    val capitalizesUnasked: Boolean = true,
     val isMultiline: Boolean,
     val suggestionSource: ImeSuggestionSource,
     val allowsPersonalizedLearning: Boolean,

@@ -115,6 +115,17 @@ class AutoCapitalizationControllerTest {
     }
 
     @Test
+    fun `a masked password in a field without suggestions keeps shift off`() {
+        // The app swaps each letter for `*`, which reads as a sentence that never began.
+        textBefore = "**"
+        controller.configure(EditorInfoPolicy.Default.copy(capitalizesUnasked = false))
+
+        controller.update()
+
+        assertEquals(ShiftState.OFF, shiftState)
+    }
+
+    @Test
     fun `selection updates preserve manual caps lock`() {
         shiftState = ShiftState.CAPS_LOCK
         controller.configure(EditorInfoPolicy.Default)

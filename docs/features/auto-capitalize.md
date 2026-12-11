@@ -124,6 +124,14 @@ Hai nền tảng đọc **cùng bốn nhánh theo cùng thứ tự**, chỉ khá
 
 Nhánh 1 là thứ giữ cho quyết định này không lan tới ô mà nó sai.
 
+**Ngoại lệ trên Android: ô tắt gợi ý.** Ô có `TYPE_TEXT_FLAG_NO_SUGGESTIONS` mà không đặt
+cờ `CAP_*` thì không được viết hoa đầu câu theo mặc định
+(`EditorInfoPolicy.capitalizesUnasked`). Ô đã tắt gợi ý là ô muốn chữ y như gõ: mã, tên đăng
+nhập, hay mật khẩu mà app tự che (#847: ô mật khẩu ViettelPost khai báo `0x80001` rồi tự thay
+chữ bằng `*`, Funput đọc thấy `**` và tưởng câu chưa bắt đầu). Sửa lỗi gõ nhầm cũng đọc
+đúng cờ này (`CorrectionFieldPolicy`). Ô vẫn đặt `CAP_SENTENCES` hay `CAP_WORDS` thì vẫn được
+viết hoa như yêu cầu.
+
 ## Android
 
 ### Đồng bộ lại sau khi đổi bảng phím
