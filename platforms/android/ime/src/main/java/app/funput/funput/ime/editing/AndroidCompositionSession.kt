@@ -28,7 +28,7 @@ internal class AndroidCompositionSession(
 
     fun setEnabled(enabled: Boolean) = engine.setEnabled(enabled)
 
-    fun setRenderMode(value: CompositionRenderMode) { renderMode = value }
+    fun setRenderMode(value: CompositionRenderMode) { renderMode = value; documentEditor.startInput() }
 
     fun isBoundary(codePoint: Int): Boolean =
         CompositionBoundary.isBoundary(codePoint, engine.inputMethod)

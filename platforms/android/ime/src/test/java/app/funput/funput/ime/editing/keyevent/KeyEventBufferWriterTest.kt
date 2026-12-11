@@ -38,6 +38,28 @@ class KeyEventBufferWriterTest {
             host.strokes,
         )
     }
+
+    @Test
+    fun toneInsideAWordRewritesOnlyTheChangedTail() {
+        val host = RecordingHost()
+        val writer = KeyEventBufferWriter(host::record)
+
+        writer.replace(host.connection, "", "k")
+        writer.replace(host.connection, "k", "kh")
+        writer.replace(host.connection, "kh", "kho")
+        writer.replace(host.connection, "kho", "khô")
+
+        assertEquals(
+            listOf(
+                KeyEventStroke.Text("k"),
+                KeyEventStroke.Text("h"),
+                KeyEventStroke.Text("o"),
+                KeyEventStroke.Delete,
+                KeyEventStroke.Text("ô"),
+            ),
+            host.strokes,
+        )
+    }
 }
 
 private class RecordingHost {
