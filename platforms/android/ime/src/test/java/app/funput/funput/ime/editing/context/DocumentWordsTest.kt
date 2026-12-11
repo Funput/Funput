@@ -45,6 +45,15 @@ class DocumentWordsTest {
     }
 
     @Test
+    fun `a no-break space from a rich-text editor parts words like a space`() {
+        // A web page's contenteditable keeps its trailing space, and every other one in a run, as U+00A0.
+        assertEquals(DocumentWords("tiếng", older = null), "tiếng ".wordsBeforeCaret())
+        assertEquals(DocumentWords("ơn", older = "cảm"), "Xin cảm ơn ".wordsBeforeCaret())
+        assertEquals(DocumentWords("ơn", older = "cảm"), "Xin cảm ơn ".wordsBeforeCaret())
+        assertNull("two spaces still end the run", "cảm  ".wordsBeforeCaret())
+    }
+
+    @Test
     fun `decomposed marks are part of the word`() {
         assertEquals(DocumentWords("ơn", older = null), "ơn ".wordsBeforeCaret())
     }

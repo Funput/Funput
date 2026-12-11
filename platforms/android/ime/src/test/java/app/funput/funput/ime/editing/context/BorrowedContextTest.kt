@@ -35,6 +35,18 @@ class BorrowedContextTest {
     }
 
     @Test
+    fun `Funput's own space read back as a no-break space keeps the word authored`() {
+        tracker.input("tiếng ")
+        // Firefox reports a contenteditable's trailing space as U+00A0.
+        tracker.reconcileContext("tiếng ")
+
+        val update = tracker.consume()
+        assertEquals("tiếng", update.context)
+        assertFalse(update.borrowed)
+        assertEquals("tiếng", update.learnContext)
+    }
+
+    @Test
     fun `a word typed after a borrowed one is learned on its own, then becomes authored`() {
         tracker.reconcileContext("cảm ")
         tracker.consume()
