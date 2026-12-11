@@ -145,6 +145,9 @@ fn bench_seed(c: &mut Criterion) {
     for (name, previous, prefix) in [
         ("marked", None, "đươ"),
         ("unmarked", None, "th"),
+        // The bar answers from the first letter: the widest prefix the shells ask about.
+        ("first-marked", None, "đ"),
+        ("first-unmarked", None, "t"),
         ("pair", Some("tuy"), "nh"),
         ("predict", Some("cảm"), ""),
         ("miss", None, "zzzz"),

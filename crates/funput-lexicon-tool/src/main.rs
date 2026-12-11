@@ -29,7 +29,8 @@ use std::process::ExitCode;
 /// The longest word the lexicon keeps — the suggestion engine's own token limit.
 pub(crate) const MAX_LEN: usize = 32;
 
-/// The shortest word worth offering: the shells ask for nothing under two letters.
+/// The shortest word worth offering: a one-letter word is typed in full by the
+/// time the bar could show it, so offering it saves nothing.
 pub(crate) const MIN_LEN: usize = 2;
 
 const USAGE: &str = "\

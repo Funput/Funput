@@ -76,9 +76,9 @@ public final class PersonalSuggestionService {
         latest = update
         self.shift = shift
         let allowed = canQuery && workerConfiguration.enabled
-        let next = allowed && update.prefix.count >= 2 ? update.prefix : ""
-        // A prediction answers a context with no prefix at all. One character is
-        // neither a prefix worth completing nor a word boundary, and stays out.
+        let next = allowed ? update.prefix : ""
+        // A prediction answers a context with no prefix at all; from the first
+        // letter on, the bar completes the word instead.
         let predicts = allowed && update.prefix.isEmpty && latest.context != nil
         if update.completedToken == nil, next == prefix, predicts == predicting, sameWords { return }
         prefix = next

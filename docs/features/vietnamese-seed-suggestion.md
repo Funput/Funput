@@ -356,6 +356,10 @@ tự:
 - Với prefix từ hai ký tự (`MinimumPrefix = 2` ở cả hai shell), dải lớn nhất cỡ vài trăm
   phần tử. Đo bằng bench criterion có sẵn trong `benches/suggestions`; nếu vượt ngân sách
   thì thêm bảng "prefix nặng" như `en.lex`.
+- **Đã đổi (#852):** hai shell hỏi từ chữ cái đầu tiên, nên dải rộng nhất giờ là cả một chữ cái
+  đầu. Bench `suggestions/seed/first-marked` (`đ`) và `first-unmarked` (`t`) đo được khoảng 3 µs
+  mỗi lần, ngang prefix hai chữ (`th` 2,7 µs) và rẻ hơn lần hỏi có ngữ cảnh (`pair` 4,7 µs), nên
+  chưa cần bảng "prefix nặng".
 - Không cấp phát trên đường truy vấn.
 
 ### Đã đổi khi hiện thực (Phần B)
@@ -536,8 +540,10 @@ không merge.
 `benchmarks/README.md`. **Đã đổi khi hiện thực:**
 
 - Công cụ gõ lại như hai bàn phím thật: Predict sau dấu cách theo sau một từ, gợi ý hoàn thành từ
-  chữ thứ hai, học từng từ cùng chữ đứng trước (`--no-learn` để đo đúng "kho trống"). Ranh giới
-  ngữ cảnh lấy theo `AuthoredTokenTracker` của hai shell.
+  chữ cái đầu tiên (từ chữ thứ hai trước #852), học từng từ cùng chữ đứng trước (`--no-learn` để
+  đo đúng "kho trống"). Ranh giới ngữ cảnh lấy theo `AuthoredTokenTracker` của hai shell.
+  Từ #852, từ hai chữ cái cũng được tính vào phần hoàn thành, nên số liệu hoàn thành và phím tiết
+  kiệm không so thẳng được với các lần đo trước đó.
 - Lần Predict nói được gán nguồn bằng một engine sinh đôi tắt dữ liệu kèm app, học y hệt: bản sinh
   đôi im mà engine thật nói thì chữ đó đến từ bảng cặp. Không thêm API công khai nào cho
   `funput-suggestions`.

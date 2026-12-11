@@ -49,7 +49,6 @@ fn the_syllable_typed_in_full_is_not_offered_back() {
 
 #[test]
 fn the_shipped_pair_comes_before_the_syllables() {
-    // Two letters: both keyboards drop a one-letter prefix before it reaches here.
     // `nhiên` is a rare syllable on its own (band 3); only the pair puts it first.
     let engine = engine(SuggestionConfig::default());
     let words = offered(&engine, Some("tuy"), "nh");

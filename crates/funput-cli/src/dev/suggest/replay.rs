@@ -8,8 +8,10 @@ use funput_suggestions::SuggestionEngine;
 use super::complete::{complete, keys, lowercase};
 use super::report::{Source, Tally};
 
-/// Shortest word the shells learn, and the shortest prefix they ask about.
-pub(super) const MIN_LETTERS: usize = 2;
+/// Shortest word the shells learn.
+const MIN_LETTERS: usize = 2;
+/// Shortest prefix the shells ask about: the bar answers from the first letter.
+pub(super) const MIN_PREFIX: usize = 1;
 /// Longest word the shells learn (`max_token_scalars`).
 const MAX_LETTERS: usize = 32;
 
