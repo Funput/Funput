@@ -21,12 +21,22 @@ internal data class DocumentWords(val last: String, val older: String?)
  */
 internal fun CharSequence.wordsBeforeCaret(): DocumentWords? {
     val space = length - 1
-    if (space < 0 || this[space] != ' ') return null
+    if (space < 0 || !this[space].isWordSpace()) return null
     val last = tokenEndingAt(space) ?: return null
     val start = space - last.length
-    val older = if (start > 0 && this[start - 1] == ' ') tokenEndingAt(start - 1) else null
+    val older = if (start > 0 && this[start - 1].isWordSpace()) tokenEndingAt(start - 1) else null
     return DocumentWords(last, older)
 }
+
+/**
+ * A space between words as an editor reports it back. Rich-text editors (a web page's
+ * `contenteditable`, such as a forum's comment box) store a trailing space, and every
+ * other one in a run, as a no-break space so the browser does not collapse it; Firefox
+ * reports that character to the keyboard as it is.
+ */
+private fun Char.isWordSpace(): Boolean = this == ' ' || this == NoBreakSpace
+
+private const val NoBreakSpace = ' '
 
 /** The whole word that ends just before [end], when it is one the trackers would learn. */
 private fun CharSequence.tokenEndingAt(end: Int): String? {
