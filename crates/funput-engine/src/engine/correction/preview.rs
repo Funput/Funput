@@ -45,6 +45,14 @@ impl Engine {
     pub fn refuse_correction(&mut self) {
         correction::refuse(&mut self.session);
     }
+
+    /// The user picked the correction just applied, from the bar rather than leaving it
+    /// to the boundary: a choice is not a slip, so Backspace after it deletes the
+    /// boundary like any other character instead of putting the typed word back. Call
+    /// it right after [`Engine::apply_correction`]; with no undo armed it does nothing.
+    pub fn dismiss_correction_undo(&mut self) {
+        correction::dismiss_undo(&mut self.session);
+    }
 }
 
 /// The ranking of whatever candidates the state holds against the word as typed.

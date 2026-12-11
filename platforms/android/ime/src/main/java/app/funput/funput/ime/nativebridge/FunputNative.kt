@@ -68,6 +68,7 @@ internal object FunputNative {
     external fun nativeHasCorrectionUndo(handle: Long): Boolean
     external fun nativeCorrectionUndoText(handle: Long): String
     external fun nativeUndoCorrection(handle: Long): IntArray?
+    external fun nativeDismissCorrectionUndo(handle: Long)
     external fun nativePreviewCorrection(handle: Long): Int
     external fun nativeRefuseCorrection(handle: Long)
     external fun nativeRankCorrection(handle: Long, uses: IntArray?, allowed: BooleanArray?): IntArray?

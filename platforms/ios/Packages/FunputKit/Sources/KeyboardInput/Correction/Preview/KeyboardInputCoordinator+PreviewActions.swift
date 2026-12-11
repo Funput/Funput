@@ -29,10 +29,13 @@ extension KeyboardInputCoordinator {
     /// The user tapped a repair: commit it, with the space that would have applied it.
     ///
     /// Before the word ends it is typed as a space on purpose: the boundary reuses
-    /// the preview the bar was drawn from, `chooseCorrection` returns the index the
+    /// the preview the bar was drawn from, `chooseCorrection` accepts the index the
     /// tap forced, and the repair rides the same transaction a silent one would, so
-    /// the undo is armed and the suggestion tracker learns the repaired word exactly
-    /// as on Space. After the word ended, the parked correction is answered directly.
+    /// the suggestion tracker learns the repaired word exactly as on Space. After the
+    /// word ended, the parked correction is answered directly.
+    ///
+    /// Either way no undo is armed: the user chose this word, so Backspace after it
+    /// deletes the space, as it would after any word they typed.
     @discardableResult
     public func acceptCorrection(
         _ text: String, writer: any KeyboardDocumentWriting
@@ -54,7 +57,7 @@ extension KeyboardInputCoordinator {
     }
 
     /// Answer the parked correction from the bar: the committed word and its space
-    /// give way to the repair and the same space, and the undo arms as on Space.
+    /// give way to the repair and the same space.
     private func replaceParkedWord(
         _ typed: String, with text: String, writer: any KeyboardDocumentWriting
     ) -> KeyboardPostCommitEffects {
@@ -76,9 +79,9 @@ extension KeyboardInputCoordinator {
         return commit(writer: writer, closesEpoch: true, preservesOneShotShift: true) { builder in
             let result = composer.applyCorrection(index)
             guard result.action != .none else { return }
+            composer.dismissCorrectionUndo()
             builder.deleteBackward(count: count)
             builder.insert(result.text)
-            appliedCorrection = AppliedCorrection(shown: typed, composed: typed)
             refreshCorrectionPreview()
         }
     }

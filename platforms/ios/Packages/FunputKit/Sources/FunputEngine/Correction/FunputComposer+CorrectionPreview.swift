@@ -38,5 +38,12 @@ extension FunputComposer: CorrectionPreviewing {
     public func refuseCorrection() {
         funput_engine_refuse_correction(handle)
     }
+
+    /// The user picked the correction just applied, from the bar: a choice is not a
+    /// slip, so Backspace after it deletes the space instead of putting the typed word
+    /// back. Call it right after `applyCorrection`; with no undo armed it does nothing.
+    public func dismissCorrectionUndo() {
+        funput_engine_dismiss_correction_undo(handle)
+    }
 }
 #endif

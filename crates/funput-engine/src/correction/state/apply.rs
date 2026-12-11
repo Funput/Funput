@@ -1,5 +1,5 @@
-//! Spending a parked correction: the platform's answer, and the Backspace that takes
-//! an applied one back.
+//! Spending a parked correction: the platform's answer, the Backspace that takes an
+//! applied one back, and the user's pick that leaves Backspace nothing to take back.
 
 use crate::ImeResult;
 use crate::correction::state::Applied;
@@ -56,4 +56,12 @@ pub(crate) fn take_undo(session: &mut Session) -> Option<ImeResult> {
     let mut output = applied.shown;
     output.push(applied.boundary);
     Some(ImeResult::send(applied.corrected_chars + 1, output))
+}
+
+/// Disarm the one-tap undo behind the correction just applied, leaving the word's
+/// suppression and the session's counts as they are.
+pub(crate) fn dismiss_undo(session: &mut Session) {
+    if let Some(state) = session.correction.as_mut() {
+        state.last = None;
+    }
 }

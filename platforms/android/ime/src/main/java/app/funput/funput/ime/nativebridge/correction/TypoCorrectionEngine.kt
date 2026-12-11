@@ -37,6 +37,9 @@ internal interface TypoCorrectionEngine {
     /** The edit that takes the last repair back, or null when no undo is armed. */
     fun undo(): CorrectionEdit?
 
+    /** The user picked the repair just applied: Backspace deletes the boundary, not the pick. */
+    fun dismissUndo()
+
     /** How many candidates the word being typed would get at the boundary. */
     fun preview(): Int
 
@@ -60,6 +63,7 @@ internal interface TypoCorrectionEngine {
         override fun hasUndo() = false
         override fun undoText() = ""
         override fun undo(): CorrectionEdit? = null
+        override fun dismissUndo() = Unit
         override fun preview() = 0
         override fun refuse() = Unit
         override fun rank(uses: IntArray, allowed: BooleanArray?) = CorrectionRanking.Refused

@@ -57,3 +57,19 @@ fn refusing_a_word_once_does_not_refuse_it_forever() {
     type_and_end(&mut engine, "dduwowfnh", &[(8, 'g')]);
     assert!(engine.has_pending_correction());
 }
+
+#[test]
+fn a_correction_the_user_picked_leaves_backspace_nothing_to_undo() {
+    let mut engine = corrected();
+    engine.dismiss_correction_undo();
+    assert!(!engine.has_correction_undo());
+    assert_eq!(engine.correction_undo_text(), None);
+    assert_eq!(engine.on_backspace().action, Action::None);
+}
+
+#[test]
+fn dismissing_without_an_armed_undo_is_harmless() {
+    let mut engine = engine(InputMethod::Telex);
+    engine.dismiss_correction_undo();
+    assert!(!engine.has_correction_undo());
+}

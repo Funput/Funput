@@ -28,7 +28,7 @@ struct KeyboardCorrectionParkedTests {
         #expect(coordinator.correctionPreview == .parked(typed: "nhad", candidates: ["nhà", "nhá"]))
     }
 
-    @Test("Tapping a parked repair replaces the word, keeps the space, and arms the undo")
+    @Test("Tapping a parked repair replaces the word, keeps the space, and arms no undo")
     func acceptParked() {
         typeUndecided()
         let before = document.transactions.count
@@ -37,9 +37,9 @@ struct KeyboardCorrectionParkedTests {
 
         #expect(document.text == "nhà ")
         #expect(document.transactions.count == before + 1, "one transaction")
-        #expect(coordinator.correctionPreview == .applied(undoText: "nhad"))
+        #expect(coordinator.correctionPreview == nil, "a choice has nothing to undo")
         coordinator.handle(testKey(.backspace), writer: document)
-        #expect(document.text == "nhad ")
+        #expect(document.text == "nhà", "Backspace deletes only the space")
     }
 
     @Test("Tapping the typed word keeps it, and it is never offered again")

@@ -40,10 +40,11 @@ pub use correction::{
     FunputCorrectionMetrics, FunputCorrectionRanking, FunputKeyTouch, TOUCH_ALTERNATE_CAP,
     funput_engine_apply_correction, funput_engine_choose_correction,
     funput_engine_correction_candidates, funput_engine_correction_metrics,
-    funput_engine_correction_undo_text, funput_engine_has_correction_undo,
-    funput_engine_has_pending_correction, funput_engine_pending_correction_backspace,
-    funput_engine_preview_correction, funput_engine_rank_correction,
-    funput_engine_refuse_correction, funput_engine_set_next_key_touch, funput_set_typo_correction,
+    funput_engine_correction_undo_text, funput_engine_dismiss_correction_undo,
+    funput_engine_has_correction_undo, funput_engine_has_pending_correction,
+    funput_engine_pending_correction_backspace, funput_engine_preview_correction,
+    funput_engine_rank_correction, funput_engine_refuse_correction,
+    funput_engine_set_next_key_touch, funput_set_typo_correction,
 };
 pub use result::{ACTION_NONE, ACTION_RESTORE, ACTION_SEND, CHARS_CAP, FunputResult};
 pub use shortcuts::{

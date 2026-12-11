@@ -1,6 +1,8 @@
 package app.funput.funput.ime.editing.correction.preview
 
 import app.funput.funput.ime.editing.CommittedEditor
+import app.funput.funput.ime.editing.InputConnectionEditor
+import app.funput.funput.ime.editing.backspace.ImeBackspaceHandler
 import app.funput.funput.ime.editing.correction.CorrectionFixture
 import app.funput.funput.ime.editing.correction.FakeDictionary
 import app.funput.funput.ime.editing.correction.ParkedCorrection
@@ -27,6 +29,16 @@ class CorrectionBarActionsTest {
     private fun actions(fixture: CorrectionFixture) =
         CorrectionBarActions(fixture.session, { editor.proxy }) { fixture.session.input(editor.proxy, " ") }
 
+    private fun backspace(fixture: CorrectionFixture) =
+        ImeBackspaceHandler(fixture.session, InputConnectionEditor(), { editor.proxy }, { true }, {}, {}).perform()
+
+    /** A tapped candidate is the user's choice: nothing is armed for Backspace to take back. */
+    private fun assertNoUndo(fixture: CorrectionFixture) {
+        assertNull(fixture.state.applied)
+        assertTrue(fixture.correction.calls.contains("dismissUndo"))
+        assertFalse(fixture.correction.hasUndo())
+    }
+
     @Test
     fun accept() {
         // Before Space: the tap is a Space that applies the tapped candidate.
@@ -34,6 +46,15 @@ class CorrectionBarActionsTest {
         assertTrue(actions(fixture).accept("dường"))
         assertEquals("dường ", editor.text)
         assertNull(fixture.state.forced)
+        assertNoUndo(fixture)
+    }
+
+    @Test
+    fun backspaceAfterAcceptDeletesTheSpace() {
+        val fixture = fixture().apply { correction.parkAt("đườnh", "đường", "dường") }
+        actions(fixture).accept("dường")
+        backspace(fixture)
+        assertEquals("dường", editor.text)
     }
 
     @Test
@@ -63,7 +84,15 @@ class CorrectionBarActionsTest {
         val fixture = parked()
         assertTrue(actions(fixture).accept("dường"))
         assertEquals("dường ", editor.text)
-        assertEquals("the swap arms an undo like Space does", "dường ", fixture.state.applied?.corrected)
+        assertNoUndo(fixture)
+    }
+
+    @Test
+    fun backspaceAfterAcceptParkedDeletesTheSpace() {
+        val fixture = parked()
+        actions(fixture).accept("dường")
+        backspace(fixture)
+        assertEquals("dường", editor.text)
     }
 
     @Test

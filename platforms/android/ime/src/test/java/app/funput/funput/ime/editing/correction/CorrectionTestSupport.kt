@@ -39,6 +39,7 @@ internal class FakeTypoCorrectionEngine : TypoCorrectionEngine {
     override fun hasUndo() = undoEdit != null
     override fun undoText() = ""
     override fun undo(): CorrectionEdit? = undoEdit.also { calls += "undo"; undoEdit = null }
+    override fun dismissUndo() { calls += "dismissUndo"; undoEdit = null }
     override fun preview() = previewCount.also { calls += "preview" }
     override fun refuse() { calls += "refuse"; previewCount = 0; pending = false }
     override fun rank(uses: IntArray, allowed: BooleanArray?) = ranking.also { lastUses = uses }

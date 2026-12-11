@@ -34,6 +34,8 @@ internal class NativeTypoCorrection(private val handle: () -> Long) : TypoCorrec
 
     override fun undo(): CorrectionEdit? = CorrectionEdit.decode(FunputNative.nativeUndoCorrection(handle()))
 
+    override fun dismissUndo() = FunputNative.nativeDismissCorrectionUndo(handle())
+
     override fun preview() = FunputNative.nativePreviewCorrection(handle())
 
     override fun refuse() = FunputNative.nativeRefuseCorrection(handle())

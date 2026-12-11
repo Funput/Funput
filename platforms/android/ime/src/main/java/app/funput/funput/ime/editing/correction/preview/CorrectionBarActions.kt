@@ -2,14 +2,15 @@ package app.funput.funput.ime.editing.correction.preview
 
 import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.editing.AndroidCompositionSession
-import app.funput.funput.ime.editing.correction.AppliedCorrection
 import app.funput.funput.ime.editing.correction.dropLastScalars
 import app.funput.funput.ime.editing.correction.scalarCount
 import app.funput.funput.ime.editing.correction.undo.CorrectionUndo
 
 /**
  * What a tap on a correction chip does. Mirrors iOS `KeyboardInputCoordinator+PreviewActions`:
- * the typed word keeps it, a candidate writes it in, the undo puts the typed word back.
+ * the typed word keeps it, a candidate writes it in, the undo puts the typed word back. A
+ * candidate the user tapped is their choice, so no undo is armed behind it: Backspace after
+ * it deletes the space, the way it would after any word they typed.
  */
 internal class CorrectionBarActions(
     private val composition: AndroidCompositionSession,
@@ -60,9 +61,8 @@ internal class CorrectionBarActions(
             return false
         }
         val edit = engine.apply(index) ?: return false
+        engine.dismissUndo()
         val replacement = parked.written.dropLastScalars(edit.backspace) + edit.text
-        if (!composition.replaceCommitted(current, parked.written, replacement)) return false
-        state.applied = AppliedCorrection(typed = parked.shown, composed = parked.shown, corrected = edit.text)
-        return true
+        return composition.replaceCommitted(current, parked.written, replacement)
     }
 }

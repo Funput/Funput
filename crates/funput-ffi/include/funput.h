@@ -1167,6 +1167,16 @@ uintptr_t funput_engine_preview_correction(FunputEngine *engine);
 void funput_engine_refuse_correction(FunputEngine *engine);
 
 /**
+ * The user picked the correction just applied, from the bar: disarm the one-tap undo
+ * `funput_engine_apply_correction` armed, so Backspace deletes the space after the
+ * pick instead of putting the typed word back. Nothing happens with no undo armed.
+ *
+ * # Safety
+ * `engine` must be a valid handle or null.
+ */
+void funput_engine_dismiss_correction_undo(FunputEngine *engine);
+
+/**
  * Rank the candidates in hand — a preview's, or a parked correction's — with the
  * host's prior folded in. `uses` and `allowed` read exactly as in
  * `funput_engine_choose_correction`; unlike it, this counts nothing, so the bar may
