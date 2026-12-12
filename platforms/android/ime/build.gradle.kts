@@ -14,7 +14,7 @@ android {
     ndkVersion = "29.0.14206865"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 

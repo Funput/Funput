@@ -6,7 +6,7 @@ android {
     namespace = "app.funput.funput.keyboard"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 

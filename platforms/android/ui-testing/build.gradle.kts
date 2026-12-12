@@ -9,7 +9,7 @@ android {
     namespace = "app.funput.funput.uitesting"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 
