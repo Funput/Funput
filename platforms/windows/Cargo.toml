@@ -54,14 +54,19 @@ rfd = "0.18.0"
 # Draw the tray glyph from icons/tray.svg at the taskbar's exact icon size (see
 # src/background/tray/glyph.rs). Already linked through Slint's SVG support, so
 # this adds no crate; no default features, as the logo has no text or images.
-resvg = { version = "0.50", default-features = false }
+resvg = { version = "0.51", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "7"
 # Auto-update (see src/shared/update/): fetch a signed JSON manifest from GitHub
 # Releases, verify it with the same Ed25519 key Sparkle uses on macOS, then
 # swap the running .exe in place.
-ureq = "3" # sync HTTP client (rustls, no OpenSSL); runs on its own thread
+# Sync HTTP client (rustls, no OpenSSL); runs on its own thread. ureq 3.6 moved
+# its default crypto provider from ring to aws-lc-rs, which builds a C library
+# with cmake. Keep ring: take ureq without its default provider and hand it
+# ring's in src/shared/update/feed.rs.
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 ed25519-dalek = "3" # verify the Sparkle-compatible Ed25519 signature
 base64 = "0.23" # decode the public key + signature
 semver = "1" # compare the manifest version against CARGO_PKG_VERSION
