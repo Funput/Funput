@@ -4,7 +4,10 @@
 //! the asset rather than the REST API, so there is no rate limit and no token.
 
 use std::io::Read;
+use std::sync::Arc;
 use std::time::Duration;
+
+use ureq::tls::TlsConfig;
 
 use super::{Error, FEED_URL, MAX_DOWNLOAD_BYTES, Manifest, Result};
 
@@ -20,8 +23,19 @@ fn feed_url() -> String {
 
 /// A shared HTTP agent with sane timeouts. Built per call (cheap) so the update
 /// thread owns it and nothing lingers on the main app.
+///
+/// TLS runs on ring, named here because ureq is built without a default crypto
+/// provider (see Cargo.toml); without it the first request would panic.
 fn agent() -> ureq::Agent {
+    // rustls 0.23.48 deprecates ring's provider for lacking post-quantum key
+    // exchange. That matters little here: the downloaded .exe is trusted through
+    // its Ed25519 signature, not through TLS. Revisit when rustls 0.24 drops it.
+    #[allow(deprecated)]
+    let tls = TlsConfig::builder()
+        .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
+        .build();
     ureq::Agent::config_builder()
+        .tls_config(tls)
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_recv_response(Some(Duration::from_secs(60)))
         .build()

@@ -7,7 +7,7 @@
 //! the glyph, fixes both: nothing is resampled and the F fills the cell.
 
 use resvg::tiny_skia::{Pixmap, PremultipliedColorU8, Transform};
-use resvg::usvg::{Options, Tree};
+use resvg::usvg::{Options, Resolvers, Tree};
 
 /// The colour logo. The mono glyph is its silhouette painted white: the mono SVG
 /// separates the strokes with gaps a third of a pixel wide at 16 px, which draw
@@ -17,7 +17,7 @@ const LOGO_SVG: &[u8] = include_bytes!("../../../icons/tray.svg");
 /// Straight (not premultiplied) RGBA for a `px`-square icon, or `None` if the
 /// logo fails to parse or has nothing to draw, which a unit test rules out.
 pub(super) fn draw(px: u32, mono: bool) -> Option<Vec<u8>> {
-    let tree = Tree::from_data(LOGO_SVG, &Options::default()).ok()?;
+    let tree = Tree::from_data(LOGO_SVG, &Options::default(), &Resolvers::default()).ok()?;
     let bounds = tree.root().abs_bounding_box()?;
     let fit = Fit::new(px, bounds.width(), bounds.height());
     let transform = Transform::from_row(
@@ -83,7 +83,8 @@ mod tests {
 
     /// The logo's glyph box, in its 1024-unit viewBox.
     fn logo() -> (f32, f32) {
-        let tree = Tree::from_data(LOGO_SVG, &Options::default()).expect("tray.svg parses");
+        let tree = Tree::from_data(LOGO_SVG, &Options::default(), &Resolvers::default())
+            .expect("tray.svg parses");
         let bounds = tree
             .root()
             .abs_bounding_box()
