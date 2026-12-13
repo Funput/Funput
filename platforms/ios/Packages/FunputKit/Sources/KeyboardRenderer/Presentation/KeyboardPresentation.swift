@@ -18,6 +18,8 @@ public struct KeyboardPresentation: Hashable, Sendable {
     public var keySoundStyle: KeySoundStyle
     public var keySoundVolume: KeySoundVolume
     public var keySoundVolumeSource: KeySoundVolumeSource
+    /// The copy of the user's own sound, played when the style is `.custom`.
+    public var customKeySoundURL: URL?
     public var showsKeyPreviews: Bool
     /// Double-tap space, spacebar cursor panning and swipe-to-delete-word.
     public var areSmartGesturesEnabled: Bool
@@ -38,6 +40,7 @@ public struct KeyboardPresentation: Hashable, Sendable {
         keySoundStyle: KeySoundStyle = .system,
         keySoundVolume: KeySoundVolume = .default,
         keySoundVolumeSource: KeySoundVolumeSource = .media,
+        customKeySoundURL: URL? = nil,
         showsKeyPreviews: Bool = true,
         areSmartGesturesEnabled: Bool = true,
         pinsAppearance: Bool = false
@@ -55,6 +58,7 @@ public struct KeyboardPresentation: Hashable, Sendable {
         self.keySoundStyle = keySoundStyle
         self.keySoundVolume = keySoundVolume
         self.keySoundVolumeSource = keySoundVolumeSource
+        self.customKeySoundURL = customKeySoundURL
         self.showsKeyPreviews = showsKeyPreviews
         self.areSmartGesturesEnabled = areSmartGesturesEnabled
         self.pinsAppearance = pinsAppearance

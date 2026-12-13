@@ -19,6 +19,11 @@ struct KeySoundSheet: View {
                         selection: model.selectedKeySoundStyle,
                         select: { pendingAccess = selection.select($0, model: model) }
                     )
+                    CustomKeySoundSection(
+                        model: model,
+                        selection: selection,
+                        requestAccess: { pendingAccess = $0 }
+                    )
                 }
                 .fullAccessPrompt($pendingAccess, model: model)
                 .frame(maxWidth: 560)

@@ -100,4 +100,37 @@ struct KeySoundSettingsTests {
         #expect(model.showsSaveError)
         #expect(store.configuration == .default)
     }
+
+    @Test("A picked sound is selected with Full Access and kept for the prompt without it", arguments: [true, false])
+    func customSound(fullAccess: Bool) {
+        let store = SettingsTestStore(configuration: .default)
+        let model = SettingsModel(
+            store: store,
+            accessStore: KeyboardAccessStateTestStore(hasObservedFullAccess: fullAccess)
+        )
+        let sound = CustomKeySound(fileName: "A.wav", displayName: "click.mp3")
+
+        #expect(model.selectCustomKeySound(sound))
+        #expect(store.configuration.customKeySound == sound)
+        #expect(model.selectedKeySoundStyle == (fullAccess ? .custom : nil))
+        #expect(store.saveCount == 1)
+    }
+
+    @Test("Removing the sound in use returns to the system click; another style is kept")
+    func removeCustomSound() {
+        let sound = CustomKeySound(fileName: "A.wav", displayName: "click.mp3")
+        let store = SettingsTestStore(configuration: FunputConfiguration(
+            isKeySoundEnabled: true, keySoundStyle: .custom, customKeySound: sound
+        ))
+        let model = SettingsModel(store: store, accessStore: KeyboardAccessStateTestStore(hasObservedFullAccess: true))
+
+        #expect(model.removeCustomKeySound())
+        #expect(store.configuration.customKeySound == nil)
+        #expect(model.selectedKeySoundStyle == .system)
+
+        #expect(model.selectCustomKeySound(sound))
+        #expect(model.selectKeySoundStyle(.wood))
+        #expect(model.removeCustomKeySound())
+        #expect(model.selectedKeySoundStyle == .wood)
+    }
 }

@@ -38,6 +38,7 @@ public enum KeyboardPresentationFactory {
             keySoundStyle: configuration.keySoundStyle,
             keySoundVolume: configuration.keySoundVolume,
             keySoundVolumeSource: configuration.keySoundVolumeSource,
+            customKeySoundURL: customKeySoundURL(for: configuration),
             showsKeyPreviews: configuration.showsKeyPreviews,
             areSmartGesturesEnabled: configuration.smartGesturesEnabled,
             pinsAppearance: pinsAppearance
@@ -70,6 +71,22 @@ public enum KeyboardPresentationFactory {
         sizing.horizontalGap = CGFloat(theme.horizontalGap)
         sizing.verticalGap = CGFloat(theme.verticalGap)
         return sizing
+    }
+
+    /// Resolved only while the custom style is chosen, so other styles never touch the
+    /// App Group container. A file that has gone missing (a restore without it, an older
+    /// build in between) resolves to nil, so keys fall back to the system click instead
+    /// of going silent.
+    public static func customKeySoundURL(
+        for configuration: FunputConfiguration,
+        in directory: @autoclosure () -> URL? = CustomKeySound.directory()
+    ) -> URL? {
+        guard configuration.keySoundStyle == .custom,
+              let sound = configuration.customKeySound,
+              let directory = directory()
+        else { return nil }
+        let url = sound.url(in: directory)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     private static func selectedTheme(

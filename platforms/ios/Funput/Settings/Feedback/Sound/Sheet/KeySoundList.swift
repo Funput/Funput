@@ -5,7 +5,7 @@ import SwiftUI
 struct KeySoundList: View {
     let selection: KeySoundStyle?
     let select: (KeySoundStyle?) -> Void
-    private let options: [KeySoundStyle?] = [nil] + KeySoundStyle.allCases
+    private let options: [KeySoundStyle?] = [nil] + KeySoundStyle.listed
 
     var body: some View {
         FeedbackOptionStack(options: options) { style in

@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import Foundation
 import FunputShared
 import KeyboardLayout
 import Testing
@@ -9,21 +10,21 @@ import Testing
 final class SoundSpy: KeyboardSoundPlaying {
     struct Played: Equatable {
         let kind: KeySoundKind
-        let style: KeySoundStyle
+        let asset: KeySoundAsset?
         let volume: KeySoundVolume
         var source: KeySoundVolumeSource = .media
     }
 
-    private(set) var prepared: [KeySoundStyle] = []
+    private(set) var prepared: [KeySoundAsset] = []
     private(set) var played: [Played] = []
     private(set) var releases = 0
 
-    func prepare(style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
-        prepared.append(style)
+    func prepare(asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource) {
+        if let asset { prepared.append(asset) }
     }
 
-    func play(_ kind: KeySoundKind, style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
-        played.append(Played(kind: kind, style: style, volume: volume, source: source))
+    func play(_ kind: KeySoundKind, asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource) {
+        played.append(Played(kind: kind, asset: asset, volume: volume, source: source))
     }
 
     func release() { releases += 1 }
@@ -47,8 +48,8 @@ struct KeyboardKeySoundTests {
         subject.soundStyle = .wood
         subject.soundVolume = .full
         subject.begin()
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .delete, style: .wood, volume: .full)])
-        #expect(subject.sounds.prepared.contains(.wood))
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .delete, asset: .bundled(.wood), volume: .full)])
+        #expect(subject.sounds.prepared.contains(.bundled(.wood)))
     }
 
     @Test("A press follows the chosen system volume")
@@ -57,7 +58,7 @@ struct KeyboardKeySoundTests {
         subject.soundStyle = .marimba
         subject.soundVolumeSource = .ringer
         subject.begin()
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .marimba, volume: .default, source: .ringer)])
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, asset: .bundled(.marimba), volume: .default, source: .ringer)])
     }
 
     @Test("Off neither loads nor plays a sound")
@@ -82,14 +83,26 @@ struct KeyboardKeySoundTests {
         subject.soundStyle = .bubble
         subject.soundVolume = .of(40)
         subject.controller.performSuggestionFeedback(presentation: subject.presentation)
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .bubble, volume: .of(40))])
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, asset: .bundled(.bubble), volume: .of(40))])
+    }
+
+    @Test("A custom style plays the picked file, and falls back to the system click without one")
+    func customStyle() {
+        let file = URL(fileURLWithPath: "/tmp/sound.wav")
+        let subject = GestureTestSubject(key: KeySpec(id: "a", label: "a", role: .character))
+        subject.soundStyle = .custom
+        subject.customSoundURL = file
+        subject.begin()
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, asset: .recorded(file), volume: .default)])
+        #expect(KeySoundAsset(style: .custom, recording: nil) == nil)
+        #expect(KeySoundAsset.recorded(file).url(for: .delete) == file)
     }
 
     @Test("Every bundled style ships all three sounds")
     func bundledResources() {
-        for style in KeySoundStyle.allCases where style != .system {
+        for style in KeySoundStyle.listed where style != .system {
             for kind in KeySoundKind.allCases {
-                #expect(KeySoundPlayerPool.resourceURL(style: style, kind: kind) != nil, "\(style)-\(kind)")
+                #expect(KeySoundAsset.bundled(style).url(for: kind) != nil, "\(style)-\(kind)")
             }
         }
     }

@@ -24,6 +24,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
     public var keySoundStyle: KeySoundStyle
     public var keySoundVolume: KeySoundVolume
     public var keySoundVolumeSource: KeySoundVolumeSource
+    public var customKeySound: CustomKeySound?
     public var showsKeyPreviews: Bool
     /// Double-tap space, spacebar cursor panning and swipe-to-delete-word, as one switch.
     public var smartGesturesEnabled: Bool
@@ -54,7 +55,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         case inputMethod, language, toneStyle, spellCheck, smartRestore
         case eagerRestore, autoCapitalize, selectedThemeID, extraOnsets
         case isHapticFeedbackEnabled, isKeySoundEnabled, showsKeyPreviews
-        case hapticFeedbackStrength, keySoundStyle, keySoundVolume, keySoundVolumeSource
+        case hapticFeedbackStrength, keySoundStyle, keySoundVolume, keySoundVolumeSource, customKeySound
         case smartGesturesEnabled, returnsToLettersAfterPunctuation
         case showsNumberRow, layoutPreset, keySizing, heightScale, keyboardAppearance
         case personalSuggestionsEnabled, personalSuggestionResetToken, languageToggleEnabled
@@ -77,6 +78,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         keySoundStyle: KeySoundStyle = .system,
         keySoundVolume: KeySoundVolume = .default,
         keySoundVolumeSource: KeySoundVolumeSource = .media,
+        customKeySound: CustomKeySound? = nil,
         showsKeyPreviews: Bool = true,
         smartGesturesEnabled: Bool = true,
         returnsToLettersAfterPunctuation: Bool = true,
@@ -109,6 +111,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         self.keySoundStyle = keySoundStyle
         self.keySoundVolume = keySoundVolume
         self.keySoundVolumeSource = keySoundVolumeSource
+        self.customKeySound = customKeySound
         self.showsKeyPreviews = showsKeyPreviews
         self.smartGesturesEnabled = smartGesturesEnabled
         self.returnsToLettersAfterPunctuation = returnsToLettersAfterPunctuation
@@ -139,5 +142,5 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
     public static let defaultThemeID = "app.funput.theme.glass"
 
     /// Schema version emitted by this build. Bump when the stored shape changes.
-    public static let currentSchemaVersion = 20
+    public static let currentSchemaVersion = 21
 }

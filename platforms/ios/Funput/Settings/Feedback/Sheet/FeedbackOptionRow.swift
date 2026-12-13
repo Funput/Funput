@@ -1,10 +1,21 @@
 import SwiftUI
 
+/// A choice shows a check when selected; an action never does, and a destructive one reads red.
+enum FeedbackOptionKind {
+    case choice
+    case action
+    case destructive
+}
+
 /// One row of a single-choice feedback sheet: a symbol, a title and summary, and a check.
+///
+/// The same row also carries a sheet's actions, such as picking a file, so they sit on
+/// the same glass or card as the choices. An action never shows a check.
 struct FeedbackOptionRow<Symbol: View>: View {
     let title: String
     let summary: String
-    let selected: Bool
+    var selected = false
+    var kind = FeedbackOptionKind.choice
     let hint: String
     let identifier: String
     let select: () -> Void
@@ -19,7 +30,7 @@ struct FeedbackOptionRow<Symbol: View>: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.body.weight(selected ? .semibold : .medium))
-                        .foregroundStyle(selected ? Color.accentColor : Color.primary)
+                        .foregroundStyle(titleColor)
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -29,7 +40,7 @@ struct FeedbackOptionRow<Symbol: View>: View {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .opacity(selected ? 1 : 0)
+                    .opacity(kind == .choice && selected ? 1 : 0)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -43,10 +54,18 @@ struct FeedbackOptionRow<Symbol: View>: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(summary)")
-        .accessibilityValue(selected ? "Đang chọn" : "Chưa chọn")
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(kind != .choice ? "" : selected ? "Đang chọn" : "Chưa chọn")
+        .accessibilityAddTraits(kind == .choice && selected ? .isSelected : [])
         .accessibilityHint(hint)
         .accessibilityIdentifier(identifier)
+    }
+
+    private var titleColor: Color {
+        switch kind {
+        case .destructive: .red
+        case .choice where selected: .accentColor
+        case .choice, .action: .primary
+        }
     }
 
     // An accent wash rather than a neutral one: grey on the sheet's glass, or on the
