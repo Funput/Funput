@@ -41,6 +41,8 @@ readonly roots=(
     "$ime_test/editing/voice"
     "$ime_main/settings/speech"
     "$ime_test/settings/speech"
+    "$ime_main/settings/sound"
+    "$ime_test/settings/sound"
     "$renderer_main/utility"
     "$renderer_test/utility"
     "$renderer_main/touch"

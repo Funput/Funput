@@ -4,8 +4,9 @@ import androidx.annotation.RawRes
 import app.funput.funput.keyboard.R
 
 /**
- * What a key press sounds like: the system keyboard click, or one of the sounds Funput bundles.
- * The on/off switch is separate, so turning sound off and on again keeps the style.
+ * What a key press sounds like: the system keyboard click, one of the sounds Funput bundles, or
+ * a sound the user picked. The on/off switch is separate, so turning sound off and on again keeps
+ * the style.
  */
 enum class KeyboardSoundStyle(val storageId: String) {
     SYSTEM("system"),
@@ -14,12 +15,15 @@ enum class KeyboardSoundStyle(val storageId: String) {
     BUBBLE("bubble"),
     TYPEWRITER("typewriter"),
     MARIMBA("marimba"),
+
+    /** The user's own sound, whose file comes with the [KeyboardSoundChoice]. */
+    CUSTOM("custom"),
     ;
 
-    /** The bundled file for [kind]; the system style has none. */
+    /** The bundled file for [kind]; the system and custom styles have none. */
     @RawRes
     internal fun rawResource(kind: KeyboardSoundKind): Int? = when (this) {
-        SYSTEM -> null
+        SYSTEM, CUSTOM -> null
         MECHANICAL -> kind.pick(
             R.raw.key_sound_mechanical_key, R.raw.key_sound_mechanical_delete, R.raw.key_sound_mechanical_modifier,
         )

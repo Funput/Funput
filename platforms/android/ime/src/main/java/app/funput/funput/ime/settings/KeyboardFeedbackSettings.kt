@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.funput.funput.ime.settings.sound.CustomKeySound
 import app.funput.funput.keyboard.KeyboardHapticStrength
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.keyboard.sound.KeyboardSoundVolume
@@ -32,6 +33,8 @@ class KeyboardFeedbackSettings(context: Context) {
                 soundStyle = values[SoundStyleKey],
                 soundVolumePercent = values[SoundVolumePercentKey],
                 legacySoundVolume = values[LegacySoundVolumeKey],
+                customSoundFile = values[CustomSoundFileKey],
+                customSoundName = values[CustomSoundNameKey],
             )
         }
         .distinctUntilChanged()
@@ -60,6 +63,27 @@ class KeyboardFeedbackSettings(context: Context) {
         }
     }
 
+    /** Makes [sound] the user's key sound and turns sound on in it, in one write. */
+    suspend fun selectCustomSound(sound: CustomKeySound) {
+        dataStore.edit { values ->
+            values[CustomSoundFileKey] = sound.fileName
+            values[CustomSoundNameKey] = sound.displayName
+            values[SoundStyleKey] = KeyboardSoundStyle.CUSTOM.storageId
+            values[SoundsEnabledKey] = true
+        }
+    }
+
+    /** Forgets the user's key sound, returning to the default style if it was in use. */
+    suspend fun removeCustomSound() {
+        dataStore.edit { values ->
+            values.remove(CustomSoundFileKey)
+            values.remove(CustomSoundNameKey)
+            if (values[SoundStyleKey] == KeyboardSoundStyle.CUSTOM.storageId) {
+                values[SoundStyleKey] = KeyboardSoundStyle.Default.storageId
+            }
+        }
+    }
+
     /** Stores [volume] as a percentage, retiring the named level installs from before the slider kept. */
     suspend fun setSoundVolume(volume: KeyboardSoundVolume) {
         dataStore.edit { values ->
@@ -78,6 +102,8 @@ class KeyboardFeedbackSettings(context: Context) {
 
         /** The named level (soft, medium, loud) installs from before the slider stored. */
         val LegacySoundVolumeKey = stringPreferencesKey("sound_volume")
+        val CustomSoundFileKey = stringPreferencesKey("sound_custom_file")
+        val CustomSoundNameKey = stringPreferencesKey("sound_custom_name")
     }
 }
 
@@ -90,12 +116,21 @@ internal object KeyboardFeedbackSettingCodec {
         soundStyle: String? = null,
         soundVolumePercent: Int? = null,
         legacySoundVolume: String? = null,
-    ) = KeyboardFeedbackPreferences(
-        hapticsEnabled = hapticsEnabled ?: KeyboardFeedbackPreferences.Default.hapticsEnabled,
-        soundsEnabled = soundsEnabled ?: KeyboardFeedbackPreferences.Default.soundsEnabled,
-        hapticStrength = KeyboardHapticStrength.fromStorage(hapticStrength),
-        keyPreviewsEnabled = keyPreviewsEnabled ?: true,
-        soundStyle = KeyboardSoundStyle.fromStorage(soundStyle),
-        soundVolume = KeyboardSoundVolume.fromStorage(soundVolumePercent, legacySoundVolume),
-    )
+        customSoundFile: String? = null,
+        customSoundName: String? = null,
+    ): KeyboardFeedbackPreferences {
+        val customSound = customSoundFile?.let { file -> CustomKeySound(file, customSoundName.orEmpty()) }
+        val style = KeyboardSoundStyle.fromStorage(soundStyle)
+        return KeyboardFeedbackPreferences(
+            hapticsEnabled = hapticsEnabled ?: KeyboardFeedbackPreferences.Default.hapticsEnabled,
+            soundsEnabled = soundsEnabled ?: KeyboardFeedbackPreferences.Default.soundsEnabled,
+            hapticStrength = KeyboardHapticStrength.fromStorage(hapticStrength),
+            keyPreviewsEnabled = keyPreviewsEnabled ?: true,
+            // A custom style whose sound is gone falls back rather than playing nothing.
+            soundStyle = style.takeUnless { it == KeyboardSoundStyle.CUSTOM && customSound == null }
+                ?: KeyboardSoundStyle.Default,
+            soundVolume = KeyboardSoundVolume.fromStorage(soundVolumePercent, legacySoundVolume),
+            customSound = customSound,
+        )
+    }
 }

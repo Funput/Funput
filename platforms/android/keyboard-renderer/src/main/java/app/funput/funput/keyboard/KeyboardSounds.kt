@@ -5,12 +5,12 @@ import android.media.AudioManager
 import android.view.View
 import app.funput.funput.keyboard.sound.KeyboardSoundChoice
 import app.funput.funput.keyboard.sound.KeyboardSoundKind
-import app.funput.funput.keyboard.sound.KeyboardSoundPool
-import app.funput.funput.keyboard.sound.KeyboardSoundStyle
+import app.funput.funput.keyboard.sound.pool.KeyboardSoundPool
 
 /**
- * Key sounds in the style and at the volume the user chose: the system keyboard click, or one of
- * the sounds Funput bundles. Whether a view sounds at all is its own [View.isSoundEffectsEnabled].
+ * Key sounds in the style and at the volume the user chose: the system keyboard click, one of the
+ * sounds Funput bundles, or the user's own. Whether a view sounds at all is its own
+ * [View.isSoundEffectsEnabled].
  */
 object KeyboardSounds {
     /**
@@ -23,10 +23,10 @@ object KeyboardSounds {
 
     private val pool by lazy { KeyboardSoundPool() }
 
-    /** Makes [choice] the sound of every press, loading a bundled style ahead of the first one. */
+    /** Makes [choice] the sound of every press, loading its samples ahead of the first one. */
     fun select(context: Context, choice: KeyboardSoundChoice?) {
         this.choice = choice
-        if (choice != null && choice.style != KeyboardSoundStyle.SYSTEM) pool.load(context, choice.style)
+        choice?.source?.let { source -> pool.load(context, source) }
     }
 
     fun perform(view: View, type: KeyboardHapticType) {
@@ -44,10 +44,11 @@ object KeyboardSounds {
         val audioManager = view.context.getSystemService(AudioManager::class.java)
         if (!shouldPlay(audioManager.ringerMode)) return
         val gain = choice.volume.gain
-        if (choice.style == KeyboardSoundStyle.SYSTEM) {
+        val source = choice.source
+        if (source == null) {
             audioManager.playSoundEffect(soundEffect(type), gain)
         } else {
-            pool.play(view.context, choice.style, KeyboardSoundKind.of(type), gain)
+            pool.play(view.context, source, KeyboardSoundKind.of(type), gain)
         }
     }
 
