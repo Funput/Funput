@@ -9,13 +9,13 @@ struct KeySoundAttenuationTests {
     @Test("Full gain plays the bundled file itself")
     func fullGainIsTheSource() throws {
         let source = try #require(KeySoundPlayerPool.resourceURL(style: .wood, kind: .key))
-        #expect(KeySoundAttenuation.url(for: source, gain: 1) == source)
+        #expect(KeySoundAttenuation.url(for: source, volume: .full) == source)
     }
 
-    @Test("A copy keeps the sound's length and scales its peak", arguments: [KeySoundVolume.soft, .medium])
+    @Test("A copy keeps the sound's length and scales its peak", arguments: [KeySoundVolume.of(5), .of(60), .default])
     func copyIsScaled(volume: KeySoundVolume) throws {
         let source = try #require(KeySoundPlayerPool.resourceURL(style: .mechanical, kind: .delete))
-        let copy = try #require(KeySoundAttenuation.url(for: source, gain: volume.gain))
+        let copy = try #require(KeySoundAttenuation.url(for: source, volume: volume))
         defer { try? FileManager.default.removeItem(at: copy) }
 
         let original = try Self.read(source)
@@ -29,13 +29,22 @@ struct KeySoundAttenuationTests {
     @Test("A second request reuses the copy instead of writing it again")
     func copyIsCached() throws {
         let source = try #require(KeySoundPlayerPool.resourceURL(style: .bubble, kind: .modifier))
-        let first = try #require(KeySoundAttenuation.url(for: source, gain: KeySoundVolume.soft.gain))
+        let first = try #require(KeySoundAttenuation.url(for: source, volume: .of(60)))
         defer { try? FileManager.default.removeItem(at: first) }
         let written = try FileManager.default.attributesOfItem(atPath: first.path)[.modificationDate] as? Date
-        let second = try #require(KeySoundAttenuation.url(for: source, gain: KeySoundVolume.soft.gain))
+        let second = try #require(KeySoundAttenuation.url(for: source, volume: .of(60)))
         let reused = try FileManager.default.attributesOfItem(atPath: second.path)[.modificationDate] as? Date
         #expect(first == second)
         #expect(written == reused)
+    }
+
+    @Test("The lowest steps get copies of their own")
+    func lowStepsDoNotShareACopy() throws {
+        let source = try #require(KeySoundPlayerPool.resourceURL(style: .wood, kind: .key))
+        let five = try #require(KeySoundAttenuation.url(for: source, volume: .of(5)))
+        let ten = try #require(KeySoundAttenuation.url(for: source, volume: .of(10)))
+        defer { [five, ten].forEach { try? FileManager.default.removeItem(at: $0) } }
+        #expect(five != ten)
     }
 
     private static func read(_ url: URL) throws -> (frames: AVAudioFramePosition, peak: Float) {

@@ -55,13 +55,3 @@ extension KeySoundStyle {
         }
     }
 }
-
-extension KeySoundVolume {
-    var settingsTitle: String {
-        switch self {
-        case .soft: "Nhỏ"
-        case .medium: "Vừa"
-        case .loud: "To"
-        }
-    }
-}

@@ -36,7 +36,7 @@ public struct KeyboardPresentation: Hashable, Sendable {
         hapticFeedbackStrength: HapticFeedbackStrength = .light,
         isKeySoundEnabled: Bool = false,
         keySoundStyle: KeySoundStyle = .system,
-        keySoundVolume: KeySoundVolume = .medium,
+        keySoundVolume: KeySoundVolume = .default,
         keySoundVolumeSource: KeySoundVolumeSource = .media,
         showsKeyPreviews: Bool = true,
         areSmartGesturesEnabled: Bool = true,

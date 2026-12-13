@@ -19,9 +19,15 @@ final class KeySoundSelection: ObservableObject {
         return nil
     }
 
+    /// Saves without a preview: the slider already sampled each step on the way.
     func select(_ volume: KeySoundVolume, model: SettingsModel) {
-        guard model.selectKeySoundVolume(volume), let style = model.selectedKeySoundStyle else { return }
-        preview(style, configuration: model.configuration)
+        model.selectKeySoundVolume(volume)
+    }
+
+    /// Plays the selected style at a volume the slider has not saved yet.
+    func sample(_ volume: KeySoundVolume, model: SettingsModel) {
+        guard let style = model.selectedKeySoundStyle else { return }
+        preview(style, volume: volume, configuration: model.configuration)
     }
 
     func select(_ source: KeySoundVolumeSource, model: SettingsModel) {
@@ -29,7 +35,7 @@ final class KeySoundSelection: ObservableObject {
         preview(style, configuration: model.configuration)
     }
 
-    private func preview(_ style: KeySoundStyle, configuration: FunputConfiguration) {
+    private func preview(_ style: KeySoundStyle, volume: KeySoundVolume? = nil, configuration: FunputConfiguration) {
         guard style != .system else {
             AudioServicesPlaySystemSound(Self.systemClick)
             return
@@ -37,7 +43,7 @@ final class KeySoundSelection: ObservableObject {
         sounds.play(
             .key,
             style: style,
-            volume: configuration.keySoundVolume,
+            volume: volume ?? configuration.keySoundVolume,
             source: configuration.keySoundVolumeSource
         )
     }

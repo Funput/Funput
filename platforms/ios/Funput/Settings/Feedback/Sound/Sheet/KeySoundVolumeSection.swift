@@ -14,18 +14,12 @@ struct KeySoundVolumeSection: View {
         let style = model.selectedKeySoundStyle
         let adjustable = style != nil && style != .system
         VStack(alignment: .leading, spacing: 8) {
-            Text("Âm lượng")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(adjustable ? .primary : .secondary)
-                .accessibilityHidden(true)
-            Picker("Âm lượng", selection: volumeBinding) {
-                ForEach(KeySoundVolume.allCases, id: \.self) { volume in
-                    Text(volume.settingsTitle).tag(volume)
-                }
-            }
-            .pickerStyle(.segmented)
-            .disabled(!adjustable)
-            .accessibilityIdentifier("settings.sound.volume")
+            KeySoundVolumeSlider(
+                volume: model.configuration.keySoundVolume,
+                enabled: adjustable,
+                sample: { selection.sample($0, model: model) },
+                commit: { selection.select($0, model: model) }
+            )
             Picker("Theo âm lượng", selection: sourceBinding) {
                 ForEach(KeySoundVolumeSource.allCases, id: \.self) { source in
                     Text(source.settingsTitle).tag(source)
@@ -40,13 +34,6 @@ struct KeySoundVolumeSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 14)
-    }
-
-    private var volumeBinding: Binding<KeySoundVolume> {
-        Binding(
-            get: { model.configuration.keySoundVolume },
-            set: { selection.select($0, model: model) }
-        )
     }
 
     private var sourceBinding: Binding<KeySoundVolumeSource> {
