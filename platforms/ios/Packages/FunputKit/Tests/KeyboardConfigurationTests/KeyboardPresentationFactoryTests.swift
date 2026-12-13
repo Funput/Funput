@@ -94,6 +94,19 @@ struct KeyboardPresentationFactoryTests {
         #expect(presentation.theme.backgroundEffects.image?.assetID == "activation-image")
     }
 
+    @Test("A custom sound resolves only while its file exists")
+    func customSoundNeedsItsFile() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var config = FunputConfiguration.default
+        config.keySoundStyle = .custom
+        config.customKeySound = CustomKeySound(fileName: "a1.wav", displayName: "click.mp3")
+        #expect(KeyboardPresentationFactory.customKeySoundURL(for: config, in: directory) == nil)
+        try Data([1]).write(to: directory.appendingPathComponent("a1.wav"))
+        #expect(KeyboardPresentationFactory.customKeySoundURL(for: config, in: directory)?.lastPathComponent == "a1.wav")
+    }
+
     @Test("System key sizing ignores the height setting and the theme's gaps")
     func systemSizingOverridesThemeAndScale() {
         var custom = CustomKeyboardTheme(baseTheme: .classicLight)

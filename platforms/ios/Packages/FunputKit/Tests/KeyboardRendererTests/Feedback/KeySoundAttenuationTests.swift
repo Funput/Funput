@@ -49,7 +49,7 @@ struct KeySoundAttenuationTests {
 
     @Test("A copy an earlier build named by gain is not taken for a slider level")
     func gainNamedCopyIsIgnored() throws {
-        let source = try #require(KeySoundPlayerPool.resourceURL(style: .wood, kind: .key))
+        let source = try #require(KeySoundAsset.bundled(.wood).url(for: .key))
         let copy = try #require(KeySoundAttenuation.url(for: source, volume: .of(35)))
         defer { try? FileManager.default.removeItem(at: copy) }
         let gainNamed = copy.deletingLastPathComponent()
