@@ -36,19 +36,22 @@ import app.funput.funput.ui.kit.theme.FunputUi
 @Composable
 internal fun CustomKeySoundSection(state: KeySoundState) {
     val view = LocalView.current
-    var awaitingSample by rememberSaveable { mutableStateOf(false) }
+    // While a pick is importing: the file it replaces ("" for none), so only the new file plays.
+    var replacing by rememberSaveable { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        awaitingSample = uri != null
-        uri?.let(state.onCustomPicked)
+        if (uri == null) return@rememberLauncherForActivityResult
+        replacing = state.custom?.fileName.orEmpty()
+        state.onCustomPicked(uri)
     }
     val pick = { picker.launch(arrayOf(AudioMimeType)) }
 
     LaunchedEffect(state.custom, state.rejection) {
-        if (!awaitingSample) return@LaunchedEffect
-        if (state.rejection != null) awaitingSample = false
-        if (state.custom != null && state.activeStyle == KeyboardSoundStyle.CUSTOM) {
+        val previous = replacing ?: return@LaunchedEffect
+        if (state.rejection != null) replacing = null
+        val custom = state.custom ?: return@LaunchedEffect
+        if (custom.fileName != previous && state.activeStyle == KeyboardSoundStyle.CUSTOM) {
             KeyboardSounds.performSample(view, state.sample(KeyboardSoundStyle.CUSTOM))
-            awaitingSample = false
+            replacing = null
         }
     }
 

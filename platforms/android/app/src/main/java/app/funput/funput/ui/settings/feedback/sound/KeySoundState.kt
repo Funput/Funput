@@ -20,6 +20,7 @@ import app.funput.funput.keyboard.sound.KeyboardSoundVolume
 import app.funput.funput.ui.FunputSettingsState
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -83,13 +84,16 @@ internal fun rememberKeySoundState(settings: FunputSettingsState): KeySoundState
         onVolumeSelected = { volume -> scope.launch { store.setSoundVolume(volume) } },
         onCustomPicked = { uri ->
             rejection = null
+            // Finishes even if the screen goes away mid-import, so the pick is kept, not dropped.
             scope.launch {
-                when (val result = withContext(Dispatchers.IO) { context.importCustomKeySound(uri) }) {
-                    is CustomKeySoundImport.Imported -> {
-                        store.selectCustomSound(result.sound)
-                        withContext(Dispatchers.IO) { context.customKeySoundStore().removeUnreferenced(result.sound) }
+                withContext(NonCancellable) {
+                    when (val result = withContext(Dispatchers.IO) { context.importCustomKeySound(uri) }) {
+                        is CustomKeySoundImport.Imported -> {
+                            store.selectCustomSound(result.sound)
+                            withContext(Dispatchers.IO) { context.customKeySoundStore().removeUnreferenced(result.sound) }
+                        }
+                        is CustomKeySoundImport.Rejected -> rejection = result.reason
                     }
-                    is CustomKeySoundImport.Rejected -> rejection = result.reason
                 }
             }
         },
