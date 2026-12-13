@@ -68,6 +68,7 @@ final class GestureTestSubject {
     /// Off while nil, as the setting is by default.
     var soundStyle: KeySoundStyle?
     var soundVolume: KeySoundVolume = .default
+    var customSoundURL: URL?
     var soundVolumeSource: KeySoundVolumeSource = .media
 
     lazy var controller = KeyboardSurfaceInteractionController(
@@ -101,6 +102,7 @@ final class GestureTestSubject {
         value.isKeySoundEnabled = soundStyle != nil
         value.keySoundStyle = soundStyle ?? .system
         value.keySoundVolume = soundVolume
+        value.customKeySoundURL = customSoundURL
         value.keySoundVolumeSource = soundVolumeSource
         return value
     }

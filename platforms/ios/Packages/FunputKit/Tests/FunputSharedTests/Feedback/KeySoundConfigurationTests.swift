@@ -30,7 +30,7 @@ struct KeySoundConfigurationTests {
         #expect(config.schemaVersion == FunputConfiguration.currentSchemaVersion)
     }
 
-    @Test("Style and volume survive persistence while sound is off", arguments: KeySoundStyle.allCases)
+    @Test("Style and volume survive persistence while sound is off", arguments: KeySoundStyle.listed)
     func roundTrip(style: KeySoundStyle) throws {
         var config = FunputConfiguration.default
         config.keySoundStyle = style

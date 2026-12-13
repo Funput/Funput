@@ -13,7 +13,7 @@ extension KeyboardSurfaceInteractionController {
         updateFeedback(presentation)
         guard presentation.isKeySoundEnabled else { return }
         sounds.prepare(
-            style: presentation.keySoundStyle,
+            asset: presentation.keySoundAsset,
             volume: presentation.keySoundVolume,
             source: presentation.keySoundVolumeSource
         )
@@ -54,7 +54,7 @@ extension KeyboardSurfaceInteractionController {
         guard let kind, presentation.isKeySoundEnabled else { return }
         sounds.play(
             kind,
-            style: presentation.keySoundStyle,
+            asset: presentation.keySoundAsset,
             volume: presentation.keySoundVolume,
             source: presentation.keySoundVolumeSource
         )

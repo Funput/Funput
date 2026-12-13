@@ -30,6 +30,7 @@ extension KeySoundStyle {
         case .bubble: "Bong bóng"
         case .typewriter: "Máy chữ"
         case .marimba: "Marimba"
+        case .custom: "Âm của bạn"
         }
     }
 
@@ -41,6 +42,7 @@ extension KeySoundStyle {
         case .bubble: "Tròn và vui tai"
         case .typewriter: "Tách tách như máy chữ cổ"
         case .marimba: "Mỗi phím một nốt nhạc gỗ ngắn"
+        case .custom: "Một âm ngắn chọn từ máy"
         }
     }
 
@@ -52,6 +54,18 @@ extension KeySoundStyle {
         case .bubble: "bubbles.and.sparkles"
         case .typewriter: "doc.plaintext"
         case .marimba: "music.note"
+        case .custom: "waveform"
+        }
+    }
+}
+
+extension CustomKeySoundRules.Rejection {
+    var message: String {
+        switch self {
+        case .unreadable: "Không mở được tệp này. Hãy thử chọn lại."
+        case .notAudio: "Tệp này không phải âm thanh mà máy phát được."
+        case .tooLong: "Âm này dài hơn 1 giây. Hãy chọn một âm ngắn hơn."
+        case .tooLarge: "Tệp này lớn hơn 2 MB. Hãy chọn một âm ngắn hơn."
         }
     }
 }

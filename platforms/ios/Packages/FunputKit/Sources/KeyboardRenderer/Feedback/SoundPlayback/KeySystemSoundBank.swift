@@ -3,7 +3,7 @@ import AudioToolbox
 import FunputShared
 import os
 
-/// The bundled style in use, registered as system sounds so iOS plays them at the
+/// The sound in use, bundled or the user's own, registered as system sounds so iOS plays them at the
 /// ringer and alerts volume rather than the media volume.
 ///
 /// A system sound takes no volume when it plays, so each level is a copy of the
@@ -15,7 +15,7 @@ import os
 /// stay on one serial queue; callers only enqueue.
 final class KeySystemSoundBank: @unchecked Sendable {
     private struct Selection: Equatable {
-        let style: KeySoundStyle
+        let asset: KeySoundAsset
         let volume: KeySoundVolume
     }
 
@@ -30,13 +30,13 @@ final class KeySystemSoundBank: @unchecked Sendable {
         sounds.values.forEach { AudioServicesDisposeSystemSoundID($0) }
     }
 
-    func load(_ style: KeySoundStyle, volume: KeySoundVolume) {
-        queue.async { self.loadOnQueue(Selection(style: style, volume: volume)) }
+    func load(_ asset: KeySoundAsset, volume: KeySoundVolume) {
+        queue.async { self.loadOnQueue(Selection(asset: asset, volume: volume)) }
     }
 
-    func play(_ kind: KeySoundKind, style: KeySoundStyle, volume: KeySoundVolume) {
+    func play(_ kind: KeySoundKind, asset: KeySoundAsset, volume: KeySoundVolume) {
         queue.async {
-            self.loadOnQueue(Selection(style: style, volume: volume))
+            self.loadOnQueue(Selection(asset: asset, volume: volume))
             guard let sound = self.sounds[kind] else { return }
             AudioServicesPlaySystemSound(sound)
         }
@@ -48,10 +48,10 @@ final class KeySystemSoundBank: @unchecked Sendable {
         sounds = [:]
         loaded = selection
         for kind in KeySoundKind.allCases {
-            guard let source = KeySoundPlayerPool.resourceURL(style: selection.style, kind: kind),
+            guard let source = selection.asset.url(for: kind),
                   let url = KeySoundAttenuation.url(for: source, volume: selection.volume)
             else {
-                Self.log.error("System key sound unavailable: \(selection.style.rawValue, privacy: .public)-\(kind.rawValue, privacy: .public)")
+                Self.log.error("System key sound unavailable: \(selection.asset.logName, privacy: .public)-\(kind.rawValue, privacy: .public)")
                 continue
             }
             var sound: SystemSoundID = 0

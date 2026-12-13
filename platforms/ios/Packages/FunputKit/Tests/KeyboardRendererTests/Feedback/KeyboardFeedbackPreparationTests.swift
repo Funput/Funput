@@ -26,7 +26,7 @@ struct KeyboardFeedbackPreparationTests {
         subject.soundStyle = .wood
         subject.controller.prepareFeedback(subject.presentation)
         #expect(subject.haptics.prepares == 1)
-        #expect(subject.sounds.prepared == [.wood])
+        #expect(subject.sounds.prepared == [.bundled(.wood)])
     }
 
     @Test("Preparing with sound off loads no sound")

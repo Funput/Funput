@@ -38,6 +38,7 @@ public enum KeyboardPresentationFactory {
             keySoundStyle: configuration.keySoundStyle,
             keySoundVolume: configuration.keySoundVolume,
             keySoundVolumeSource: configuration.keySoundVolumeSource,
+            customKeySoundURL: customKeySoundURL(for: configuration),
             showsKeyPreviews: configuration.showsKeyPreviews,
             areSmartGesturesEnabled: configuration.smartGesturesEnabled,
             pinsAppearance: pinsAppearance
@@ -70,6 +71,16 @@ public enum KeyboardPresentationFactory {
         sizing.horizontalGap = CGFloat(theme.horizontalGap)
         sizing.verticalGap = CGFloat(theme.verticalGap)
         return sizing
+    }
+
+    /// Resolved only while the custom style is chosen, so other styles never touch the
+    /// App Group container.
+    public static func customKeySoundURL(for configuration: FunputConfiguration) -> URL? {
+        guard configuration.keySoundStyle == .custom,
+              let sound = configuration.customKeySound,
+              let directory = CustomKeySound.directory()
+        else { return nil }
+        return sound.url(in: directory)
     }
 
     private static func selectedTheme(

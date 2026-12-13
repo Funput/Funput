@@ -3,7 +3,7 @@ import AVFoundation
 import FunputShared
 import os
 
-/// Preloaded players for the one bundled style in use.
+/// Preloaded players for the one sound in use, bundled or the user's own.
 ///
 /// Players rather than an audio engine: nothing runs between presses, so a keyboard
 /// left open costs no power. Several players per sound let fast typing overlap
@@ -19,17 +19,17 @@ final class KeySoundPlayerPool: @unchecked Sendable {
     private let queue = DispatchQueue(label: "app.funput.keyboard.key-sound", qos: .userInteractive)
     // Confined to `queue`.
     private var isSessionAmbient = false
-    private var loadedStyle: KeySoundStyle?
+    private var loadedAsset: KeySoundAsset?
     private var players: [KeySoundKind: [AVAudioPlayer]] = [:]
     private var nextIndex: [KeySoundKind: Int] = [:]
 
-    func load(_ style: KeySoundStyle) {
-        queue.async { self.loadOnQueue(style) }
+    func load(_ asset: KeySoundAsset) {
+        queue.async { self.loadOnQueue(asset) }
     }
 
-    func play(_ kind: KeySoundKind, style: KeySoundStyle, gain: Float) {
+    func play(_ kind: KeySoundKind, asset: KeySoundAsset, gain: Float) {
         queue.async {
-            self.loadOnQueue(style)
+            self.loadOnQueue(asset)
             self.playOnQueue(kind, gain: gain)
         }
     }
@@ -40,20 +40,16 @@ final class KeySoundPlayerPool: @unchecked Sendable {
         queue.async { self.unloadOnQueue() }
     }
 
-    static func resourceURL(style: KeySoundStyle, kind: KeySoundKind) -> URL? {
-        Bundle.module.url(forResource: "\(style.rawValue)-\(kind.rawValue)", withExtension: "wav")
-    }
-
     /// Players are made only once the session is ambient: one that played under the
     /// default session would stop the user's music. Until then the style stays
     /// unloaded, so the next press tries again.
-    private func loadOnQueue(_ style: KeySoundStyle) {
-        guard style != loadedStyle, makeSessionAmbient() else { return }
-        loadedStyle = style
+    private func loadOnQueue(_ asset: KeySoundAsset) {
+        guard asset != loadedAsset, makeSessionAmbient() else { return }
+        loadedAsset = asset
         nextIndex = [:]
         players = [:]
         for kind in KeySoundKind.allCases {
-            players[kind] = Self.makePlayers(style: style, kind: kind)
+            players[kind] = Self.makePlayers(asset: asset, kind: kind)
         }
     }
 
@@ -71,7 +67,7 @@ final class KeySoundPlayerPool: @unchecked Sendable {
         players.values.joined().forEach { $0.stop() }
         players = [:]
         nextIndex = [:]
-        loadedStyle = nil
+        loadedAsset = nil
         guard isSessionAmbient else { return }
         isSessionAmbient = false
         do {
@@ -102,9 +98,9 @@ final class KeySoundPlayerPool: @unchecked Sendable {
         return true
     }
 
-    private static func makePlayers(style: KeySoundStyle, kind: KeySoundKind) -> [AVAudioPlayer] {
-        guard let url = resourceURL(style: style, kind: kind) else {
-            log.error("Missing key sound \(style.rawValue, privacy: .public)-\(kind.rawValue, privacy: .public)")
+    private static func makePlayers(asset: KeySoundAsset, kind: KeySoundKind) -> [AVAudioPlayer] {
+        guard let url = asset.url(for: kind) else {
+            log.error("Missing key sound \(asset.logName, privacy: .public)-\(kind.rawValue, privacy: .public)")
             return []
         }
         do {

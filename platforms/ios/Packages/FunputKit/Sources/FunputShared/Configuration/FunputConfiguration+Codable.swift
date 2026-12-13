@@ -29,6 +29,9 @@ extension FunputConfiguration {
         config.keySoundStyle = (try? container.decodeIfPresent(KeySoundStyle.self, forKey: .keySoundStyle)) ?? config.keySoundStyle
         config.keySoundVolume = (try? container.decodeIfPresent(KeySoundVolume.self, forKey: .keySoundVolume)) ?? config.keySoundVolume
         config.keySoundVolumeSource = (try? container.decodeIfPresent(KeySoundVolumeSource.self, forKey: .keySoundVolumeSource)) ?? config.keySoundVolumeSource
+        config.customKeySound = (try? container.decodeIfPresent(CustomKeySound.self, forKey: .customKeySound)) ?? nil
+        // A custom style with no file to play has nothing to fall back on but the default.
+        if config.keySoundStyle == .custom, config.customKeySound == nil { config.keySoundStyle = .system }
         config.showsKeyPreviews = try container.decodeIfPresent(Bool.self, forKey: .showsKeyPreviews) ?? config.showsKeyPreviews
         config.smartGesturesEnabled = try container.decodeIfPresent(Bool.self, forKey: .smartGesturesEnabled) ?? config.smartGesturesEnabled
         config.returnsToLettersAfterPunctuation = try container.decodeIfPresent(Bool.self, forKey: .returnsToLettersAfterPunctuation) ?? config.returnsToLettersAfterPunctuation
@@ -130,6 +133,10 @@ extension FunputConfiguration {
         // the three levels earlier builds wrote, at the same loudness, so nothing needs fixing up.
         if config.schemaVersion < 20 {
             config.schemaVersion = 20
+        }
+        // v21 added `customKeySound` and the `.custom` style. Neither existed before, so nothing needs fixing up.
+        if config.schemaVersion < 21 {
+            config.schemaVersion = 21
         }
         self = config
     }

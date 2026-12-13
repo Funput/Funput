@@ -5,9 +5,10 @@ import UIKit
 /// Lets a test observe key sounds without an audio session.
 @MainActor
 protocol KeyboardSoundPlaying {
-    /// Loads a bundled style ahead of the first press. Cheap once the style is loaded.
-    func prepare(style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource)
-    func play(_ kind: KeySoundKind, style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource)
+    /// Loads a sound ahead of the first press. Cheap once it is loaded. `nil` is the
+    /// system click, which needs no loading.
+    func prepare(asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource)
+    func play(_ kind: KeySoundKind, asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource)
     /// Lets go of what was loaded. The next `prepare` or `play` loads it again.
     func release()
 }
@@ -16,7 +17,7 @@ protocol KeyboardSoundPlaying {
 @MainActor
 public final class KeyboardKeySounds: KeyboardSoundPlaying {
     private struct Prepared: Equatable {
-        let style: KeySoundStyle
+        let asset: KeySoundAsset
         let volume: KeySoundVolume
         let source: KeySoundVolumeSource
     }
@@ -28,13 +29,14 @@ public final class KeyboardKeySounds: KeyboardSoundPlaying {
 
     public init() {}
 
-    public func prepare(style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
-        let choice = Prepared(style: style, volume: volume, source: source)
-        guard style != .system, !volume.isSilent, choice != prepared else { return }
+    public func prepare(asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource) {
+        guard let asset, !volume.isSilent else { return }
+        let choice = Prepared(asset: asset, volume: volume, source: source)
+        guard choice != prepared else { return }
         prepared = choice
         switch source {
-        case .media: pool.load(style)
-        case .ringer: systemSounds.load(style, volume: volume)
+        case .media: pool.load(asset)
+        case .ringer: systemSounds.load(asset, volume: volume)
         }
     }
 
@@ -46,18 +48,18 @@ public final class KeyboardKeySounds: KeyboardSoundPlaying {
         pool.unload()
     }
 
-    /// The system style goes through `playInputClick()`, which only sounds while an
+    /// The system click (`nil`) goes through `playInputClick()`, which only sounds while an
     /// input view that adopts `UIInputViewAudioFeedback` is on screen. It keeps its own
     /// volume, so the slider's 0% silences only Funput's sounds.
-    public func play(_ kind: KeySoundKind, style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
-        guard style != .system else {
+    public func play(_ kind: KeySoundKind, asset: KeySoundAsset?, volume: KeySoundVolume, source: KeySoundVolumeSource) {
+        guard let asset else {
             UIDevice.current.playInputClick()
             return
         }
         guard !volume.isSilent else { return }
         switch source {
-        case .media: pool.play(kind, style: style, gain: volume.gain)
-        case .ringer: systemSounds.play(kind, style: style, volume: volume)
+        case .media: pool.play(kind, asset: asset, gain: volume.gain)
+        case .ringer: systemSounds.play(kind, asset: asset, volume: volume)
         }
     }
 }
