@@ -14,11 +14,12 @@ enum KeySoundAttenuation {
     private static let log = Logger(subsystem: "app.funput.keyboard", category: "KeySound")
 
     /// Copies are named by the slider's percentage rather than the gain: squared gains
-    /// of the lowest steps round to the same whole percent.
+    /// of the lowest steps round to the same whole percent. The `v` marks the new meaning,
+    /// so a copy an earlier build named by gain is never taken for a slider level.
     static func url(for source: URL, volume: KeySoundVolume) -> URL? {
         guard volume.gain < 1 else { return source }
         guard let directory = cacheDirectory() else { return nil }
-        let name = "\(source.deletingPathExtension().lastPathComponent)-\(volume.percent).wav"
+        let name = "\(source.deletingPathExtension().lastPathComponent)-v\(volume.percent).wav"
         let target = directory.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: target.path) { return target }
         do {

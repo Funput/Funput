@@ -47,6 +47,16 @@ struct KeySoundAttenuationTests {
         #expect(five != ten)
     }
 
+    @Test("A copy an earlier build named by gain is not taken for a slider level")
+    func gainNamedCopyIsIgnored() throws {
+        let source = try #require(KeySoundPlayerPool.resourceURL(style: .wood, kind: .key))
+        let copy = try #require(KeySoundAttenuation.url(for: source, volume: .of(35)))
+        defer { try? FileManager.default.removeItem(at: copy) }
+        let gainNamed = copy.deletingLastPathComponent()
+            .appendingPathComponent("\(source.deletingPathExtension().lastPathComponent)-35.wav")
+        #expect(copy != gainNamed)
+    }
+
     private static func read(_ url: URL) throws -> (frames: AVAudioFramePosition, peak: Float) {
         let file = try AVAudioFile(forReading: url)
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)))

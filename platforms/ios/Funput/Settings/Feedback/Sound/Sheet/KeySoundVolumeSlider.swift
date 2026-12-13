@@ -73,10 +73,15 @@ struct KeySoundVolumeSlider: View {
         )
     }
 
+    /// On release the level the drag stopped on plays if the throttle skipped it, so the
+    /// saved volume is always one the user heard.
     private func editingChanged(_ editing: Bool) {
         isDragging = editing
         guard !editing, let draft else { return }
-        commit(.of(draft))
+        let stepped = KeySoundVolume.of(draft)
+        if lastSample?.volume != stepped { sample(stepped) }
+        lastSample = nil
+        commit(stepped)
         self.draft = nil
     }
 
