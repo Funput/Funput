@@ -12,24 +12,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.funput.funput.R
 import app.funput.funput.keyboard.KeyboardSounds
-import app.funput.funput.keyboard.sound.KeyboardSoundChoice
-import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.keyboard.sound.KeyboardSoundVolume
 import app.funput.funput.ui.kit.rows.SliderRow
 
 /**
  * The key sound volume as a slider in [KeyboardSoundVolume.Step] increments. The drag stays local
- * and is stored once on release, but each new step plays the chosen [style] at that level, so the
- * user hears where they are while dragging. Disabled while sound is off, with [style] null.
+ * and is stored once on release, but each new step plays the chosen style at that level, so the
+ * user hears where they are while dragging. Disabled while sound is off.
  */
 @Composable
-internal fun KeySoundVolumeSlider(
-    style: KeyboardSoundStyle?,
-    volume: KeyboardSoundVolume,
-    onVolumeSelect: (KeyboardSoundVolume) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun KeySoundVolumeSlider(state: KeySoundState, modifier: Modifier = Modifier) {
     val view = LocalView.current
+    val style = state.activeStyle
+    val volume = state.volume
     val sampler = remember { VolumeSampler() }
     var draft by remember(volume) { mutableFloatStateOf(volume.percent.toFloat()) }
     val shown = KeyboardSoundVolume.of(draft)
@@ -41,15 +36,15 @@ internal fun KeySoundVolumeSlider(
             draft = percent
             val level = KeyboardSoundVolume.of(percent)
             if (style != null && sampler.shouldPlay(level)) {
-                KeyboardSounds.performSample(view, KeyboardSoundChoice(style, level))
+                KeyboardSounds.performSample(view, state.sample(style, level))
             }
         },
         onValueChangeFinished = {
             val level = KeyboardSoundVolume.of(draft)
             if (style != null && sampler.settle(level)) {
-                KeyboardSounds.performSample(view, KeyboardSoundChoice(style, level))
+                KeyboardSounds.performSample(view, state.sample(style, level))
             }
-            onVolumeSelect(level)
+            state.onVolumeSelected(level)
         },
         valueLabel = stringResource(R.string.key_sound_volume_percent, shown.percent),
         valueRange = 0f..KeyboardSoundVolume.Full.percent.toFloat(),

@@ -21,6 +21,14 @@
     <string name="key_sound_marimba_summary">Mỗi phím một nốt nhạc gỗ ngắn</string>
     <string name="key_sound_custom">Âm của bạn</string>
     <string name="key_sound_custom_summary">Một âm ngắn chọn từ máy</string>
+    <string name="key_sound_custom_pick">Chọn tệp âm thanh</string>
+    <string name="key_sound_custom_change">Đổi tệp khác</string>
+    <string name="key_sound_custom_remove">Xoá âm này</string>
+    <string name="key_sound_custom_footer">Chọn một âm ngắn trong máy, dài không quá 1 giây. Funput giữ một bản sao riêng, nên xoá tệp gốc vẫn dùng được.</string>
+    <string name="key_sound_custom_unreadable">Không mở được tệp này. Hãy thử chọn lại.</string>
+    <string name="key_sound_custom_not_audio">Tệp này không phải âm thanh mà máy phát được.</string>
+    <string name="key_sound_custom_too_long">Âm này dài hơn 1 giây. Hãy chọn một âm ngắn hơn.</string>
+    <string name="key_sound_custom_too_large">Tệp này lớn hơn 2 MB. Hãy chọn một âm ngắn hơn.</string>
 
     <string name="key_sound_volume_percent">%1$d%%</string>
     <string name="key_sound_volume_min">Tắt tiếng</string>

@@ -31,8 +31,8 @@ internal enum class QuickSetting(
     ),
     SOUNDS(
         R.string.quick_sounds, R.string.settings_sounds_title, FunputIcons.Sound,
-        { it.soundsEnabled },
-        { state -> { on -> state.onSoundStyleSelected(state.soundStyle.takeIf { on }) } },
+        { it.keySound.enabled },
+        { state -> { on -> state.keySound.onStyleSelected(state.keySound.style.takeIf { on }) } },
     ),
     AUTO_CAPITALIZE(
         R.string.quick_capitalize, R.string.settings_auto_capitalize_title, FunputIcons.Capitalize,
@@ -86,7 +86,7 @@ internal enum class QuickSetting(
     fun stateLabel(state: SettingsScreenState): Int = when {
         isLocked(state) -> R.string.quick_locked
         this == HAPTICS -> HapticStrengthOption.of(state.activeHapticStrength).title
-        this == SOUNDS -> KeySoundOption.of(state.activeSoundStyle).title
+        this == SOUNDS -> KeySoundOption.of(state.keySound.activeStyle).title
         isOn(state) -> R.string.quick_on
         else -> R.string.quick_off
     }

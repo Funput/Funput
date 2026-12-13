@@ -15,6 +15,7 @@ import app.funput.funput.ui.keyboard.openKeyboardSettings
 import app.funput.funput.ui.keyboard.showKeyboardPicker
 import app.funput.funput.ui.settings.SettingsScreenState
 import app.funput.funput.ui.settings.extraonsets.rememberExtraOnsetsSectionState
+import app.funput.funput.ui.settings.feedback.sound.rememberKeySoundState
 import app.funput.funput.ui.settings.hardware.rememberHardwareKeyboardSectionState
 import app.funput.funput.ui.settings.setup.rememberKeyboardSetupStatus
 import kotlinx.coroutines.Dispatchers
@@ -51,9 +52,7 @@ internal fun rememberSettingsScreenState(
         placement = settings.placement,
         hapticsEnabled = settings.feedback.hapticsEnabled,
         hapticStrength = settings.feedback.hapticStrength,
-        soundsEnabled = settings.feedback.soundsEnabled,
-        soundStyle = settings.feedback.soundStyle,
-        soundVolume = settings.feedback.soundVolume,
+        keySound = rememberKeySoundState(settings),
         keyPreviewsEnabled = settings.feedback.keyPreviewsEnabled,
         smartComposition = settings.smartComposition,
         personalSuggestionsEnabled = settings.personalSuggestions.enabled,
@@ -97,12 +96,6 @@ internal fun rememberSettingsScreenState(
         },
         onKeyPreviewsChanged = { enabled ->
             scope.launch { settings.feedbackStore.setKeyPreviewsEnabled(enabled) }
-        },
-        onSoundStyleSelected = { style ->
-            scope.launch { settings.feedbackStore.selectSounds(style) }
-        },
-        onSoundVolumeSelected = { volume ->
-            scope.launch { settings.feedbackStore.setSoundVolume(volume) }
         },
         onSmartGesturesChanged = { enabled ->
             scope.launch { settings.smartGestureStore.setEnabled(enabled) }

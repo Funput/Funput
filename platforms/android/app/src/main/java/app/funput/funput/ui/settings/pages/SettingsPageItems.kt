@@ -59,7 +59,7 @@ internal fun LazyListScope.settingsPageItems(
         SettingsPage.FEEDBACK -> item(key = "feedback") {
             FeedbackSection(
                 hapticStrength = state.activeHapticStrength,
-                soundStyle = state.activeSoundStyle,
+                soundStyle = state.keySound.activeStyle,
                 keyPreviewsEnabled = state.keyPreviewsEnabled,
                 onOpenHapticStrength = { onOpenPicker(SettingsPicker.HAPTIC_STRENGTH) },
                 onOpenKeySound = { onOpenPicker(SettingsPicker.KEY_SOUND) },
