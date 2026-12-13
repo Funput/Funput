@@ -40,6 +40,7 @@ object KeyboardSounds {
     }
 
     private fun play(view: View, choice: KeyboardSoundChoice, type: KeyboardHapticType) {
+        if (choice.volume.isSilent) return
         val audioManager = view.context.getSystemService(AudioManager::class.java)
         if (!shouldPlay(audioManager.ringerMode)) return
         val gain = choice.volume.gain

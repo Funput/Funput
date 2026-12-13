@@ -2,7 +2,9 @@ package app.funput.funput.keyboard.sound
 
 import app.funput.funput.keyboard.KeyboardHapticType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyboardSoundTest {
@@ -19,21 +21,39 @@ class KeyboardSoundTest {
     }
 
     @Test
-    fun `styles and volumes read back what they store, and fall back to the defaults`() {
+    fun `styles read back what they store, and fall back to the default`() {
         KeyboardSoundStyle.entries.forEach { assertEquals(it, KeyboardSoundStyle.fromStorage(it.storageId)) }
-        KeyboardSoundVolume.entries.forEach { assertEquals(it, KeyboardSoundVolume.fromStorage(it.storageId)) }
         assertEquals(KeyboardSoundStyle.SYSTEM, KeyboardSoundStyle.fromStorage("piano"))
-        assertEquals(KeyboardSoundVolume.MEDIUM, KeyboardSoundVolume.fromStorage(null))
     }
 
     @Test
-    fun `medium keeps the level Funput clicked at before volumes, and the levels rise`() {
-        val default = KeyboardSoundChoice.Default
-        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.MEDIUM), default)
-        assertEquals(0.5f, KeyboardSoundVolume.MEDIUM.gain)
-        val gains = KeyboardSoundVolume.entries.map { it.gain }
-        assertEquals(gains.sorted(), gains)
-        assertEquals(1f, gains.last())
+    fun `a volume is clamped to the slider and rounded to its step`() {
+        assertEquals(45, KeyboardSoundVolume.of(43).percent)
+        assertEquals(50, KeyboardSoundVolume.of(47.5f).percent)
+        assertEquals(KeyboardSoundVolume.Silent, KeyboardSoundVolume.of(-20))
+        assertEquals(KeyboardSoundVolume.Full, KeyboardSoundVolume.of(140))
+        assertEquals(KeyboardSoundVolume.of(35), KeyboardSoundVolume.fromStorage(35, legacyLevel = "loud"))
+    }
+
+    @Test
+    fun `gain rises with the percentage, and only zero is silent`() {
+        val gains = (0..100 step KeyboardSoundVolume.Step).map { KeyboardSoundVolume.of(it).gain }
+        assertEquals(gains.sorted(), gains.distinct())
+        assertEquals(0f, KeyboardSoundVolume.Silent.gain)
+        assertEquals(1f, KeyboardSoundVolume.Full.gain)
+        assertTrue(KeyboardSoundVolume.Silent.isSilent)
+        assertFalse(KeyboardSoundVolume.of(5).isSilent)
+    }
+
+    @Test
+    fun `installs from before the slider keep the loudness of their named level`() {
+        val default = KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.Default)
+        assertEquals(default, KeyboardSoundChoice.Default)
+        assertEquals(0.3f, KeyboardSoundVolume.fromStorage(null, legacyLevel = "soft").gain, Tolerance)
+        assertEquals(0.5f, KeyboardSoundVolume.fromStorage(null, legacyLevel = "medium").gain, Tolerance)
+        assertEquals(KeyboardSoundVolume.Full, KeyboardSoundVolume.fromStorage(null, legacyLevel = "loud"))
+        assertEquals(KeyboardSoundVolume.Default, KeyboardSoundVolume.fromStorage(null, legacyLevel = "max"))
+        assertEquals(KeyboardSoundVolume.Default, KeyboardSoundVolume.fromStorage(null))
     }
 
     @Test
@@ -58,5 +78,9 @@ class KeyboardSoundTest {
         readiness.reset()
         assertNull(readiness.decoded(3))
         assertNull(readiness.press(id = 1, gain = 0.5f))
+    }
+
+    private companion object {
+        const val Tolerance = 0.015f
     }
 }

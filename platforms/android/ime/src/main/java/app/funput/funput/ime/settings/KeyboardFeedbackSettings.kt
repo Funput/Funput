@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.funput.funput.keyboard.KeyboardHapticStrength
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
@@ -29,7 +30,8 @@ class KeyboardFeedbackSettings(context: Context) {
                 hapticStrength = values[HapticStrengthKey],
                 keyPreviewsEnabled = values[KeyPreviewsEnabledKey],
                 soundStyle = values[SoundStyleKey],
-                soundVolume = values[SoundVolumeKey],
+                soundVolumePercent = values[SoundVolumePercentKey],
+                legacySoundVolume = values[LegacySoundVolumeKey],
             )
         }
         .distinctUntilChanged()
@@ -58,8 +60,12 @@ class KeyboardFeedbackSettings(context: Context) {
         }
     }
 
+    /** Stores [volume] as a percentage, retiring the named level installs from before the slider kept. */
     suspend fun setSoundVolume(volume: KeyboardSoundVolume) {
-        dataStore.edit { it[SoundVolumeKey] = volume.storageId }
+        dataStore.edit { values ->
+            values[SoundVolumePercentKey] = volume.percent
+            values.remove(LegacySoundVolumeKey)
+        }
     }
 
     private companion object {
@@ -68,7 +74,10 @@ class KeyboardFeedbackSettings(context: Context) {
         val HapticStrengthKey = stringPreferencesKey("haptic_strength")
         val KeyPreviewsEnabledKey = booleanPreferencesKey("key_previews_enabled")
         val SoundStyleKey = stringPreferencesKey("sound_style")
-        val SoundVolumeKey = stringPreferencesKey("sound_volume")
+        val SoundVolumePercentKey = intPreferencesKey("sound_volume_percent")
+
+        /** The named level (soft, medium, loud) installs from before the slider stored. */
+        val LegacySoundVolumeKey = stringPreferencesKey("sound_volume")
     }
 }
 
@@ -79,13 +88,14 @@ internal object KeyboardFeedbackSettingCodec {
         hapticStrength: String? = null,
         keyPreviewsEnabled: Boolean? = null,
         soundStyle: String? = null,
-        soundVolume: String? = null,
+        soundVolumePercent: Int? = null,
+        legacySoundVolume: String? = null,
     ) = KeyboardFeedbackPreferences(
         hapticsEnabled = hapticsEnabled ?: KeyboardFeedbackPreferences.Default.hapticsEnabled,
         soundsEnabled = soundsEnabled ?: KeyboardFeedbackPreferences.Default.soundsEnabled,
         hapticStrength = KeyboardHapticStrength.fromStorage(hapticStrength),
         keyPreviewsEnabled = keyPreviewsEnabled ?: true,
         soundStyle = KeyboardSoundStyle.fromStorage(soundStyle),
-        soundVolume = KeyboardSoundVolume.fromStorage(soundVolume),
+        soundVolume = KeyboardSoundVolume.fromStorage(soundVolumePercent, legacySoundVolume),
     )
 }

@@ -4,14 +4,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.keyboard.sound.KeyboardSoundVolume
 import app.funput.funput.ui.kit.theme.FunputUiTheme
@@ -36,7 +39,7 @@ class KeySoundSheetTest {
 
     private fun show(initial: KeyboardSoundStyle?) = compose.setContent {
         var selected by remember { mutableStateOf(initial) }
-        var volume by remember { mutableStateOf(KeyboardSoundVolume.MEDIUM) }
+        var volume by remember { mutableStateOf(KeyboardSoundVolume.Default) }
         FunputUiTheme(isDark = false) {
             KeySoundSheet(
                 selected = selected,
@@ -65,24 +68,30 @@ class KeySoundSheetTest {
         assertEquals(0, dismissed)
     }
 
+    private fun slideVolume(percent: Float) =
+        compose.onNodeWithContentDescription("Âm lượng").performSemanticsAction(SemanticsActions.SetProgress) {
+            it(percent)
+        }
+
     @Test
-    fun `the volume sets the level while sound is on, and stays in place once it is off`() {
+    fun `the slider stores the level in steps of five, and stays in place once sound is off`() {
         show(KeyboardSoundStyle.BUBBLE)
 
-        compose.onNodeWithText("To").performClick()
+        slideVolume(43f)
         tap(KeySoundOption.OFF)
 
         compose.onNodeWithTag(KeySoundVolumeTag).assertIsDisplayed()
-        compose.onNodeWithText("To").assertIsSelected().assertIsNotEnabled()
-        assertEquals(listOf(KeyboardSoundVolume.LOUD), volumes)
+        compose.onNodeWithText("45%").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Âm lượng").assertIsNotEnabled()
+        assertEquals(listOf(KeyboardSoundVolume.of(45)), volumes)
     }
 
     @Test
     fun `the volume cannot be changed while sound is off`() {
         show(null)
 
-        compose.onNodeWithText("Nhỏ").assertIsNotEnabled().performClick()
-
+        compose.onNodeWithContentDescription("Âm lượng").assertIsNotEnabled()
+        compose.onNodeWithText("70%").assertIsDisplayed()
         assertEquals(emptyList<KeyboardSoundVolume>(), volumes)
     }
 

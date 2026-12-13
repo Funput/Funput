@@ -49,21 +49,28 @@ class KeyboardFeedbackSettingCodecTest {
     fun `installs from before sound styles keep the system click at its old level`() {
         val upgraded = KeyboardFeedbackSettingCodec.decode(true, true)
 
-        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.MEDIUM), upgraded.activeSound)
-        val unknown = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "piano", soundVolume = "max")
+        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.Default), upgraded.activeSound)
+        val unknown = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "piano", legacySoundVolume = "max")
         assertEquals(upgraded.activeSound, unknown.activeSound)
     }
 
     @Test
     fun `restores the sound style and volume, and keeps them while sound is off`() {
-        val off = KeyboardFeedbackSettingCodec.decode(true, false, soundStyle = "marimba", soundVolume = "loud")
+        val off = KeyboardFeedbackSettingCodec.decode(true, false, soundStyle = "marimba", soundVolumePercent = 35)
 
         assertEquals(null, off.activeSound)
         assertEquals(KeyboardSoundStyle.MARIMBA, off.soundStyle)
-        assertEquals(
-            KeyboardSoundChoice(KeyboardSoundStyle.MARIMBA, KeyboardSoundVolume.LOUD),
-            KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "marimba", soundVolume = "loud").activeSound,
-        )
+        val on = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "marimba", soundVolumePercent = 35)
+        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.MARIMBA, KeyboardSoundVolume.of(35)), on.activeSound)
+    }
+
+    @Test
+    fun `a stored percentage wins over the named level installs from before the slider kept`() {
+        val upgraded = KeyboardFeedbackSettingCodec.decode(true, true, legacySoundVolume = "loud")
+        val moved = KeyboardFeedbackSettingCodec.decode(true, true, soundVolumePercent = 20, legacySoundVolume = "loud")
+
+        assertEquals(KeyboardSoundVolume.Full, upgraded.soundVolume)
+        assertEquals(KeyboardSoundVolume.of(20), moved.soundVolume)
     }
 
     @Test

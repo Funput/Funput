@@ -3,7 +3,6 @@ package app.funput.funput.ui.settings.feedback.sound
 import androidx.annotation.StringRes
 import app.funput.funput.R
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
-import app.funput.funput.keyboard.sound.KeyboardSoundVolume
 
 /** One row of the key sound sheet: off, or a style, with its name and what it sounds like. */
 internal enum class KeySoundOption(
@@ -24,12 +23,4 @@ internal enum class KeySoundOption(
         /** The option for [style], where null is off. */
         fun of(style: KeyboardSoundStyle?): KeySoundOption = entries.first { option -> option.style == style }
     }
-}
-
-/** The name of [volume] in the sheet's volume control. */
-@StringRes
-internal fun volumeTitle(volume: KeyboardSoundVolume): Int = when (volume) {
-    KeyboardSoundVolume.SOFT -> R.string.key_sound_volume_soft
-    KeyboardSoundVolume.MEDIUM -> R.string.key_sound_volume_medium
-    KeyboardSoundVolume.LOUD -> R.string.key_sound_volume_loud
 }
