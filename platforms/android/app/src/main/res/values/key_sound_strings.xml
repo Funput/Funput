@@ -2,7 +2,7 @@
 <!-- Key sound style and volume, as on iOS: the row, its sheet, and the quick settings tile. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="settings_sounds_style_summary">Chọn kiểu âm và độ to khi chạm phím.</string>
-    <string name="key_sound_hint">Chạm một kiểu để nghe thử. Âm thanh theo âm lượng hệ thống và im lặng khi điện thoại ở chế độ rung hoặc im lặng.</string>
+    <string name="key_sound_hint">Chạm một kiểu để nghe thử. Âm lượng ở trên tính theo âm lượng hệ thống của máy. Bàn phím im lặng khi điện thoại ở chế độ rung hoặc im lặng.</string>
     <string name="key_sound_volume_header">Âm lượng</string>
 
     <string name="key_sound_off">Tắt</string>
@@ -20,9 +20,9 @@
     <string name="key_sound_marimba">Marimba</string>
     <string name="key_sound_marimba_summary">Mỗi phím một nốt nhạc gỗ ngắn</string>
 
-    <string name="key_sound_volume_soft">Nhỏ</string>
-    <string name="key_sound_volume_medium">Vừa</string>
-    <string name="key_sound_volume_loud">To</string>
+    <string name="key_sound_volume_percent">%1$d%%</string>
+    <string name="key_sound_volume_min">Tắt tiếng</string>
+    <string name="key_sound_volume_max">Tối đa</string>
 
     <string name="quick_sounds_choose">chọn kiểu âm</string>
 </resources>
