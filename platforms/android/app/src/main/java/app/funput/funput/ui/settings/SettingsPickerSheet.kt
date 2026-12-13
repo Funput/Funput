@@ -47,13 +47,7 @@ internal fun SettingsPickerSheet(picker: SettingsPicker?, state: SettingsScreenS
             onSelect = state.onHapticStrengthSelected,
             onDismiss = onDismiss,
         )
-        SettingsPicker.KEY_SOUND -> KeySoundSheet(
-            selected = state.activeSoundStyle,
-            volume = state.soundVolume,
-            onSelect = state.onSoundStyleSelected,
-            onVolumeSelect = state.onSoundVolumeSelected,
-            onDismiss = onDismiss,
-        )
+        SettingsPicker.KEY_SOUND -> KeySoundSheet(state = state.keySound, onDismiss = onDismiss)
         null -> Unit
     }
 }

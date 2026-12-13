@@ -34,7 +34,7 @@ internal class SettingsSummaries(private val resources: Resources) {
         SettingsPage.FEEDBACK -> resources.enabledSentence(
             listOfNotNull(
                 state.activeHapticStrength?.let(::haptics),
-                resources.getString(R.string.settings_summary_sounds).takeIf { state.soundsEnabled },
+                resources.getString(R.string.settings_summary_sounds).takeIf { state.keySound.enabled },
                 resources.getString(R.string.settings_summary_key_previews).takeIf { state.keyPreviewsEnabled },
             ),
         )

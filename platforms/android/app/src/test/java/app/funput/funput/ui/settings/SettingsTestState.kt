@@ -10,6 +10,7 @@ import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.theme.InstalledThemeRepository
+import app.funput.funput.ui.settings.feedback.sound.KeySoundState
 import app.funput.funput.ui.settings.setup.KeyboardSetupStatus
 
 /**
@@ -49,8 +50,7 @@ internal fun testSettingsState(
     placement = placement,
     hapticsEnabled = hapticsEnabled,
     hapticStrength = hapticStrength,
-    soundsEnabled = soundsEnabled,
-    soundStyle = soundStyle,
+    keySound = KeySoundState(enabled = soundsEnabled, style = soundStyle, onStyleSelected = onSoundStyleSelected),
     keyPreviewsEnabled = keyPreviewsEnabled,
     smartComposition = smartComposition,
     personalSuggestionsEnabled = true,
@@ -64,7 +64,6 @@ internal fun testSettingsState(
     onToneStyleSelected = onToneStyleSelected,
     onKeySizeSelected = onKeySizeSelected,
     onHapticsChanged = { onFeedbackChanged("haptics", it) },
-    onSoundStyleSelected = onSoundStyleSelected,
     onKeyPreviewsChanged = { onFeedbackChanged("previews", it) },
     onHapticStrengthSelected = { onFeedbackChanged("haptics", it != null) },
     onSmartGesturesChanged = { onSmartChanged("gestures", it) },

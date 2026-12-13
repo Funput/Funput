@@ -40,14 +40,15 @@ class KeySoundSheetTest {
     private fun show(initial: KeyboardSoundStyle?) = compose.setContent {
         var selected by remember { mutableStateOf(initial) }
         var volume by remember { mutableStateOf(KeyboardSoundVolume.Default) }
+        val state = KeySoundState(
+            enabled = selected != null,
+            style = selected ?: KeyboardSoundStyle.Default,
+            volume = volume,
+            onStyleSelected = { styles += it; selected = it },
+            onVolumeSelected = { volumes += it; volume = it },
+        )
         FunputUiTheme(isDark = false) {
-            KeySoundSheet(
-                selected = selected,
-                volume = volume,
-                onSelect = { styles += it; selected = it },
-                onVolumeSelect = { volumes += it; volume = it },
-                onDismiss = { dismissed += 1 },
-            )
+            KeySoundSheet(state = state, onDismiss = { dismissed += 1 })
         }
     }
 
@@ -96,8 +97,9 @@ class KeySoundSheetTest {
     }
 
     @Test
-    fun `every option maps back to itself, and every style has one`() {
+    fun `every option maps back to itself, every style has one, and only the custom one is unlisted`() {
         KeySoundOption.entries.forEach { option -> assertEquals(option, KeySoundOption.of(option.style)) }
         assertEquals(KeyboardSoundStyle.entries.toSet(), KeySoundOption.entries.mapNotNull { it.style }.toSet())
+        assertEquals(KeySoundOption.entries - KeySoundOption.CUSTOM, KeySoundOption.Listed)
     }
 }

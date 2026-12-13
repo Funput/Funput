@@ -55,7 +55,6 @@ internal fun previewSettingsState(
     toneStyle = ToneStyle.TRADITIONAL,
     keySizeProfile = KeyboardSizingProfile.Normal,
     hapticsEnabled = true,
-    soundsEnabled = false,
     smartComposition = SmartCompositionPreferences.Default,
     personalSuggestionsEnabled = true,
     clipboardPreferences = ClipboardPreferences.Default,
