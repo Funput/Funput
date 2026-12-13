@@ -7,9 +7,14 @@ import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.keyboard.sound.KeyboardSoundVolume
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class KeyboardFeedbackSettingCodecTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     @Test
     fun `defaults to haptics on and sounds off`() {
         assertEquals(
@@ -93,10 +98,24 @@ class KeyboardFeedbackSettingCodecTest {
             true, true, soundStyle = "wood", customSoundFile = "a1.sound", customSoundName = "click.wav",
         )
 
+        val sounds = folder.newFolder("key-sounds").apply { resolve("a1.sound").writeBytes(byteArrayOf(1)) }
+
         assertEquals(CustomKeySound("a1.sound", "click.wav"), custom.customSound)
-        assertEquals(File(Sounds, "a1.sound"), custom.activeSound(Sounds)?.customFile)
+        assertEquals(File(sounds, "a1.sound"), custom.activeSound(sounds)?.customFile)
         assertEquals(custom.customSound, wood.customSound)
-        assertEquals(null, wood.activeSound(Sounds)?.customFile)
+        assertEquals(null, wood.activeSound(sounds)?.customFile)
+    }
+
+    @Test
+    fun `a custom sound whose file went missing plays the system click`() {
+        val custom = KeyboardFeedbackSettingCodec.decode(
+            true, true, soundStyle = "custom", customSoundFile = "a1.sound", customSoundName = "click.wav",
+        )
+
+        val missing = custom.activeSound(folder.newFolder("key-sounds"))
+
+        assertEquals(KeyboardSoundStyle.CUSTOM, missing?.style)
+        assertEquals(null, missing?.customFile)
     }
 
     @Test

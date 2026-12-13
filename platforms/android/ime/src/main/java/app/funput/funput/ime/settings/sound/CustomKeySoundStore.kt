@@ -30,6 +30,10 @@ class CustomKeySoundStore(
                 open()?.use { input -> temporary.outputStream().use { output -> input.copyAtMost(output) } }
             } catch (_: IOException) {
                 null
+            } catch (_: RuntimeException) {
+                // A third-party provider can refuse with SecurityException or the like; the
+                // settings screen shares the keyboard's process, so this must not escape.
+                null
             } ?: return rejected(CustomKeySoundImport.Reason.UNREADABLE)
             val audio = if (size > CustomKeySoundRules.MaxBytes) null else probe(temporary)
             CustomKeySoundRules.rejection(size, audio)?.let { return rejected(it) }
@@ -41,10 +45,13 @@ class CustomKeySoundStore(
         }
     }
 
-    /** Deletes every stored file but [keep], so a replaced or removed sound leaves nothing behind. */
+    /**
+     * Deletes every stored sound but [keep], so a replaced or removed sound leaves nothing behind.
+     * Another import's temporary copy is left alone; that import deletes it when it finishes.
+     */
     fun removeUnreferenced(keep: CustomKeySound?) {
         directory.listFiles()?.forEach { file ->
-            if (file.isFile && file.name != keep?.fileName) file.delete()
+            if (file.isFile && file.name != keep?.fileName && !file.name.startsWith(TemporaryPrefix)) file.delete()
         }
     }
 
@@ -75,7 +82,14 @@ fun Context.customKeySoundStore(): CustomKeySoundStore = CustomKeySoundStore(cus
 fun Context.importCustomKeySound(uri: Uri): CustomKeySoundImport =
     customKeySoundStore().import(displayName(uri)) { contentResolver.openInputStream(uri) }
 
-private fun Context.displayName(uri: Uri): String =
-    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-        cursor.takeIf { it.moveToFirst() }?.getString(0)
-    } ?: uri.lastPathSegment.orEmpty()
+/** The name the picker showed, or the URI's last segment when the provider will not say. */
+private fun Context.displayName(uri: Uri): String {
+    val queried = try {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            cursor.takeIf { it.moveToFirst() }?.getString(0)
+        }
+    } catch (_: RuntimeException) {
+        null
+    }
+    return queried ?: uri.lastPathSegment.orEmpty()
+}

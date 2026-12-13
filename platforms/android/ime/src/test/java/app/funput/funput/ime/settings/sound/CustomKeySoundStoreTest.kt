@@ -73,6 +73,7 @@ class CustomKeySoundStoreTest {
     fun `an unreadable file is reported as such`() {
         assertEquals(CustomKeySoundImport.Rejected(Reason.UNREADABLE), import { null })
         assertEquals(CustomKeySoundImport.Rejected(Reason.UNREADABLE), import { throw IOException("revoked") })
+        assertEquals(CustomKeySoundImport.Rejected(Reason.UNREADABLE), import { throw SecurityException("no grant") })
         assertTrue(storedNames().isEmpty())
     }
 
@@ -82,5 +83,15 @@ class CustomKeySoundStoreTest {
         store.removeUnreferenced(keep = null)
 
         assertTrue(storedNames().isEmpty())
+    }
+
+    @Test
+    fun `cleaning up spares a copy another import is still writing`() {
+        val kept = (import() as CustomKeySoundImport.Imported).sound
+        val inFlight = File(directory, ".tmp-other").apply { writeBytes(bytes) }
+
+        store.removeUnreferenced(keep = kept)
+
+        assertEquals(setOf(kept.fileName, inFlight.name), storedNames())
     }
 }

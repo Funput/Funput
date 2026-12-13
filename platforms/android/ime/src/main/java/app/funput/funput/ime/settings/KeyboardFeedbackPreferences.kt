@@ -25,10 +25,14 @@ data class KeyboardFeedbackPreferences(
     val activeHapticStrength: KeyboardHapticStrength?
         get() = hapticStrength.takeIf { hapticsEnabled }
 
-    /** The sound in use, or null when sound is off. A custom sound's file is in [soundDirectory]. */
+    /**
+     * The sound in use, or null when sound is off. A custom sound's file is in [soundDirectory];
+     * when it has gone missing (storage cleared, a partial restore) keys fall back to the system
+     * click rather than going silent.
+     */
     fun activeSound(soundDirectory: File): KeyboardSoundChoice? {
         if (!soundsEnabled) return null
-        val customFile = customSound?.file(soundDirectory)?.takeIf { soundStyle == KeyboardSoundStyle.CUSTOM }
+        val customFile = customSound?.file(soundDirectory)?.takeIf { soundStyle == KeyboardSoundStyle.CUSTOM && it.isFile }
         return KeyboardSoundChoice(soundStyle, soundVolume, customFile)
     }
 

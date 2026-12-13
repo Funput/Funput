@@ -23,7 +23,8 @@ internal fun probeAudio(file: File): CustomKeySoundRules.AudioProbe? {
             }
     } catch (_: java.io.IOException) {
         null
-    } catch (_: IllegalArgumentException) {
+    } catch (_: RuntimeException) {
+        // MediaExtractor throws IllegalArgumentException or IllegalStateException for odd files.
         null
     } finally {
         extractor.release()
