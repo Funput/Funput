@@ -44,7 +44,13 @@ internal fun KeySoundVolumeSlider(
                 KeyboardSounds.performSample(view, KeyboardSoundChoice(style, level))
             }
         },
-        onValueChangeFinished = { onVolumeSelect(KeyboardSoundVolume.of(draft)) },
+        onValueChangeFinished = {
+            val level = KeyboardSoundVolume.of(draft)
+            if (style != null && sampler.settle(level)) {
+                KeyboardSounds.performSample(view, KeyboardSoundChoice(style, level))
+            }
+            onVolumeSelect(level)
+        },
         valueLabel = stringResource(R.string.key_sound_volume_percent, shown.percent),
         valueRange = 0f..KeyboardSoundVolume.Full.percent.toFloat(),
         steps = KeyboardSoundVolume.Full.percent / KeyboardSoundVolume.Step - 1,
@@ -56,7 +62,8 @@ internal fun KeySoundVolumeSlider(
 
 /**
  * Decides which drag steps to play: a level the user has moved to, and no faster than
- * [MinIntervalMillis], so a quick fling does not stack a burst of samples.
+ * [MinIntervalMillis], so a quick fling does not stack a burst of samples. The level the drag
+ * stops on always plays, even when it came too soon after the last one.
  */
 private class VolumeSampler {
     private var lastLevel: KeyboardSoundVolume? = null
@@ -68,6 +75,14 @@ private class VolumeSampler {
         lastLevel = level
         lastPlayedAt = now
         return true
+    }
+
+    /** Whether the level the drag ended on still needs playing; the next drag starts afresh. */
+    fun settle(level: KeyboardSoundVolume): Boolean {
+        val unheard = level != lastLevel
+        lastLevel = null
+        lastPlayedAt = 0L
+        return unheard
     }
 
     private companion object {
