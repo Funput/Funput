@@ -1,18 +1,20 @@
-package app.funput.funput.keyboard.sound
+package app.funput.funput.keyboard.sound.pool
 
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import app.funput.funput.keyboard.sound.KeyboardSoundKind
+import app.funput.funput.keyboard.sound.pool.KeyboardSoundSource.Sample
 import java.util.concurrent.Executors
 
 /**
- * The bundled sounds of the one style in use, decoded ahead of the first press.
+ * The samples of the one sound source in use, decoded ahead of the first press.
  *
  * A [SoundPool] rather than a player per press: it keeps the sounds decoded and mixes up to
  * [MaxStreams] at once, so fast typing overlaps instead of cutting the last press short. Loading
- * reads resources and every pool call crosses into the audio service, so the pool lives on one
- * worker thread and callers only enqueue. Decoding finishes after `load` returns, and the pool
- * ignores a sample still decoding, so the press that switched styles waits for its sample.
+ * reads resources and files and every pool call crosses into the audio service, so the pool lives
+ * on one worker thread and callers only enqueue. Decoding finishes after `load` returns, and the
+ * pool ignores a sample still decoding, so the press that switched sources waits for its sample.
  */
 internal class KeyboardSoundPool {
     private val worker = Executors.newSingleThreadExecutor { task ->
@@ -21,33 +23,39 @@ internal class KeyboardSoundPool {
 
     // Confined to the worker.
     private var pool: SoundPool? = null
-    private var loadedStyle: KeyboardSoundStyle? = null
+    private var loadedSource: KeyboardSoundSource? = null
     private var soundIds: Map<KeyboardSoundKind, Int> = emptyMap()
-    private val readiness = Readiness()
+    private val readiness = SoundReadiness()
 
-    fun load(context: Context, style: KeyboardSoundStyle) {
+    fun load(context: Context, source: KeyboardSoundSource) {
         val appContext = context.applicationContext
-        worker.execute { loadOnWorker(appContext, style) }
+        worker.execute { loadOnWorker(appContext, source) }
     }
 
-    fun play(context: Context, style: KeyboardSoundStyle, kind: KeyboardSoundKind, gain: Float) {
+    fun play(context: Context, source: KeyboardSoundSource, kind: KeyboardSoundKind, gain: Float) {
         val appContext = context.applicationContext
         worker.execute {
-            loadOnWorker(appContext, style)
+            loadOnWorker(appContext, source)
             val id = soundIds[kind] ?: return@execute
             readiness.press(id, gain)?.let { start(id, it) }
         }
     }
 
-    private fun loadOnWorker(appContext: Context, style: KeyboardSoundStyle) {
-        if (style == loadedStyle) return
+    private fun loadOnWorker(appContext: Context, source: KeyboardSoundSource) {
+        if (source == loadedSource) return
         val pool = pool ?: makePool().also { pool = it }
-        soundIds.values.forEach(pool::unload)
+        soundIds.values.distinct().forEach(pool::unload)
         readiness.reset()
-        soundIds = KeyboardSoundKind.entries
-            .mapNotNull { kind -> style.rawResource(kind)?.let { kind to pool.load(appContext, it, Priority) } }
-            .toMap()
-        loadedStyle = style
+        // Kinds sharing a sample, as a recorded sound's do, decode it once.
+        val samples = source.samples
+        val loaded = samples.values.distinct().associateWith { sample -> pool.load(appContext, sample) }
+        soundIds = samples.mapValues { (_, sample) -> loaded.getValue(sample) }
+        loadedSource = source
+    }
+
+    private fun SoundPool.load(appContext: Context, sample: Sample): Int = when (sample) {
+        is Sample.Resource -> load(appContext, sample.id, Priority)
+        is Sample.Path -> load(sample.path, Priority)
     }
 
     private fun onDecoded(id: Int, succeeded: Boolean) {
@@ -72,34 +80,6 @@ internal class KeyboardSoundPool {
         .apply {
             setOnLoadCompleteListener { _, id, status -> worker.execute { onDecoded(id, status == LoadSucceeded) } }
         }
-
-    /** Which samples can play yet, holding back the latest press whose sample is still decoding. */
-    internal class Readiness {
-        private val ready = mutableSetOf<Int>()
-        private var waiting: Pair<Int, Float>? = null
-
-        /** The gain to play sample [id] at now, or null while it decodes and the press waits. */
-        fun press(id: Int, gain: Float): Float? {
-            if (id in ready) return gain
-            waiting = id to gain
-            return null
-        }
-
-        /** Marks sample [id] playable, returning the gain of a press that waited for it. */
-        fun decoded(id: Int): Float? {
-            ready += id
-            val (waitingId, gain) = waiting ?: return null
-            if (waitingId != id) return null
-            waiting = null
-            return gain
-        }
-
-        /** Forgets every sample, as a style switch unloads them. */
-        fun reset() {
-            ready.clear()
-            waiting = null
-        }
-    }
 
     companion object {
         private const val MaxStreams = 4

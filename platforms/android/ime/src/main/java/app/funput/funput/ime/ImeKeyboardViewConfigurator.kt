@@ -2,6 +2,7 @@ package app.funput.funput.ime
 
 import app.funput.funput.ime.editing.EditorInfoPolicy
 import app.funput.funput.ime.settings.KeyboardFeedbackPreferences
+import app.funput.funput.ime.settings.sound.customKeySoundDirectory
 import app.funput.funput.keyboard.KeyboardFeatures
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.model.KeyboardInputMethod
@@ -74,5 +75,5 @@ internal fun FunputKeyboardView.configureForEditor(
     hapticsEnabled = feedback.hapticsEnabled
     hapticStrength = feedback.hapticStrength
     keyPreviewsEnabled = feedback.keyPreviewsEnabled
-    sound = feedback.activeSound
+    sound = feedback.activeSound(context.customKeySoundDirectory())
 }

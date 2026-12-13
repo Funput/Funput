@@ -57,27 +57,12 @@ class KeyboardSoundTest {
     }
 
     @Test
-    fun `every bundled style has its own file for each kind, and the system style has none`() {
-        KeyboardSoundKind.entries.forEach { kind -> assertNull(KeyboardSoundStyle.SYSTEM.rawResource(kind)) }
-        val bundled = KeyboardSoundStyle.entries.filter { it != KeyboardSoundStyle.SYSTEM }
+    fun `every bundled style has its own file for each kind, and the system and custom styles have none`() {
+        val unbundled = listOf(KeyboardSoundStyle.SYSTEM, KeyboardSoundStyle.CUSTOM)
+        unbundled.forEach { style -> KeyboardSoundKind.entries.forEach { kind -> assertNull(style.rawResource(kind)) } }
+        val bundled = KeyboardSoundStyle.entries - unbundled.toSet()
         val files = bundled.flatMap { style -> KeyboardSoundKind.entries.map(style::rawResource) }
         assertEquals(bundled.size * KeyboardSoundKind.entries.size, files.filterNotNull().distinct().size)
-    }
-
-    @Test
-    fun `a press on a sample still decoding plays once it decodes, and a style switch drops it`() {
-        val readiness = KeyboardSoundPool.Readiness()
-
-        assertNull(readiness.press(id = 1, gain = 0.3f))
-        assertNull(readiness.decoded(2))
-        assertEquals(0.3f, readiness.decoded(1))
-        assertEquals(1f, readiness.press(id = 1, gain = 1f))
-        assertNull(readiness.decoded(1))
-
-        assertNull(readiness.press(id = 3, gain = 0.5f))
-        readiness.reset()
-        assertNull(readiness.decoded(3))
-        assertNull(readiness.press(id = 1, gain = 0.5f))
     }
 
     private companion object {

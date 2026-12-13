@@ -44,7 +44,7 @@ internal fun KeySoundSheet(
                 KeySoundVolumeSlider(style = selected, volume = volume, onVolumeSelect = onVolumeSelect)
             }
             FunputSection(title = null, footer = stringResource(R.string.key_sound_hint)) {
-                KeySoundOption.entries.forEachIndexed { index, option ->
+                KeySoundOption.Listed.forEachIndexed { index, option ->
                     if (index > 0) FunputDivider()
                     ChoiceRow(
                         title = stringResource(option.title),

@@ -1,13 +1,20 @@
 package app.funput.funput.ime.settings
 
+import app.funput.funput.ime.settings.sound.CustomKeySound
 import app.funput.funput.keyboard.KeyboardHapticStrength
 import app.funput.funput.keyboard.sound.KeyboardSoundChoice
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
 import app.funput.funput.keyboard.sound.KeyboardSoundVolume
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class KeyboardFeedbackSettingCodecTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     @Test
     fun `defaults to haptics on and sounds off`() {
         assertEquals(
@@ -49,19 +56,21 @@ class KeyboardFeedbackSettingCodecTest {
     fun `installs from before sound styles keep the system click at its old level`() {
         val upgraded = KeyboardFeedbackSettingCodec.decode(true, true)
 
-        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.Default), upgraded.activeSound)
+        val systemClick = KeyboardSoundChoice(KeyboardSoundStyle.SYSTEM, KeyboardSoundVolume.Default)
+        assertEquals(systemClick, upgraded.activeSound(Sounds))
         val unknown = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "piano", legacySoundVolume = "max")
-        assertEquals(upgraded.activeSound, unknown.activeSound)
+        assertEquals(upgraded.activeSound(Sounds), unknown.activeSound(Sounds))
     }
 
     @Test
     fun `restores the sound style and volume, and keeps them while sound is off`() {
         val off = KeyboardFeedbackSettingCodec.decode(true, false, soundStyle = "marimba", soundVolumePercent = 35)
 
-        assertEquals(null, off.activeSound)
+        assertEquals(null, off.activeSound(Sounds))
         assertEquals(KeyboardSoundStyle.MARIMBA, off.soundStyle)
         val on = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "marimba", soundVolumePercent = 35)
-        assertEquals(KeyboardSoundChoice(KeyboardSoundStyle.MARIMBA, KeyboardSoundVolume.of(35)), on.activeSound)
+        val marimba = KeyboardSoundChoice(KeyboardSoundStyle.MARIMBA, KeyboardSoundVolume.of(35))
+        assertEquals(marimba, on.activeSound(Sounds))
     }
 
     @Test
@@ -78,5 +87,46 @@ class KeyboardFeedbackSettingCodecTest {
         assertEquals(true, KeyboardFeedbackSettingCodec.decode(true, false).keyPreviewsEnabled)
         val off = KeyboardFeedbackSettingCodec.decode(true, false, keyPreviewsEnabled = false)
         assertEquals(false, off.keyPreviewsEnabled)
+    }
+
+    @Test
+    fun `a custom sound plays its file, and stays remembered while another style is chosen`() {
+        val custom = KeyboardFeedbackSettingCodec.decode(
+            true, true, soundStyle = "custom", customSoundFile = "a1.sound", customSoundName = "click.wav",
+        )
+        val wood = KeyboardFeedbackSettingCodec.decode(
+            true, true, soundStyle = "wood", customSoundFile = "a1.sound", customSoundName = "click.wav",
+        )
+
+        val sounds = folder.newFolder("key-sounds").apply { resolve("a1.sound").writeBytes(byteArrayOf(1)) }
+
+        assertEquals(CustomKeySound("a1.sound", "click.wav"), custom.customSound)
+        assertEquals(File(sounds, "a1.sound"), custom.activeSound(sounds)?.customFile)
+        assertEquals(custom.customSound, wood.customSound)
+        assertEquals(null, wood.activeSound(sounds)?.customFile)
+    }
+
+    @Test
+    fun `a custom sound whose file went missing plays the system click`() {
+        val custom = KeyboardFeedbackSettingCodec.decode(
+            true, true, soundStyle = "custom", customSoundFile = "a1.sound", customSoundName = "click.wav",
+        )
+
+        val missing = custom.activeSound(folder.newFolder("key-sounds"))
+
+        assertEquals(KeyboardSoundStyle.CUSTOM, missing?.style)
+        assertEquals(null, missing?.customFile)
+    }
+
+    @Test
+    fun `a custom style whose sound is gone falls back to the default style`() {
+        val orphan = KeyboardFeedbackSettingCodec.decode(true, true, soundStyle = "custom")
+
+        assertEquals(KeyboardSoundStyle.Default, orphan.soundStyle)
+        assertEquals(null, orphan.customSound)
+    }
+
+    private companion object {
+        val Sounds = File("/data/key-sounds")
     }
 }

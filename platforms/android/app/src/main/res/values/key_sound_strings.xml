@@ -19,6 +19,8 @@
     <string name="key_sound_typewriter_summary">Tách tách như máy chữ cổ</string>
     <string name="key_sound_marimba">Marimba</string>
     <string name="key_sound_marimba_summary">Mỗi phím một nốt nhạc gỗ ngắn</string>
+    <string name="key_sound_custom">Âm của bạn</string>
+    <string name="key_sound_custom_summary">Một âm ngắn chọn từ máy</string>
 
     <string name="key_sound_volume_percent">%1$d%%</string>
     <string name="key_sound_volume_min">Tắt tiếng</string>
