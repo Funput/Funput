@@ -30,7 +30,7 @@ public final class KeyboardKeySounds: KeyboardSoundPlaying {
 
     public func prepare(style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
         let choice = Prepared(style: style, volume: volume, source: source)
-        guard style != .system, choice != prepared else { return }
+        guard style != .system, !volume.isSilent, choice != prepared else { return }
         prepared = choice
         switch source {
         case .media: pool.load(style)
@@ -47,26 +47,17 @@ public final class KeyboardKeySounds: KeyboardSoundPlaying {
     }
 
     /// The system style goes through `playInputClick()`, which only sounds while an
-    /// input view that adopts `UIInputViewAudioFeedback` is on screen.
+    /// input view that adopts `UIInputViewAudioFeedback` is on screen. It keeps its own
+    /// volume, so the slider's 0% silences only Funput's sounds.
     public func play(_ kind: KeySoundKind, style: KeySoundStyle, volume: KeySoundVolume, source: KeySoundVolumeSource) {
         guard style != .system else {
             UIDevice.current.playInputClick()
             return
         }
+        guard !volume.isSilent else { return }
         switch source {
         case .media: pool.play(kind, style: style, gain: volume.gain)
         case .ringer: systemSounds.play(kind, style: style, volume: volume)
-        }
-    }
-}
-
-extension KeySoundVolume {
-    /// A fraction of the system volume the sound follows; playback cannot exceed it.
-    var gain: Float {
-        switch self {
-        case .soft: 0.35
-        case .medium: 0.65
-        case .loud: 1
         }
     }
 }

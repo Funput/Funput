@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import AVFoundation
 import Foundation
+import FunputShared
 import os
 
 /// Writes a quieter copy of a bundled key sound, for players that take no volume.
@@ -12,14 +13,17 @@ import os
 enum KeySoundAttenuation {
     private static let log = Logger(subsystem: "app.funput.keyboard", category: "KeySound")
 
-    static func url(for source: URL, gain: Float) -> URL? {
-        guard gain < 1 else { return source }
+    /// Copies are named by the slider's percentage rather than the gain: squared gains
+    /// of the lowest steps round to the same whole percent. The `v` marks the new meaning,
+    /// so a copy an earlier build named by gain is never taken for a slider level.
+    static func url(for source: URL, volume: KeySoundVolume) -> URL? {
+        guard volume.gain < 1 else { return source }
         guard let directory = cacheDirectory() else { return nil }
-        let name = "\(source.deletingPathExtension().lastPathComponent)-\(Int((gain * 100).rounded())).wav"
+        let name = "\(source.deletingPathExtension().lastPathComponent)-v\(volume.percent).wav"
         let target = directory.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: target.path) { return target }
         do {
-            try writeCopy(of: source, gain: gain, to: target)
+            try writeCopy(of: source, gain: volume.gain, to: target)
             return target
         } catch {
             log.error("Key sound copy failed: \(error.localizedDescription, privacy: .public)")

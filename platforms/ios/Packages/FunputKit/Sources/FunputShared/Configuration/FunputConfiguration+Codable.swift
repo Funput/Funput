@@ -126,6 +126,11 @@ extension FunputConfiguration {
         if config.schemaVersion < 19 {
             config.schemaVersion = 19
         }
+        // v20 stores `keySoundVolume` as a percentage. `KeySoundVolume` itself still reads
+        // the three levels earlier builds wrote, at the same loudness, so nothing needs fixing up.
+        if config.schemaVersion < 20 {
+            config.schemaVersion = 20
+        }
         self = config
     }
 }

@@ -49,7 +49,7 @@ final class KeySystemSoundBank: @unchecked Sendable {
         loaded = selection
         for kind in KeySoundKind.allCases {
             guard let source = KeySoundPlayerPool.resourceURL(style: selection.style, kind: kind),
-                  let url = KeySoundAttenuation.url(for: source, gain: selection.volume.gain)
+                  let url = KeySoundAttenuation.url(for: source, volume: selection.volume)
             else {
                 Self.log.error("System key sound unavailable: \(selection.style.rawValue, privacy: .public)-\(kind.rawValue, privacy: .public)")
                 continue

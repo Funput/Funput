@@ -75,7 +75,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         hapticFeedbackStrength: HapticFeedbackStrength = .light,
         isKeySoundEnabled: Bool = false,
         keySoundStyle: KeySoundStyle = .system,
-        keySoundVolume: KeySoundVolume = .medium,
+        keySoundVolume: KeySoundVolume = .default,
         keySoundVolumeSource: KeySoundVolumeSource = .media,
         showsKeyPreviews: Bool = true,
         smartGesturesEnabled: Bool = true,
@@ -139,5 +139,5 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
     public static let defaultThemeID = "app.funput.theme.glass"
 
     /// Schema version emitted by this build. Bump when the stored shape changes.
-    public static let currentSchemaVersion = 19
+    public static let currentSchemaVersion = 20
 }

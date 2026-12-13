@@ -45,9 +45,9 @@ struct KeyboardKeySoundTests {
     func pressPlaysSelection() {
         let subject = GestureTestSubject(key: KeySpec(id: "delete", label: "", role: .backspace))
         subject.soundStyle = .wood
-        subject.soundVolume = .loud
+        subject.soundVolume = .full
         subject.begin()
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .delete, style: .wood, volume: .loud)])
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .delete, style: .wood, volume: .full)])
         #expect(subject.sounds.prepared.contains(.wood))
     }
 
@@ -57,7 +57,7 @@ struct KeyboardKeySoundTests {
         subject.soundStyle = .marimba
         subject.soundVolumeSource = .ringer
         subject.begin()
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .marimba, volume: .medium, source: .ringer)])
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .marimba, volume: .default, source: .ringer)])
     }
 
     @Test("Off neither loads nor plays a sound")
@@ -80,9 +80,9 @@ struct KeyboardKeySoundTests {
     func suggestionSound() {
         let subject = GestureTestSubject(key: KeySpec(id: "a", label: "a", role: .character))
         subject.soundStyle = .bubble
-        subject.soundVolume = .soft
+        subject.soundVolume = .of(40)
         subject.controller.performSuggestionFeedback(presentation: subject.presentation)
-        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .bubble, volume: .soft)])
+        #expect(subject.sounds.played == [SoundSpy.Played(kind: .key, style: .bubble, volume: .of(40))])
     }
 
     @Test("Every bundled style ships all three sounds")
@@ -94,12 +94,5 @@ struct KeyboardKeySoundTests {
         }
     }
 
-    @Test("Volume levels rise and never exceed the media volume")
-    func volumeGain() {
-        let gains = KeySoundVolume.allCases.map(\.gain)
-        #expect(gains == gains.sorted())
-        #expect(Set(gains).count == gains.count)
-        #expect(gains.allSatisfy { $0 > 0 && $0 <= 1 })
-    }
 }
 #endif

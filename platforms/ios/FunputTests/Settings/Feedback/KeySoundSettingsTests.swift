@@ -67,9 +67,9 @@ struct KeySoundSettingsTests {
             accessStore: KeyboardAccessStateTestStore(hasObservedFullAccess: false)
         )
 
-        #expect(model.selectKeySoundVolume(.loud))
-        #expect(store.configuration.keySoundVolume == .loud)
-        #expect(model.selectKeySoundVolume(.loud))
+        #expect(model.selectKeySoundVolume(.of(45)))
+        #expect(store.configuration.keySoundVolume == .of(45))
+        #expect(model.selectKeySoundVolume(.of(45)))
         #expect(store.saveCount == 1)
     }
 
@@ -96,7 +96,7 @@ struct KeySoundSettingsTests {
         )
 
         #expect(!model.selectKeySoundStyle(.wood))
-        #expect(!model.selectKeySoundVolume(.soft))
+        #expect(!model.selectKeySoundVolume(.full))
         #expect(model.showsSaveError)
         #expect(store.configuration == .default)
     }

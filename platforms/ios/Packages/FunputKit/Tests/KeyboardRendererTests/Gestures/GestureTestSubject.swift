@@ -67,7 +67,7 @@ final class GestureTestSubject {
     var hapticStrength: HapticFeedbackStrength = .light
     /// Off while nil, as the setting is by default.
     var soundStyle: KeySoundStyle?
-    var soundVolume: KeySoundVolume = .medium
+    var soundVolume: KeySoundVolume = .default
     var soundVolumeSource: KeySoundVolumeSource = .media
 
     lazy var controller = KeyboardSurfaceInteractionController(

@@ -3,12 +3,12 @@ import FunputShared
 import Testing
 
 struct KeySoundConfigurationTests {
-    @Test("Defaults keep the system click at the middle volume")
+    @Test("Defaults keep the system click at 70%")
     func defaults() {
         let config = FunputConfiguration.default
         #expect(!config.isKeySoundEnabled)
         #expect(config.keySoundStyle == .system)
-        #expect(config.keySoundVolume == .medium)
+        #expect(config.keySoundVolume == .default)
         #expect(config.keySoundVolumeSource == .media)
     }
 
@@ -26,7 +26,7 @@ struct KeySoundConfigurationTests {
         let config = try JSONDecoder().decode(FunputConfiguration.self, from: data)
         #expect(config.isKeySoundEnabled == enabled)
         #expect(config.keySoundStyle == .system)
-        #expect(config.keySoundVolume == .medium)
+        #expect(config.keySoundVolume == .default)
         #expect(config.schemaVersion == FunputConfiguration.currentSchemaVersion)
     }
 
@@ -34,7 +34,7 @@ struct KeySoundConfigurationTests {
     func roundTrip(style: KeySoundStyle) throws {
         var config = FunputConfiguration.default
         config.keySoundStyle = style
-        config.keySoundVolume = .loud
+        config.keySoundVolume = .of(35)
         config.keySoundVolumeSource = .ringer
         let data = try JSONEncoder().encode(config)
         let decoded = try JSONDecoder().decode(FunputConfiguration.self, from: data)
@@ -50,7 +50,7 @@ struct KeySoundConfigurationTests {
         """
         let config = try JSONDecoder().decode(FunputConfiguration.self, from: Data(json.utf8))
         #expect(config.keySoundStyle == .system)
-        #expect(config.keySoundVolume == .medium)
+        #expect(config.keySoundVolume == .default)
         #expect(config.keySoundVolumeSource == .media)
         #expect(config.isKeySoundEnabled)
         #expect(config.showsNumberRow)
