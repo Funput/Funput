@@ -64,6 +64,14 @@ pub(crate) fn classify(buffer: &str, rules: SyllableRules) -> SyllableStatus {
     // unfinished: no diacritic can fix the onset, and reading it as awaiting one
     // would let `adopt` reopen `tuớ` as a word in progress.
     let rhyme = toneless_rhyme(&parts, coda);
+    // What English shares with the names stands only in a name (#818): a cluster
+    // (`krông`, not `grên`) and a final `k` (`Đắk`, not `ták`).
+    if !ethnic::shared_cluster_takes(parts.onset, &rhyme) {
+        return SyllableStatus::Invalid;
+    }
+    if !ethnic::final_k_takes(&parts, &rhyme) {
+        return SyllableStatus::Invalid;
+    }
     let status = if ethnic::admits(parts.onset) {
         SyllableStatus::Complete
     } else if is_valid_rhyme(&rhyme) || gi_spells_ie_rhyme(parts.onset, &rhyme) {

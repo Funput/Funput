@@ -1,5 +1,6 @@
 //! Onset clusters of Tây Nguyên place and ethnic names. Every entry cites a real
-//! name that needs it; a cluster is added only with one.
+//! name that needs it; a cluster, or a rhyme after a shared one, is added only
+//! with one.
 
 use crate::unicode::marks::is_vowel;
 
@@ -9,27 +10,36 @@ use crate::unicode::marks::is_vowel;
 /// `d` from a later one (`droid` → `đroi`), so `đr` shares English's `dr`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ClusterKind {
-    /// English begins words with it too (`draw`, `plow`), so the rhyme must still
-    /// be Vietnamese — otherwise auto-restore would leave `draw` as `dră`.
+    /// English begins words with it too (`green`, `plans`), so it takes only the
+    /// rhymes of the names that need it ([`shared_cluster_takes`]). Any other
+    /// rhyme is English's, and auto-restore gives `grên` back as `green`.
     Shared,
     /// No English word begins with it, so the cluster alone proves the word is a
     /// name and the rhyme is taken as written (`Kpă`, `Dliê`).
     Distinct,
 }
 
-const SHARED: &[&str] = &[
-    "bh",  // Ea Bhốk
-    "bl",  // Blơr
-    "br",  // Brâu
-    "dr",  // Ea Drăng, Chư Drăng
-    "đr",  // M'Đrắk
-    "gl",  // Đắk Glong
-    "gr",  // Ia Grai
-    "kl",  // Ea Kly
-    "kr",  // Krông Pắc, Krông Búk
-    "phl", // Phlắc Khlá
-    "pl",  // Kon Plông, Pleiku
-    "pr",  // Chư Prông
+/// Each shared cluster with the only rhymes it takes: toneless and lowercase, the
+/// shape kept and a final `k` read as `c`, as [`toneless_rhyme`] spells them.
+///
+/// The list is the names, not the words to keep out: it is short and settled,
+/// where English is open-ended, so a word no dictionary holds (`prams` → `prám`)
+/// still restores.
+///
+/// [`toneless_rhyme`]: crate::validation::coda::toneless_rhyme
+const SHARED: &[(&str, &[&str])] = &[
+    ("bh", &["ôc"]),         // Ea Bhốk
+    ("bl", &[]),             // Blơr: its final `r` is VNI's (`closes_with_name_final`)
+    ("br", &["âu"]),         // Brâu
+    ("dr", &["ăng", "ang"]), // Ea Drăng, Chư Drăng; Pơng Drang
+    ("đr", &["ăc"]),         // M'Đrắk
+    ("gl", &["ong"]),        // Đắk Glong
+    ("gr", &["ai"]),         // Ia Grai
+    ("kl", &["y"]),          // Ea Kly
+    ("kr", &["ông", "ơng"]), // Krông Pắc, Krông Búk; Đắk Krơng
+    ("phl", &["ăc", "ao"]),  // Phlắc Khlá; Khlá Phlạo
+    ("pl", &["ông"]),        // Kon Plông
+    ("pr", &["ông"]),        // Chư Prông
 ];
 
 const DISTINCT: &[&str] = &[
@@ -64,20 +74,34 @@ pub(crate) fn cluster_kind(onset: &str) -> Option<ClusterKind> {
     if onset.chars().nth(1).is_none() || onset.chars().any(is_vowel) {
         return None;
     }
-    let is = |list: &[&str]| list.iter().any(|entry| same_letters(onset, entry));
-    if is(DISTINCT) {
+    if DISTINCT.iter().any(|entry| same_letters(onset, entry)) {
         Some(ClusterKind::Distinct)
-    } else if is(SHARED) {
+    } else if shared_rhymes(onset).is_some() {
         Some(ClusterKind::Shared)
     } else {
         None
     }
 }
 
+/// Whether `rhyme` (toneless, lowercase) may follow `onset`: always, unless the
+/// onset is a shared cluster, which takes only its names' rhymes. `krông` stands,
+/// `grên` is `green` (#818).
+pub(crate) fn shared_cluster_takes(onset: &str, rhyme: &str) -> bool {
+    shared_rhymes(onset).is_none_or(|rhymes| rhymes.contains(&rhyme))
+}
+
+/// The rhymes `onset` takes, when it is a shared cluster.
+fn shared_rhymes(onset: &str) -> Option<&'static [&'static str]> {
+    SHARED
+        .iter()
+        .find(|(cluster, _)| same_letters(onset, cluster))
+        .map(|&(_, rhymes)| rhymes)
+}
+
 /// `onset` spells `entry` (lowercase) in any case. An onset carries no diacritic,
 /// so ASCII folding plus `Đ` covers every letter one can hold. The byte length
 /// (the same for `Đ` and `đ`) rejects most entries up front.
-fn same_letters(onset: &str, entry: &str) -> bool {
+pub(super) fn same_letters(onset: &str, entry: &str) -> bool {
     if onset.len() != entry.len() {
         return false;
     }

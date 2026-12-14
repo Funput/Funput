@@ -38,7 +38,7 @@ impl<'a> SyllableParts<'a> {
     /// The iterators above are order-blind on purpose, so without this a
     /// consonant stranded between onset and nucleus is misread as the coda:
     /// `cno` → rhyme `on`, `ona` → `oan`. Onset clusters (`kr`, `pl`) are already
-    /// consumed by the onset, so `krông` and `plắk` stay well ordered.
+    /// consumed by the onset, so `krông` and `Đrắk` stay well ordered.
     pub fn is_well_ordered(&self) -> bool {
         self.rest
             .chars()

@@ -65,7 +65,7 @@ fn name_finals_live_in_vni_only() {
 fn place_names_are_complete_syllables() {
     for name in [
         "kpă", "Kpăng", "dliê", "hrê", "xrê", "Xtiêng", "rcăm", "rlâm", "mrơn", "ktlê", "khlá",
-        "phlắc", "phlạo", "tbuăn", "đrá", "Đrắk", "kđrao", "Hđrung", "kdăm", "rsươm",
+        "phlắc", "phlạo", "tbuăn", "Đrắk", "kđrao", "Hđrung", "kdăm", "rsươm",
     ] {
         assert!(is_complete_syllable(name), "{name} should be complete");
         assert!(!is_definitely_invalid(name), "{name} should stay alive");
@@ -73,8 +73,49 @@ fn place_names_are_complete_syllables() {
 }
 
 #[test]
+fn shared_clusters_take_only_their_names_rhymes() {
+    for name in [
+        "Bhốk", "Brâu", "Drăng", "Drang", "Đrắk", "Glong", "Grai", "Kly", "Krông", "Krơng",
+        "Phlắc", "Phlạo", "Plông", "Prông", "KRÔNG",
+    ] {
+        assert!(is_complete_syllable(name), "{name} should be complete");
+    }
+    // The same clusters before any other rhyme are English, typed in Telex (#818).
+    for english in [
+        "grên", "blơ", "brơn", "prăn", "plán", "plú", "prồ", "drâm", "glơ", "grít", "prám",
+        "priết", "grơ",
+    ] {
+        assert!(!is_complete_syllable(english), "{english} should restore");
+    }
+}
+
+#[test]
+fn a_final_k_stands_only_in_the_names_that_write_it() {
+    for name in ["Đắk", "ĐẮK", "đắk", "Lắk", "Búk", "Bhốk", "Đrắk"] {
+        assert!(is_complete_syllable(name), "{name} should be complete");
+    }
+    // Written toneless (`Đak Pơ`, `Đăk Glei`), a name still waits on its stop tone
+    // rather than being refused.
+    for name in ["Đak", "đăk"] {
+        assert!(is_reopenable_syllable(name), "{name} should not be refused");
+    }
+    // English ends words in `k` too: `task`, `desk`, `books`, `ask` (#818).
+    for english in ["ták", "dék", "bốk", "ák", "mák", "dúk", "hắk", "lốk", "tak"] {
+        assert!(!is_reopenable_syllable(english), "{english} should restore");
+    }
+    // A distinct cluster proves a name, whatever its final `k` follows.
+    for name in ["kpắk", "Hrốk", "kdắk", "xtík"] {
+        assert!(is_complete_syllable(name), "{name} should be complete");
+    }
+    // A native final `c` is not a `k`.
+    for word in ["tác", "bốc", "các"] {
+        assert!(is_complete_syllable(word), "{word} should be complete");
+    }
+}
+
+#[test]
 fn english_stays_restorable() {
-    // A shared cluster still needs a Vietnamese rhyme: Telex `draw` → `dră`.
+    // A shared cluster takes only its names' rhymes: Telex `draw` → `dră`.
     for word in ["dră", "blă", "kră", "drie"] {
         assert!(!is_complete_syllable(word), "{word} should not be complete");
     }

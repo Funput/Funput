@@ -2,14 +2,16 @@
 //! Vietnamese does not — `Krông Pắc`, `Kpă`, `Xtiêng`, `Đắk Lắk`.
 //!
 //! Every exception lives here, next to the names that justify it, and each is
-//! only as wide as English allows: auto-restore must still turn `draw`, `cool`
-//! and `know` back into English. What is accepted:
+//! only as wide as English allows: auto-restore must still turn `draw`, `green`,
+//! `cool` and `know` back into English. What is accepted:
 //!
 //! - **Cluster onsets** ([`cluster_kind`]). Those English also spells (`kr`,
-//!   `pl`) keep the Vietnamese rhyme check; those it never does (`kp`, `hr`,
-//!   `xt`) prove the word is a name, so any rhyme passes (`Kpă`, `Dliê`).
-//! - **Final `k`** read as `c` (`Đắk`, `Lắk`), in [`super::coda::normalized_coda`].
-//!
+//!   `pl`) take only the rhymes of the names that need them
+//!   ([`shared_cluster_takes`]: `Krông`, not `grên`); those it never does (`kp`,
+//!   `hr`, `xt`) prove the word is a name, so any rhyme passes (`Kpă`, `Dliê`).
+//! - **Final `k`** read as `c` (`Đắk`, `Lắk`) by [`super::coda::normalized_coda`]
+//!   while typing, and kept at the word boundary only in the names that write it
+//!   ([`final_k_takes`]: `Đắk`, not `ták` for `task`).
 //! - **Finals `h`, `l`, `r`** ([`closes_with_name_final`]) — `Chư Păh`, `Ea Nuôl`,
 //!   `Blơr` — in VNI only. In Telex they are English `cash` (`s` + `h` → `cáh`,
 //!   `aha` → `âh`), `cool` (`côl`) and the hỏi key. VNI reaches English only
@@ -21,8 +23,10 @@
 //! (`moot` → `môt`).
 
 mod clusters;
+mod final_k;
 
-pub(crate) use clusters::{ClusterKind, cluster_kind};
+pub(crate) use clusters::{ClusterKind, cluster_kind, shared_cluster_takes};
+pub(crate) use final_k::final_k_takes;
 
 /// Finals only place names use: `h` (`Chư Păh`), `l` (`Ea Nuôl`), `r` (`Blơr`).
 const NAME_FINALS: [char; 3] = ['h', 'l', 'r'];
