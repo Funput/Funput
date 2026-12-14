@@ -106,6 +106,40 @@ fn english_still_restores_in_telex() {
 }
 
 #[test]
+fn shared_clusters_keep_their_names_and_give_english_back() {
+    // Only the rhymes a name needs stand after `kr`, `pl`, `gr`…; English through
+    // the same clusters restores, listed in a dictionary or not (`prams`, #818).
+    // VNI is not asked: a word typed with a digit is never given back.
+    assert_eq!(
+        telex("glongf grais proong ploong drawng braau klys bhooks "),
+        "glòng grái prông plông drăng brâu klý bhốk "
+    );
+    for word in [
+        "green ", "blow ", "brown ", "prawn ", "plans ", "plus ", "grow ", "proof ", "priest ",
+        "drama ", "prams ", "grits ",
+    ] {
+        assert_eq!(telex(word), word);
+    }
+}
+
+#[test]
+fn a_final_k_types_the_names_and_gives_english_back() {
+    // `k` writes the stop only in the names that need it, or after a cluster only
+    // names begin with; English ends words in `k` too, listed in a dictionary or
+    // not (#818). Names with `đ` never restore, so they prove nothing here.
+    assert_eq!(
+        telex("lawks Buks bhooks kpawks hrooks "),
+        "lắk Búk bhốk kpắk hrốk "
+    );
+    for word in [
+        "ask ", "task ", "desk ", "mask ", "dusk ", "musk ", "books ", "looks ", "cooks ",
+        "hooks ", "hawks ", "oaks ", "tusk ",
+    ] {
+        assert_eq!(telex(word), word);
+    }
+}
+
+#[test]
 fn vni_digits_glued_to_words_still_restore() {
     // Including words ending in a name final: `bar1` must not stay `bár`.
     for word in [

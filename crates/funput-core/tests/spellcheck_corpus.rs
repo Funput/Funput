@@ -163,7 +163,6 @@ fn tay_nguyen_place_names_accepted() {
     for &s in &[
         "đắk",   // Đắk Lắk / Đắk Nông — final k ≈ c, sắc
         "lắk",   // Đắk Lắk
-        "plắk",  // cluster onset pl + final k
         "krông", // cluster onset kr (Krông Pa, Krông Nô)
         "drăng", // cluster onset dr (Ea Drăng)
         "glong", // cluster onset gl (Đắk Glong)
@@ -223,6 +222,18 @@ fn tay_nguyen_out_of_scope_still_rejected() {
     // Onsets English begins words with stay out too: `know` → `knơ`, `slow` → `slơ`.
     for s in ["knơ", "slơ"] {
         assert!(!is_complete_syllable(s), "English onset: {s}");
+    }
+    // A cluster shared with English takes only its names' rhymes: `green` → `grên`,
+    // `plans` → `plán` are English, whatever the rhyme (#818).
+    for s in ["grên", "blơ", "brơn", "prăn", "plán", "drâm", "plắk"] {
+        assert!(
+            !is_complete_syllable(s),
+            "English through a shared cluster: {s}"
+        );
+    }
+    // So does a final `k` outside the names that write it: `task`, `books`.
+    for s in ["ták", "bốk", "dék", "ák"] {
+        assert!(!is_complete_syllable(s), "English final k: {s}");
     }
 }
 
