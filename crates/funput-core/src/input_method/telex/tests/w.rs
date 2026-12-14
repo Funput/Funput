@@ -37,6 +37,18 @@ fn ua_targets_u_except_qu_glide() {
 }
 
 #[test]
+fn repeated_w_behind_the_final_names_the_shape_it_reverts() {
+    for buffer in ["tăn", "khoăn", "tắn"] {
+        shape(buffer, VowelShape::Breve);
+    }
+    for buffer in ["tơn", "bơc", "dươc", "trương", "ngươi"] {
+        shape(buffer, VowelShape::Horn);
+    }
+    // Half of `ươ` is still missing its horn: the key finishes the pair.
+    shape("nưoc", VowelShape::Horn);
+}
+
+#[test]
 fn defers_one_w_typed_between_onset_and_nucleus() {
     for keys in ["two", "swan", "swift", "cwon", "nwux", "quwon", "Two", "tw"] {
         assert!(telex_defers_w(keys), "{keys}");

@@ -32,6 +32,15 @@ pub(super) fn horned_uo_pair(buffer: &str) -> Option<(usize, usize)> {
     )
 }
 
+/// Adjacent `ư` + plain `o` (`nưoc`): the half-made `ươ` a horn key finishes.
+pub(crate) fn half_horned_uo_pair(buffer: &str) -> Option<(usize, usize)> {
+    pair_in_vowel_cluster(
+        buffer,
+        |u| shaped_stem(u, 'u', VowelShape::Horn),
+        |o| plain_stem(o, 'o'),
+    )
+}
+
 fn shaped_stem(ch: char, base: char, shape: VowelShape) -> bool {
     shape_on_vowel(ch) == Some(shape)
         && base_vowel(ch).is_some_and(|stem| stem.eq_ignore_ascii_case(&base))

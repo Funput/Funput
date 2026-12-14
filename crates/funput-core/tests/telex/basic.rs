@@ -91,6 +91,26 @@ fn telex_revert() {
 }
 
 #[test]
+fn telex_revert_w_behind_the_final() {
+    // A `w` typed again after the final takes back the trần/móc, like `aww` → `aw`
+    // next to the vowel, instead of going in as a letter (`tănw`) or horning another
+    // vowel (`khơăn`).
+    assert_eq!(type_keys("tanww"), "tanw");
+    assert_eq!(type_keys("tonww"), "tonw");
+    assert_eq!(type_keys("bocww"), "bocw");
+    assert_eq!(type_keys("duocww"), "duocw");
+    assert_eq!(type_keys("khoanww"), "khoanw");
+    assert_eq!(type_keys("tanwsw"), "tánw"); // the tone stays
+    assert_eq!(type_keys("duocwjw"), "duọcw");
+    // `ư` typed first already completes `ươ`, so the next `w` is a repeat too.
+    assert_eq!(type_keys("nuwoc"), "nươc");
+    assert_eq!(type_keys("nuwocw"), "nuocw");
+    // Unchanged: one `w` still shapes, wherever it is typed.
+    assert_eq!(type_keys("nuocws"), "nước");
+    assert_eq!(type_keys("tanw"), "tăn");
+}
+
+#[test]
 fn telex_multi_syllable_words() {
     assert_eq!(
         crate::support::type_words(InputMethod::Telex, "xins chaof banj"),
