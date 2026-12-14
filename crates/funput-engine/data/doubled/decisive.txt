@@ -31,6 +31,7 @@ asso
 assum
 assur
 assyr
+awkw
 baffl
 barnar
 barracks
@@ -152,6 +153,7 @@ dissol
 disson
 dissu
 dossie
+downw
 dresse
 dressi
 duffe
@@ -471,6 +473,7 @@ warrin
 warrio
 warw
 wasps
+wayw
 weeke
 wises
 worri

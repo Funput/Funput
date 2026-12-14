@@ -39,6 +39,15 @@ fn telex_ass_revert_tone() {
     assert_eq!(results[2].output, "as");
 }
 
+/// #818: `tanwa` composes `tân`, and `ww` is the way out to the letters typed.
+#[test]
+fn telex_ww_behind_the_final_types_the_letter() {
+    assert_eq!(
+        crate::support::app_text(InputMethod::Telex, "tanwwa sotwwo "),
+        "tanwa sotwo "
+    );
+}
+
 #[test]
 fn telex_ngs_literal() {
     let (buffer, results) = crate::support::type_keys(InputMethod::Telex, "ngs");

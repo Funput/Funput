@@ -1,8 +1,10 @@
-use crate::composition::uo_horn::uo_pair_in_vowel_cluster;
+use crate::composition::uo_horn::{half_horned_uo_pair, uo_pair_in_vowel_cluster};
 use crate::input_method::KeyAction;
 use crate::orthography::glide::{self, Glide};
 use crate::unicode::marks::{is_vowel, tone_on_vowel, vowel_stem};
-use crate::unicode::shapes::{VowelShape, base_vowel, shape_on_vowel, shape_target_index};
+use crate::unicode::shapes::{
+    VowelShape, base_vowel, shape_on_vowel, shape_target_index, shaped_vowel_index,
+};
 
 use super::super::last_char;
 
@@ -54,6 +56,9 @@ pub(crate) fn classify(buffer: &str) -> Option<KeyAction> {
             return horn();
         }
     }
+    if let Some(shape) = repeated_w_shape(buffer) {
+        return Some(KeyAction::Shape(shape));
+    }
     if shape_target_index(buffer, VowelShape::Breve).is_some() {
         return Some(KeyAction::Shape(VowelShape::Breve));
     }
@@ -61,6 +66,21 @@ pub(crate) fn classify(buffer: &str) -> Option<KeyAction> {
         return horn();
     }
     None
+}
+
+/// The trần or móc a `w` already put on the nucleus, read from behind the final
+/// (`tăn`, `sơt`, `dươc`): the same key again is its revert (`tănw` → `tanw`), as
+/// `aww` → `aw` is next to the vowel. Without this the key found no target and
+/// went in as a letter (`tănw`), or horned another vowel (`khoăn` → `khơăn`).
+///
+/// A half-made `ươ` (`nưoc`) is the one exception: there the key finishes the pair.
+fn repeated_w_shape(buffer: &str) -> Option<VowelShape> {
+    if half_horned_uo_pair(buffer).is_some() {
+        return None;
+    }
+    [VowelShape::Breve, VowelShape::Horn]
+        .into_iter()
+        .find(|&shape| shaped_vowel_index(buffer, shape).is_some())
 }
 
 fn ends_with_qu_glide(buffer: &str) -> bool {
