@@ -12,20 +12,35 @@ pub(crate) const CAPACITY: usize = 32;
 /// Inactive (empty) until the word's first revert, so a word without one never
 /// touches it: [`Literal::follow`] does nothing until [`Literal::start`] has run.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Literal(String);
+pub(crate) struct Literal {
+    typed: String,
+    /// `Session::keys` as the screen switched to `typed` (`masa` for `massa`), plus
+    /// the keys after it, kept for a word boundary that finds the word unlisted.
+    /// After a revert `keys` is the text on screen, so it may carry marks (`rêcs`).
+    /// Empty until [`Literal::set_aside`].
+    shortened: String,
+}
 
 impl Literal {
     pub(crate) fn new() -> Self {
-        Self(String::with_capacity(CAPACITY))
+        Self {
+            typed: String::with_capacity(CAPACITY),
+            shortened: String::with_capacity(CAPACITY),
+        }
     }
 
     /// Whether the word has had a revert, and so is being followed.
     pub(crate) fn is_active(&self) -> bool {
-        !self.0.is_empty()
+        !self.typed.is_empty()
     }
 
     pub(crate) fn as_str(&self) -> &str {
-        &self.0
+        &self.typed
+    }
+
+    /// What the word was before the screen switched to the typed keys, if it has.
+    pub(crate) fn shortened(&self) -> Option<&str> {
+        (!self.shortened.is_empty()).then_some(self.shortened.as_str())
     }
 
     /// Start following the word from `keys`, which still hold the key the revert
@@ -33,20 +48,32 @@ impl Literal {
     /// following and leaves it alone.
     pub(crate) fn start(&mut self, keys: &str) {
         if !self.is_active() {
-            self.0.push_str(keys);
+            self.typed.push_str(keys);
+        }
+    }
+
+    /// Keep `keys`, the shortened form the screen is about to trade for the typed
+    /// keys. Only the first switch counts: after it, the keys that follow join both.
+    pub(crate) fn set_aside(&mut self, keys: &str) {
+        if self.is_active() && self.shortened.is_empty() {
+            self.shortened.push_str(keys);
         }
     }
 
     /// Record the key that just joined `keys`, while the word is being followed.
     pub(crate) fn follow(&mut self, key: char) {
         if self.is_active() {
-            self.0.push(key);
+            self.typed.push(key);
+        }
+        if !self.shortened.is_empty() {
+            self.shortened.push(key);
         }
     }
 
     /// Drop the word, keeping the capacity for the next one.
     pub(crate) fn reset(&mut self) {
-        self.0.clear();
+        self.typed.clear();
+        self.shortened.clear();
     }
 }
 
