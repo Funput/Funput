@@ -4,29 +4,57 @@
 //! last, which reads as random. The bound is the work area — screen minus taskbar
 //! — of the monitor the pointer is on, never the primary screen. A monitor left
 //! of the primary has negative coordinates.
+//!
+//! The position has to be set before the native window exists. Slint creates it
+//! on the first event-loop turn, sizes it and makes it visible in that same turn,
+//! so a window moved any later shows first wherever Windows put it and then jumps
+//! (#781). A position set before then goes into the window's creation attributes.
+
+mod frame;
+mod opening;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use slint::{ComponentHandle, PhysicalPosition};
+use slint::PhysicalPosition;
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
 
 use crate::shared::monitor;
+use opening::Opening;
 
-/// Centre `component`'s window on the first event-loop turn, the first one where
-/// its native window exists to be measured.
+/// Open `component`'s window centred. Call right after `show()` and before the
+/// event loop runs.
 ///
-/// Only a weak handle waits in the queue, so a window closed before that turn is
-/// skipped rather than kept alive.
-pub(crate) fn center_once_shown<C: ComponentHandle + 'static>(component: &C) {
+/// The window has no size yet, so its outer size is predicted from the size its
+/// `.slint` file gives it, the monitor's scale, and the frame winit draws around
+/// it.
+///
+/// Once the window exists it is measured and centred again on the same work area,
+/// in case the guess was off. When the guess was right that second pass does not
+/// move it. Only a weak handle waits for that turn, so a window closed before then
+/// is skipped rather than kept alive.
+pub(crate) fn center_on_open<C: Opening>(component: &C) {
+    let target = monitor::at(cursor());
+    let work = monitor::work_area(target);
+    let outer = frame::outer_size(
+        component.open_size(),
+        monitor::scale(target),
+        monitor::dpi(target),
+        C::RESIZABLE,
+    );
+    let (x, y) = origin(work, outer);
+    // Unconditional: before the window exists its position reads as (0, 0), the
+    // spot a window too big for a primary work area would be centred at.
+    component.window().set_position(PhysicalPosition::new(x, y));
+
     let weak = component.as_weak();
     let _ = slint::invoke_from_event_loop(move || {
         if let Some(component) = weak.upgrade() {
-            center(component.window());
+            center(component.window(), work);
         }
     });
 }
 
-fn center(window: &slint::Window) {
+fn center(window: &slint::Window, work: RECT) {
     let Some(hwnd) = hwnd(window) else {
         return; // no native window: leave it where Windows put it
     };
@@ -35,7 +63,6 @@ fn center(window: &slint::Window) {
     let Some(before) = outer_size(hwnd) else {
         return;
     };
-    let work = monitor::work_area(monitor::at(cursor()));
     move_to(window, origin(work, before));
     // Arriving on a monitor with another DPI rescales the window during that move,
     // so its old size no longer centres. One more move at the new size stays on the
@@ -45,8 +72,12 @@ fn center(window: &slint::Window) {
     }
 }
 
+/// Place the window's frame at `(x, y)`, unless it is already there.
 fn move_to(window: &slint::Window, (x, y): (i32, i32)) {
-    window.set_position(PhysicalPosition::new(x, y));
+    let target = PhysicalPosition::new(x, y);
+    if window.position() != target {
+        window.set_position(target);
+    }
 }
 
 fn hwnd(window: &slint::Window) -> Option<HWND> {

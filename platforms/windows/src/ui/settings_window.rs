@@ -30,7 +30,7 @@ pub(super) fn open() {
     settings_callbacks::wire(&window);
     let _ = window.show();
     schedule_backdrop(window.as_weak());
-    common::center_once_shown(&window);
+    common::center_on_open(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
     if let Ok(tab) = std::env::var("FUNPUT_SETTINGS_ACTIVE")
         && !tab.is_empty()

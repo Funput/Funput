@@ -5,4 +5,4 @@ mod follow;
 mod place;
 
 pub(crate) use follow::follow_vi_en;
-pub(crate) use place::center_once_shown;
+pub(crate) use place::center_on_open;
