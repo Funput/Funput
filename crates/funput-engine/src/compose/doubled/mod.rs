@@ -13,7 +13,9 @@
 //!
 //! Most of those words are decided before they end: once the shortened form on
 //! screen can no longer begin any English word (`pasw`), the raw keys (`passw`) are
-//! shown at once and the rest of the word is typed on top of them.
+//! shown at once and the rest of the word is typed on top of them. A prefix only
+//! promises a word, so the boundary still asks for the whole one: `massa` began
+//! `massage` but is none, and goes back to what the revert left (`masa`, #818).
 //!
 //! The keys as typed are also what Flip shows as the raw form and what gõ tắt tries
 //! first, so the key a revert swallowed is never out of the user's reach.
@@ -22,8 +24,10 @@
 //! for the mid-word switch — generated from the English lexicon by
 //! `funput-lexicon-tool doubled`. Regenerate them when `en.tsv` or the core changes.
 
+mod boundary;
 mod literal;
 
+pub(crate) use boundary::boundary_form;
 pub(crate) use literal::Literal;
 
 use crate::compose::sorted_lines::SortedLines;
@@ -74,22 +78,12 @@ pub(crate) fn typed_keys(session: &Session) -> &str {
 }
 
 /// Once the screen shows the literal, `keys` takes it too: the boundary then sees a
-/// word already shown as typed, and English restore has nothing left to undo.
+/// word already shown as typed, and English restore has nothing left to undo. The
+/// shortened keys it replaces are set aside for [`boundary_form`].
 pub(crate) fn settle_keys(session: &mut Session) {
+    session.literal.set_aside(&session.keys);
     session.keys.clear();
     session.keys.push_str(session.literal.as_str());
-}
-
-/// Whether the word boundary should write [`Session::literal`] over what is shown.
-///
-/// A manual flip is the user's own choice for the word and outranks the table.
-/// Digits glued to the end are a number, not part of the word: `pass1` is `pass`.
-pub(crate) fn restorable(session: &Session) -> bool {
-    let literal = session.literal.as_str();
-    has_literal(session)
-        && session.restore_override.is_none()
-        && session.buffer != literal
-        && WORDS.contains(literal.trim_end_matches(|key: char| key.is_ascii_digit()))
 }
 
 /// Whether to show [`Session::literal`] instead of `composed` right now, mid-word.

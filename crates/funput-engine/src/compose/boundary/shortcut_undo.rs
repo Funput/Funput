@@ -51,8 +51,8 @@ struct Expansion {
 /// English restore would turn back into keys (`text`, not `tẽt`) comes back as
 /// those keys, exactly as a refused retype does.
 pub(super) fn plain_form(session: &Session) -> String {
-    if doubled::restorable(session) {
-        session.literal.as_str().to_owned()
+    if let Some(form) = doubled::boundary_form(session) {
+        form.to_owned()
     } else if super::judge(session).restore {
         session.keys.clone()
     } else {

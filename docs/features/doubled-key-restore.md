@@ -13,7 +13,7 @@ và không nuốt phím. Tiện lợi khi gõ song ngữ."
 
 | Thành phần | Ở đâu |
 |---|---|
-| Logic | `crates/funput-engine/src/compose/doubled/` (`mod.rs`, `literal.rs`); tra bảng bằng `compose/sorted_lines.rs` (dùng chung với [collision restore](english-collision-restore.md)); chọn dạng hiển thị ở `compose/pipeline/display.rs` |
+| Logic | `crates/funput-engine/src/compose/doubled/` (`mod.rs`, `literal.rs`, `boundary.rs`); tra bảng bằng `compose/sorted_lines.rs` (dùng chung với [collision restore](english-collision-restore.md)); chọn dạng hiển thị ở `compose/pipeline/display.rs` |
 | Trạng thái, công tắc | `Session.literal` (kiểu `Literal`), `EngineConfig.restore_doubled_keys` (mặc định bật, chỉ Rust) |
 | Bảng từ | `crates/funput-engine/data/doubled/words.txt` (3 244 từ, 31 889 byte), `decisive.txt` (480 phần đầu, 3 207 byte), `overrides.txt`. Mục dài nhất 18 chữ |
 | Bộ sinh | `funput-lexicon-tool doubled` (`crates/funput-lexicon-tool/src/doubled/`, luật thói quen gõ lặp ở `habit.rs`; `overrides`, `SETUPS` và các hàm rank/ghi nằm ở `src/wordlist/`, dùng chung với `collision`) |
@@ -175,6 +175,7 @@ Trong một từ có hủy dấu, engine giữ ba chuỗi:
 |---|---|---|---|
 | Dạng tiếng Việt | `vn_form` | `pas` | Dạng core ghép được, dùng cho Flip |
 | Đích khôi phục | `keys` | `pas` | Như hôm nay: phím thô sau khi hủy dấu đã nuốt phím lặp. English restore ở ranh giới từ trả về dạng này |
+| Dạng đã cất | trong `literal` | (rỗng) | `keys` ngay trước khi màn hình chuyển sang hiện `literal` (`masa` khi gõ `massa`), cộng các phím gõ sau. Sau lần hủy dấu, `keys` là chữ trên màn hình, nên có thể mang dấu (`rêcs`). Ranh giới từ trả về dạng này cho từ không có trong bảng, khi nó là chữ ASCII (§5.2) |
 | **Chuỗi phím gốc** | `literal` (**mới**, kiểu `Literal`) | `pass` | Mọi phím đã gõ, kể cả phím bị nuốt. Rỗng cho tới lần hủy dấu đầu tiên |
 
 `keys` là **đích khôi phục**: English restore trả về nó, và `verify_alignment` của typo-correction đếm
@@ -209,6 +210,40 @@ trong bảng.
 Kết quả trả về là `ImeResult::send(buffer.chars().count(), literal + boundary)`, qua helper
 `replace_word` dùng chung với English restore. Đây đúng là dạng English restore đang trả, nên mọi
 shell đã xử lý được.
+
+**Chiều ngược lại (#818).** Một phần đầu quyết định (§5.3) chỉ hứa hẹn có một từ trong bảng. `massa`
+là phần đầu của `massage`, `massacre`, nên giữa từ màn hình đã hiện `massa`; nhưng bản thân `massa`
+không phải từ. Lúc chuyển sang hiện thô, `doubled::settle_keys` cất các phím rút gọn đang bị thay
+(`masa`) vào `Literal::set_aside`, và các phím gõ sau đó cũng được thêm vào cả hai. Ở ranh giới từ,
+`doubled::boundary_form` trả về các phím rút gọn khi **đủ tất cả**:
+
+- tính năng đang chạy cho từ này, và người dùng chưa Flip;
+- màn hình đang hiển thị đúng `literal`;
+- `literal` (bỏ chữ số cuối) **không** có trong bảng;
+- `literal` không đi qua một từ trong bảng (`doubled/boundary.rs::reaches_a_listed_word`). Một phần
+  đầu của `literal` có trong bảng được tính là đã đi qua khi:
+  - nó dài tới hoặc quá phần đầu quyết định: số nhiều, dạng chia, từ ghép (`massages`, `coffees`,
+    `esteeming`, `coffeehouse`);
+  - hoặc phần còn lại chỉ là một đuôi tiếng Anh (`ENDINGS`: `s`, `es`, `ed`, `er`, `ers`, `est`, `ing`,
+    `ings`, `ly`, `y`, `ness`, `ment`, `less`, `ful`, `able`, `ies`, `ied`, `ier`, `iers`, `iest`, `ily`,
+    `iness`), kể cả khi gốc từ kết thúc trước phần đầu quyết định (`messes`, `kisser`, `messier`,
+    `grassless`). Một đuôi chỉ có thể giữ từ như đã gõ, đúng như mọi từ được hiện thô trước #818;
+
+  `massa` là `mass` + `a`: `mass` đứng trước phần đầu quyết định và `a` không phải đuôi, nên không
+  được tính;
+- dạng đã cất là chữ ASCII và khác `literal`.
+
+Kết quả là `massa ` → `masa `, `muffi ` → `mufi `, giống hệt khi tắt tính năng. Hai trường hợp giữ
+nguyên như đã gõ, vì không có dạng phím thô nào để quay về:
+
+- từ được quyết định ngay ở phím hủy dấu (`keepe`, `quiesce`): màn hình chưa từng hiện dạng ngắn hơn;
+- từ mà lần hủy dấu để lại dấu (`rêcs` khi gõ `recess…`): quay về sẽ ra một chuỗi không phải tiếng
+  Việt cũng không phải tiếng Anh.
+
+Trong `en.tsv`, mọi từ chạm tới một phần đầu quyết định đều có trong bảng, nên độ phủ tiếng Anh không
+đổi. Những từ ngoài `en.tsv` dựng trên một từ trong bảng được test giữ chữ đôi
+(`a_word_built_on_a_listed_word_keeps_the_doubled_key_it_showed`). Từ ghép trên một gốc ngắn hơn
+phần đầu quyết định (`messhall`, `passerby`) thì quay về dạng rút gọn; Flip vẫn lấy lại được phím đã gõ.
 
 ### 5.3. Quyết định giữa từ
 
@@ -307,6 +342,8 @@ thái của giai đoạn 3 (§8.1).
 | `offf ` | `off ` | `off ` | không đổi |
 | `ww ` (Telex nâng cao) | `w ` | `w ` | không đổi (cách gõ chữ `w` thường, §5.5) |
 | `passte ` | `paste ` | `paste ` | không đổi (`passte` không phải từ) |
+| `massa `, `muffi ` | `masa `, `mufi ` | `masa `, `mufi ` | dấu cách lấy lại phím rút gọn (§5.2, #818) |
+| `massage `, `muffin `, `warren ` | `masage `, `mufin `, `waren ` | `massage `, `muffin `, `warren ` | giữa từ |
 | `mas ` | `má ` | `má ` | không đổi (không có hủy dấu) |
 | VNI `a11 ` | `a1 ` | `a1 ` | không đổi (VNI) |
 
@@ -396,8 +433,9 @@ restore `cảd ` → `card `.
 
 | Tầng | Thay đổi |
 |---|---|
-| `crates/funput-engine/src/compose/doubled/mod.rs` (mới) | `on_revert`, `has_literal`, `typed_keys`, `settle_keys`, `restorable`, `decides_raw`: toàn bộ logic, thuần, có unit test |
-| `crates/funput-engine/src/compose/doubled/literal.rs` (mới) | Kiểu `Literal` bọc một `String`: `new`, `start`, `follow`, `reset`, `is_active`, `as_str`. `CAPACITY = 32` (§6.2) |
+| `crates/funput-engine/src/compose/doubled/mod.rs` (mới) | `on_revert`, `has_literal`, `typed_keys`, `settle_keys`, `decides_raw`: logic giữa từ, thuần, có unit test |
+| `crates/funput-engine/src/compose/doubled/boundary.rs` | `boundary_form` (trước đây là `restorable`) và `reaches_a_listed_word`: quyết định ở ranh giới từ (§5.2) |
+| `crates/funput-engine/src/compose/doubled/literal.rs` (mới) | Kiểu `Literal` giữ chuỗi phím đã gõ và dạng đã cất: `new`, `start`, `set_aside`, `follow`, `reset`, `is_active`, `as_str`, `shortened`. `CAPACITY = 32` (§6.2) |
 | `crates/funput-engine/data/doubled/words.txt`, `decisive.txt` (mới, sinh tự động) | `WORDS` và `DECISIVE`: mỗi dòng một mục, đã sắp xếp |
 | `crates/funput-engine/src/compose/doubled/lookup.rs` (mới) | `SortedLines`: tìm nhị phân trên văn bản nhúng, không phân biệt hoa thường ASCII, không cấp phát |
 | `crates/funput-engine/src/model/session.rs` | Trường `literal: Literal`. Trong code chạy thật, mọi phím gõ vào `keys` đều đi qua `push_key`, hàm cho `literal` đi theo. `clear()` và `resync_after_backspace()` gọi `literal.reset()` |

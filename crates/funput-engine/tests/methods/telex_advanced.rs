@@ -211,7 +211,9 @@ fn layout_stays_compact() {
     // table's index of capitalized triggers is boxed the same way, present only once
     // one is stored (192 → 200). `NumberGlue` grew into `Lead`, which keeps up to 8
     // symbols glued in front of a word inline so the keystroke path never allocates
-    // for them (200 → 216).
+    // for them (200 → 216). Doubled-key restore keeps the shortened keys it shows
+    // raw over, so the boundary can take an unlisted word back (`massa` → `masa`):
+    // a second string, reserved up front like the first (216 → 240).
     // Keep `benchmarks/README.md` in step when this moves.
-    assert_eq!(std::mem::size_of::<Engine>(), 216);
+    assert_eq!(std::mem::size_of::<Engine>(), 240);
 }

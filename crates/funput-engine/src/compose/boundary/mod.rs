@@ -90,12 +90,13 @@ fn keystrokes_intend_vietnamese(session: &Session) -> bool {
 }
 
 /// The word as one of the embedded English lists says it was typed, ready to
-/// replace what is shown: the keys a revert swallowed ([`doubled`]), or the keys a
+/// replace what is shown: the keys a revert swallowed, or the shortened keys of a
+/// word shown raw that the list does not hold ([`doubled`]), or the keys a
 /// composition rule read as diacritics ([`collision`]). These outrank the syllable
 /// verdict, because each list holds exactly the words that verdict gets wrong.
 fn listed_restore(session: &Session, boundary_key: char) -> Option<ImeResult> {
-    let raw = if doubled::restorable(session) {
-        session.literal.as_str()
+    let raw = if let Some(form) = doubled::boundary_form(session) {
+        form
     } else if collision::restorable(session) {
         session.keys.as_str()
     } else {

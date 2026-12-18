@@ -63,7 +63,8 @@ fn the_pipeline_shows_the_raw_keys_once_decided() {
     let session = typed(InputMethod::Telex, "passw");
     assert_eq!(session.buffer, "passw");
     assert_eq!(session.keys, "passw");
-    assert!(!restorable(&session));
+    // Cut short there, the word is no listed one: the boundary takes back the switch.
+    assert_eq!(boundary_form(&session), Some("pasw"));
 }
 
 #[test]
@@ -100,15 +101,36 @@ fn the_first_revert_keeps_the_doubled_key_and_later_keys_follow() {
 }
 
 #[test]
-fn restorable_only_for_a_listed_word_not_yet_shown() {
-    assert!(restorable(&typed(InputMethod::Telex, "pass")));
-    assert!(!restorable(&typed(InputMethod::Telex, "tesst")));
-    assert!(!restorable(&typed(InputMethod::Telex, "mixx")));
+fn the_boundary_writes_the_typed_keys_only_for_a_listed_word_not_yet_shown() {
+    let form = |keys| boundary_form(&typed(InputMethod::Telex, keys)).map(str::to_owned);
+    assert_eq!(form("pass").as_deref(), Some("pass"));
+    assert_eq!(form("tesst"), None);
+    assert_eq!(form("mixx"), None);
     // Decided mid-word, `password` is already shown as typed when it ends.
-    assert!(!restorable(&typed(InputMethod::Telex, "password")));
+    assert_eq!(form("password"), None);
     let mut waiting = Session::new();
     waiting.config.eager_restore = false;
-    assert!(restorable(&typed_in(waiting, "password")));
+    assert_eq!(
+        boundary_form(&typed_in(waiting, "password")),
+        Some("password")
+    );
+}
+
+#[test]
+fn a_word_shown_raw_but_unlisted_goes_back_to_its_shortened_keys() {
+    // `massa` is decisive (`massage`, `massacre`) but no word itself (#818).
+    let session = typed(InputMethod::Telex, "massa");
+    assert_eq!(session.buffer, "massa");
+    assert_eq!(boundary_form(&session), Some("masa"));
+    // Keys after the switch join the shortened form too.
+    assert_eq!(
+        boundary_form(&typed(InputMethod::Telex, "massac")),
+        Some("masac")
+    );
+    // A manual flip to the typed keys is the user's choice and stays.
+    let mut flipped = typed(InputMethod::Telex, "massa");
+    flipped.restore_override = Some(crate::compose::RestoreOverride::ForceRaw);
+    assert_eq!(boundary_form(&flipped), None);
 }
 
 #[test]
@@ -117,7 +139,7 @@ fn switched_off_it_never_starts() {
     session.config.restore_doubled_keys = false;
     let session = typed_in(session, "pass");
     assert!(!session.literal.is_active());
-    assert!(!restorable(&session));
+    assert_eq!(boundary_form(&session), None);
 }
 
 #[test]
@@ -150,9 +172,10 @@ fn keys_seeded_from_the_screen_never_start_a_literal() {
 
 #[test]
 fn digits_glued_to_the_end_do_not_hide_a_listed_word() {
-    assert!(restorable(&typed(InputMethod::Telex, "pass1")));
-    assert!(restorable(&typed(InputMethod::Telex, "boss23")));
-    assert!(!restorable(&typed(InputMethod::Telex, "off1")));
+    let form = |keys| boundary_form(&typed(InputMethod::Telex, keys)).map(str::to_owned);
+    assert_eq!(form("pass1").as_deref(), Some("pass1"));
+    assert_eq!(form("boss23").as_deref(), Some("boss23"));
+    assert_eq!(form("off1"), None);
 }
 
 #[test]
@@ -178,4 +201,24 @@ fn a_literal_follows_only_once_started() {
     assert_eq!(literal.as_str(), "passw");
     literal.reset();
     assert!(!literal.is_active());
+}
+
+#[test]
+fn the_shortened_keys_are_set_aside_once_and_follow_after() {
+    let mut literal = Literal::new();
+    literal.set_aside("ignored");
+    assert_eq!(
+        literal.shortened(),
+        None,
+        "nothing to set aside before a revert"
+    );
+    literal.start("mass");
+    literal.follow('a');
+    literal.set_aside("masa");
+    literal.set_aside("ignored");
+    literal.follow('c');
+    assert_eq!(literal.as_str(), "massac");
+    assert_eq!(literal.shortened(), Some("masac"));
+    literal.reset();
+    assert_eq!(literal.shortened(), None);
 }

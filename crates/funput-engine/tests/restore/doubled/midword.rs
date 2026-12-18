@@ -4,7 +4,7 @@
 use funput_core::{ExtraOnsets, InputMethod, SyllableRules};
 use funput_engine::{Action, Engine, ImeResult};
 
-use super::engine;
+use super::{engine, telex};
 use crate::support::app_text_in;
 
 const WORDS: &str = include_str!("../../../data/doubled/words.txt");
@@ -121,4 +121,97 @@ fn every_listed_word_ends_the_same_switched_mid_word_or_at_the_boundary() {
             }
         }
     }
+}
+
+/// A decisive prefix only promises a listed word. Where the word ends unlisted, the
+/// boundary takes the switch back and commits what the feature off would:
+/// `massa` → `masa`, `muffi` → `mufi` (#818).
+#[test]
+fn a_word_switched_mid_word_keeps_its_doubled_key_only_if_listed() {
+    let wide = SyllableRules::STANDARD.with_extra_onsets(ExtraOnsets::ZFWJ);
+    let text = |restore_doubled_keys: bool, keys: &str| {
+        let mut engine = engine(InputMethod::Telex, restore_doubled_keys);
+        engine.update_config(|config| config.syllable_rules = wide);
+        app_text_in(&mut engine, keys)
+    };
+    for (keys, shown) in [
+        ("massa ", "masa "),
+        ("Massa ", "Masa "),
+        ("muffi ", "mufi "),
+        ("passw ", "pasw "),
+        ("nassa ", "nasa "),
+        ("warrem ", "warem "),
+        ("massage ", "massage "),
+        ("massages ", "massages "),
+        ("coffees ", "coffees "),
+        ("esteeming ", "esteeming "),
+        ("harasser ", "harasser "),
+        ("coffeehouse ", "coffeehouse "),
+        ("messes ", "messes "),
+        ("kisser ", "kisser "),
+        ("puffers ", "puffers "),
+        ("messier ", "messier "),
+        ("grassless ", "grassless "),
+        ("recessions ", "recessions "),
+        ("muffin ", "muffin "),
+        ("warren ", "warren "),
+        ("Password ", "Password "),
+    ] {
+        assert_eq!(text(true, keys), shown, "{keys:?}");
+    }
+    const DECISIVE: &str = include_str!("../../../data/doubled/decisive.txt");
+    let listed: std::collections::HashSet<&str> = WORDS.lines().collect();
+    // Every unlisted prefix commits what the feature off commits, except where the
+    // reverting key was itself the decisive one: no shortened keys were ever on
+    // screen (`keepe`, `quiesce`), so the word stays as typed.
+    for prefix in DECISIVE.lines().filter(|prefix| !listed.contains(prefix)) {
+        let keys = format!("{prefix} ");
+        let on = text(true, &keys);
+        assert!(on == text(false, &keys) || on == keys, "{prefix}: {on:?}");
+    }
+}
+
+#[test]
+fn a_manual_flip_to_the_typed_keys_outlasts_the_boundary() {
+    let mut on = engine(InputMethod::Telex, true);
+    typed(&mut on, "massa");
+    on.flip_composing();
+    on.flip_composing();
+    assert_eq!(on.buffer(), "massa");
+    assert_eq!(app_text_in(&mut on, " "), " ");
+}
+
+/// What `words.txt` cannot hold, a word built on a listed one and shown raw mid-word,
+/// keeps its doubled key when it ends: an inflection (`coffees`, `massages`, and
+/// `messes`, whose stem ends before the decisive prefix), or a compound on a word
+/// the switch already reached (`coffeehouse`).
+#[test]
+fn a_word_built_on_a_listed_word_keeps_the_doubled_key_it_showed() {
+    const DECISIVE: &str = include_str!("../../../data/doubled/decisive.txt");
+    let switched = |word: &str| DECISIVE.lines().any(|prefix| word.starts_with(prefix));
+    let mut lost = Vec::new();
+    for word in WORDS.lines() {
+        let tails = [
+            "s", "es", "ed", "er", "ers", "ing", "ly", "y", "ier", "iest", "ily", "iness", "less",
+            "able",
+        ]
+        .into_iter();
+        let compound = switched(word).then_some("house");
+        for ending in tails
+            .chain(compound)
+            .filter(|ending| switched(&format!("{word}{ending}")))
+        {
+            let keys = format!("{word}{ending} ");
+            let shown = telex(&keys);
+            if shown.chars().count() < keys.chars().count() {
+                lost.push(format!("{keys:?} -> {shown:?}"));
+            }
+        }
+    }
+    assert!(
+        lost.is_empty(),
+        "{} lost a key:\n{}",
+        lost.len(),
+        lost.join("\n")
+    );
 }
