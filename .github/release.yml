@@ -1,0 +1,32 @@
+# Groups the PR list GitHub generates under "What's Changed" in a release.
+#
+# release.yml (the workflow) publishes with `generate_release_notes: true`, which
+# lists every PR merged since the previous tag. Without this file that list is
+# flat; with it, each PR lands in the first category whose labels it carries.
+#
+# Grouped by kind, not by platform: a PR often carries several platform labels
+# (android, iOS, core…) and would show under only the first one. The platform is
+# already in each title's scope, as in `fix(windows): …`.
+#
+# A PR missing from the right group is missing its `enhancement`, `bug` or
+# `dependencies` label: fix the label before tagging, then regenerate the notes.
+
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: Tính năng mới
+      labels:
+        - enhancement
+    - title: Sửa lỗi
+      labels:
+        - bug
+    - title: Cập nhật thư viện
+      labels:
+        - dependencies
+    - title: Khác
+      labels:
+        - "*"
