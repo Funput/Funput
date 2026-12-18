@@ -12,6 +12,9 @@ export component SettingsWindow inherits Window {
     icon: @image-url("../../../../assets/logo.png");
     width: 780px;
     height: 520px;
+    // Read before the window exists, to centre it where it will open.
+    out property <length> open-width: root.width;
+    out property <length> open-height: root.height;
     default-font-family: "Segoe UI Variable Text";
     background: Theme.mica ? transparent : Theme.window-base;
 

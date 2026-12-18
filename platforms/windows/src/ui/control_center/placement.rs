@@ -13,8 +13,6 @@
 
 use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::Graphics::Gdi::HMONITOR;
-use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
-use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
 use crate::shared::monitor;
 
@@ -61,7 +59,7 @@ impl From<RECT> for Rect {
 /// `1.0`. Taken as physical, that put the flyout 25 % too low and too far right at
 /// 125 %: over the taskbar below it, or beside it with the taskbar on the right.
 pub(super) fn place(tray: Rect, width: f64, height: f64) -> (i32, i32) {
-    let scale = scale_at(tray);
+    let scale = monitor::scale(monitor_of(tray));
     anchor(tray, work_area(tray), width * scale, height * scale)
 }
 
@@ -91,27 +89,6 @@ fn anchor(tray: Rect, work: Rect, width: f64, height: f64) -> (i32, i32) {
 /// title and the toggle are.
 fn fit(start: f64, low: f64, high: f64, extent: f64) -> f64 {
     start.min(high - extent - GAP).max(low + GAP)
-}
-
-/// Physical pixels per logical one for a window on `tray`'s monitor — or what
-/// `SLINT_SCALE_FACTOR` says, since Slint honours it too. `1.0` if Windows cannot say.
-fn scale_at(tray: Rect) -> f64 {
-    if let Some(scale) = scale_override(std::env::var("SLINT_SCALE_FACTOR").ok().as_deref()) {
-        return scale;
-    }
-    let (mut dpi_x, mut dpi_y) = (0, 0);
-    match unsafe { GetDpiForMonitor(monitor_of(tray), MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y) } {
-        Ok(()) if dpi_x > 0 => f64::from(dpi_x) / f64::from(USER_DEFAULT_SCREEN_DPI),
-        _ => 1.0,
-    }
-}
-
-/// `SLINT_SCALE_FACTOR` parsed the way Slint parses it: a positive number, or none.
-fn scale_override(value: Option<&str>) -> Option<f64> {
-    value
-        .and_then(|v| v.parse::<f32>().ok())
-        .filter(|scale| *scale > 0.0)
-        .map(f64::from)
 }
 
 /// The monitor under the middle of `tray`, or the nearest one.
@@ -213,16 +190,6 @@ mod tests {
         let (x, y) = anchor(tray, work, width, height);
         assert_eq!(x as f64 + width, 2480.0 - GAP);
         assert!(y as f64 + height <= tray.top - GAP + 1.0, "above the icon");
-    }
-
-    #[test]
-    fn the_scale_override_is_read_the_way_slint_reads_it() {
-        assert_eq!(scale_override(Some("1.5")), Some(1.5));
-        assert_eq!(scale_override(Some("2")), Some(2.0));
-        assert_eq!(scale_override(Some("0")), None);
-        assert_eq!(scale_override(Some("-1")), None);
-        assert_eq!(scale_override(Some("big")), None);
-        assert_eq!(scale_override(None), None);
     }
 
     #[test]

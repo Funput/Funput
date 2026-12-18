@@ -57,7 +57,7 @@ pub(super) fn open() {
             win32::accept(window.window(), dropped);
         }
     });
-    common::center_once_shown(&window);
+    common::center_on_open(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
     edit(|session| session.set_row_window(0, ROWS));
 }

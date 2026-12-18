@@ -21,6 +21,9 @@ export component ConvertWindow inherits Window {
     icon: @image-url("../../../../assets/logo.png");
     preferred-width: 760px;
     preferred-height: 560px;
+    // Read before the window exists, to centre it where it will open.
+    out property <length> open-width: root.preferred-width;
+    out property <length> open-height: root.preferred-height;
     // Wide enough for the five transform chips on one row: their labels are whole
     // Vietnamese phrases ("Viết Hoa Đầu Mỗi Từ"), so they do not shrink.
     min-width: 720px;
