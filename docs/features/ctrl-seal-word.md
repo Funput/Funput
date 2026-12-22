@@ -11,7 +11,7 @@ Unikey cho bấm Ctrl rồi thả (không kèm phím nào) để dừng biến �
 - `dung` Ctrl `x` ra `dungx`, không thành `dũng`.
 - `CT` Ctrl Space ra `CT␣`, không bung gõ tắt `ct` → `cơm tấm`.
 
-Trước đây Funput bỏ qua cú bấm này: [keydown.rs](../../platforms/windows/src/background/hook/keyboard/keydown.rs) trả các phím bổ trợ về cho app trước khi tới engine, nên `dung` Ctrl `x` vẫn ra `dũng` và `CT` Ctrl Space vẫn bung.
+Trước đây Funput bỏ qua cú bấm này: [keydown.rs](../../platforms/windows/src/background/hook/input/keyboard/keydown.rs) trả các phím bổ trợ về cho app trước khi tới engine, nên `dung` Ctrl `x` vẫn ra `dũng` và `CT` Ctrl Space vẫn bung.
 
 ## Hành vi
 
@@ -69,7 +69,7 @@ Chế độ tiếng Anh cũng chốt được khi engine đang giữ từ, tức
 
 ### Windows (đã làm)
 
-Phần nhận diện có sẵn: `hotkey::on_key_event` báo `Gesture::Modifiers` khi bấm rồi thả một tập phím bổ trợ không kèm phím thường ([keyboard/mod.rs](../../platforms/windows/src/background/hook/keyboard/mod.rs)). Alt đứng một mình dùng cho phím tắt menu Office ([access-keys.md](access-keys.md)), Ctrl đứng một mình dùng cho việc chốt từ.
+Phần nhận diện có sẵn: `hotkey::on_key_event` báo `Gesture::Modifiers` khi bấm rồi thả một tập phím bổ trợ không kèm phím thường ([keyboard/mod.rs](../../platforms/windows/src/background/hook/input/keyboard/mod.rs)). Alt đứng một mình dùng cho phím tắt menu Office ([access-keys.md](access-keys.md)), Ctrl đứng một mình dùng cho việc chốt từ.
 
 - Khi `Gesture::Modifiers` là **đúng Ctrl** (trái hoặc phải) và công tắc đang bật: `ShellState::seal_word` ([compose.rs](../../crates/funput-desktop/src/shell/compose.rs)) gọi `seal()`, rồi đưa chữ đã chốt vào `CommittedTail` như chữ vừa được ghi ra. **Không** gọi `caret_moved`: hàm đó xóa `CommittedTail` và làm mất khả năng mở lại từ bằng Backspace.
 - Không nuốt phím Ctrl: thả Ctrl phải tới app, nếu không app tưởng Ctrl vẫn đang giữ.

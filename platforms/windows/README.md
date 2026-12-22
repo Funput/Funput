@@ -117,7 +117,7 @@ Get-FileHash .\Funput-*.exe -Algorithm SHA256
 | Thao tác | Chức năng |
 |---|---|
 | **Click trái** | Mở / đóng **Control Center** — bật tắt tiếng Việt, đổi kiểu gõ, bật nhanh chính tả / khôi phục tiếng Anh / viết hoa |
-| **Click phải** | Cài đặt… · Chuyển mã… · Thoát; bản portable có thêm Kiểm tra cập nhật… |
+| **Click phải** | Cài đặt… · Chuyển mã… · Khởi động lại bộ gõ · Thoát; bản portable có thêm Kiểm tra cập nhật… |
 
 Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liếc một cái là biết đang gõ kiểu gì.
 
@@ -159,6 +159,9 @@ Với **bản Microsoft Store**, Windows quản lý thư mục cài đặt. Khô
 > Funput chạy ở quyền thường (`asInvoker`) nên Windows chặn nó đưa phím vào cửa sổ elevated.
 > Với bản portable, có thể thoát Funput rồi mở lại bằng **Run as administrator**.
 
+- **App chặn phím mở sau Funput sẽ nhận phím trước Funput**, ví dụ app bung chữ tắt, nên hai bên có thể
+  xung đột. Click phải icon ở khay → **Khởi động lại bộ gõ** để Funput nhận phím trước trở lại. Mục này
+  cũng dùng được khi Funput đang chạy mà đột nhiên không gõ được tiếng Việt.
 - **Bản portable không tự kiểm tra cập nhật nền.** Chỉ chạy khi bạn bấm **Kiểm tra cập nhật…**.
 - **Bản Store cập nhật qua Microsoft Store**, không qua trình cập nhật GitHub trong ứng dụng.
 - **Bản portable có thể hiện SmartScreen** ở lần chạy đầu; chỉ tải từ GitHub Releases chính thức.
@@ -263,7 +266,7 @@ platforms/windows/
   icons/         logo.svg (logo vector, cắt sát chữ F) · icon.ico (vẽ từ logo.svg bằng examples/render-icon.rs)
   src/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
-    background/    hook/ (keyboard · mouse · foreground) · hotkey/ · inject/ · keymap · tray/
+    background/    hook/ (input: keyboard · mouse; foreground) · hotkey/ · inject/ · keymap · tray/
     shared/        shell/ · commands/ · update/ · packaged/ (MSIX · startup_task) · canonical_exe
     ui/            Cửa sổ Slint · control_center/ · mica.rs
   msix/          AppxManifest template · Assets/ (Icons · Tiles, sinh bằng render-assets.ps1 từ assets/logo.png)

@@ -2,9 +2,9 @@
 //! focused app's menus — Office's KeyTips after a lone Alt tap — and must reach it
 //! without being composed.
 //!
-//! Fed from all three hooks, since each sees a different way out of the menus:
-//! [`super::keyboard`] reports the Alt tap and asks about every key, [`super::mouse`]
-//! a click, and [`super::foreground`] a switch to another window.
+//! Fed from all three hooks, since each sees a different way out of the menus: in
+//! [`super::input`], the keyboard hook reports the Alt tap and asks about every key
+//! and the mouse hook a click, and [`super::foreground`] a switch to another window.
 
 use std::cell::RefCell;
 use std::time::Instant;

@@ -1,10 +1,10 @@
 //! The Win32 hooks that drive the engine, and the message pump they run on.
 //!
-//! Three OS callbacks feed the shell, one per module here: [`keyboard`] (the
-//! keystrokes themselves), [`mouse`] (a click moves the caret), and [`foreground`]
-//! (the focused app changed). All three are bare `extern "system"` functions with
-//! no user pointer, so they reach the engine through
-//! [`crate::shared::shell`]'s process-global state.
+//! Three OS callbacks feed the shell: the keystrokes themselves and the clicks that
+//! move the caret, both in [`input`], and the focused app changing, in
+//! [`foreground`]. All three are bare `extern "system"` functions with no user
+//! pointer, so they reach the engine through [`crate::shared::shell`]'s
+//! process-global state.
 //!
 //! [`access_keys`] is state the three share rather than a callback: whether a lone
 //! Alt tap has handed the keys to the focused app's menus, which each hook can see
@@ -15,21 +15,17 @@
 
 mod access_keys;
 mod foreground;
-mod keyboard;
-mod mouse;
+mod input;
 mod settings_watch;
 mod thread_message;
 mod toggle;
 
 use std::sync::atomic::AtomicBool;
 
-use windows::Win32::Foundation::HINSTANCE;
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Accessibility::SetWinEventHook;
 use windows::Win32::UI::WindowsAndMessaging::{
     DispatchMessageW, EVENT_SYSTEM_FOREGROUND, MSG, PM_REMOVE, PeekMessageW, PostQuitMessage,
-    SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL, WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT,
-    WM_QUIT,
+    TranslateMessage, WINEVENT_OUTOFCONTEXT, WM_QUIT,
 };
 
 use crate::background::instance::{self, WaitKind};
@@ -39,41 +35,18 @@ use crate::ui;
 pub use toggle::set_on_toggle;
 
 /// Whether the focused window belongs to Funput itself. Written by [`foreground`],
-/// read by [`keyboard`]: our own Settings fields compose in-process, so the global
-/// hook must leave their keystrokes alone.
+/// read by the keyboard hook: our own Settings fields compose in-process, so the
+/// global hook must leave their keystrokes alone.
 static FOREGROUND_IS_FUNPUT: AtomicBool = AtomicBool::new(false);
 
 /// Install the hooks and tray on the current thread, then run their Win32 message
 /// pump until the tray's Quit command posts `WM_QUIT`.
 pub fn run() {
+    if let Err(error) = input::install() {
+        eprintln!("Funput: failed to install keyboard hook: {error}");
+        return;
+    }
     unsafe {
-        let hmod = GetModuleHandleW(None).unwrap_or_default();
-        let hook = SetWindowsHookExW(
-            WH_KEYBOARD_LL,
-            Some(keyboard::keyboard_proc),
-            Some(HINSTANCE(hmod.0)),
-            0,
-        );
-        if hook.is_err() {
-            eprintln!("Funput: failed to install keyboard hook: {hook:?}");
-            return;
-        }
-
-        // Also watch the mouse: a click repositions the caret, which the keyboard
-        // hook can't see, so composition must be flushed (mirrors the Enter/arrow
-        // `KeyKind::Flush` path) — otherwise the next keystroke diffs against a stale
-        // word at the new caret and corrupts neighbouring text. Delivered to this
-        // thread's message pump, so it shares the engine via `shell` like the others.
-        let mouse_hook = SetWindowsHookExW(
-            WH_MOUSE_LL,
-            Some(mouse::mouse_proc),
-            Some(HINSTANCE(hmod.0)),
-            0,
-        );
-        if mouse_hook.is_err() {
-            // Non-fatal: typing still works, only mouse-click flush is unavailable.
-            eprintln!("Funput: failed to install mouse hook: {mouse_hook:?}");
-        }
         // Also watch foreground changes for per-app VI/EN auto-switch. An OUT_OF_CONTEXT
         // WinEvent hook is delivered to this thread's message queue (same pump below),
         // so its callback shares the engine via `shell` with no extra synchronization.
@@ -126,6 +99,14 @@ pub fn run() {
                 WaitKind::Failed => return,
             }
         }
+    }
+}
+
+/// Put the input hooks in place again: ahead of any installed since, and working if
+/// Windows had dropped them. Called on the hook/tray thread.
+pub fn reinstall() {
+    if let Err(error) = input::install() {
+        eprintln!("Funput: failed to reinstall keyboard hook: {error}");
     }
 }
 

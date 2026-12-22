@@ -22,7 +22,7 @@ use tray_icon::menu::MenuEvent;
 use tray_icon::{MouseButton, MouseButtonState, Rect, TrayIconEvent};
 use windows::Win32::UI::Input::KeyboardAndMouse::GetDoubleClickTime;
 
-use super::menu::{CONVERT_ID, QUIT_ID, SETTINGS_ID, UPDATE_ID};
+use super::menu::{CONVERT_ID, QUIT_ID, RESTART_ID, SETTINGS_ID, UPDATE_ID};
 use super::popup;
 use crate::background::hook;
 use crate::ui;
@@ -127,6 +127,7 @@ fn handle_menu(id: &str) {
         SETTINGS_ID => ui::launch_settings(false),
         CONVERT_ID => ui::launch_convert(),
         UPDATE_ID => ui::launch_settings(true),
+        RESTART_ID => hook::reinstall(),
         QUIT_ID => {
             ui::terminate_children();
             hook::quit();

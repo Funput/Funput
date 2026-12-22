@@ -7,8 +7,8 @@ use funput_desktop::{ImeResult, KeyKind, classify, plan_inject};
 use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 use windows::Win32::UI::WindowsAndMessaging::KBDLLHOOKSTRUCT;
 
-use super::super::{FOREGROUND_IS_FUNPUT, access_keys, toggle};
 use super::fire;
+use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, toggle};
 use crate::background::{hotkey, inject, keymap};
 use crate::shared::shell;
 
