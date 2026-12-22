@@ -34,6 +34,7 @@ pub(super) fn open() -> u8 {
     let _ = window.show();
     position_above_tray(window.window());
     schedule_backdrop(window.as_weak());
+    common::set_icon(&window);
     watch_focus_loss(window.as_weak());
     let _vi_en = common::follow_vi_en(&window, wire::show_vi_en);
     let _ = slint::run_event_loop();

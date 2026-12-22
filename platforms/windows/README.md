@@ -259,7 +259,8 @@ thứ hai không tự dựng tray: nó báo bản gốc mở Cài đặt rồi t
 
 ```text
 platforms/windows/
-  Cargo.toml · build.rs · ui/ · icons/
+  Cargo.toml · build.rs · ui/
+  icons/         logo.svg (logo vector, cắt sát chữ F) · icon.ico (vẽ từ logo.svg bằng examples/render-icon.rs)
   src/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
     background/    hook/ (keyboard · mouse · foreground) · hotkey/ · inject/ · keymap · tray/
@@ -303,6 +304,19 @@ cargo test
 # Bản phát hành, từ thư mục này
 .\scripts\build-release.ps1
 ```
+
+```powershell
+# Vẽ lại icons/icon.ico sau khi đổi logo, rồi commit cùng logo.svg
+cargo run --example render-icon
+```
+
+Khi đổi logo, chép các `<path>` và gradient từ [`assets/svg/funput_logo.svg`](../../assets/svg/funput_logo.svg)
+sang [`icons/logo.svg`](icons/logo.svg), nhưng giữ lại hai thứ chỉ bản này có để logo nét ở cỡ nhỏ:
+
+- `viewBox` bắt đầu đúng góc trên bên trái chữ F, để hai mép thẳng rơi vào ranh giới pixel ở mọi cỡ.
+- Hai path “underlap” nằm khuất dưới dải kế tiếp, để nền không lộ thành vệt giữa các dải màu.
+
+`cargo test` báo lỗi nếu các dải hở nhau hoặc `icon.ico` còn là logo cũ.
 
 > [!TIP]
 > Đừng lint/test bằng `--release`. Profile release ở đây bật `lto = "fat"` +

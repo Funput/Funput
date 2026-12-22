@@ -1,7 +1,7 @@
 // Onboarding step 0: brand-first first impression.
 
 import { Palette } from "std-widgets.slint";
-import { Theme } from "../theme/mod.slint";
+import { Logo, Theme } from "../theme/mod.slint";
 
 export component WelcomeStep inherits VerticalLayout {
     alignment: center;
@@ -9,10 +9,8 @@ export component WelcomeStep inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
-        Image {
-            source: @image-url("../../../../assets/logo.png");
-            width: 96px;
-            height: 96px;
+        Logo {
+            size: 96px;
         }
     }
     Text {

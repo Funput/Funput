@@ -58,6 +58,7 @@ pub(super) fn open() {
         }
     });
     common::center_on_open(&window);
+    common::set_icon_per_monitor(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
     edit(|session| session.set_row_window(0, ROWS));
 }

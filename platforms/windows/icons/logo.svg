@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Funput logo">
-  <!-- Copy of assets/svg/funput_logo.svg, kept inside this package so the Windows build reads nothing outside it. The tray draws it at the exact size the taskbar asks for; see src/background/tray/glyph.rs. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="261 144 768 768" role="img" aria-label="Funput logo">
+  <!-- The paths of assets/svg/funput_logo.svg, made to stay sharp when small. The viewBox starts at the F's top-left corner, so its two straight edges land on whole pixels at any size, and two "underlap" paths close the seams between the leaves. Drawn by Logo in ui/theme/surfaces.slint and, for the tray and icon.ico, by src/background/tray/glyph.rs. -->
   <defs>
     <linearGradient id="funput-top" x1="272" y1="210" x2="862" y2="327" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFA43F"/>
@@ -35,9 +35,17 @@
   <path fill="url(#funput-top)"
     d="M261 548V356C261 239 355 144 472 144H856C861 144 864 148 863 153C856 249 817 313 759 346C725 366 686 362 641 362H496C391 362 303 437 261 548Z"/>
 
+  <!-- Underlap: the top leaf's colour carried on under the middle leaf, which hides it. The leaves only touch, and where both edges are smoothed the background would show through as a line. -->
+  <path fill="url(#funput-top)"
+    d="M261 400L300 300H700V440H496C380 440 300 520 261 620Z"/>
+
   <!-- Middle ribbon leaf -->
   <path fill="url(#funput-middle)"
     d="M261 743V548C261 444 362 362 496 362H725C728 362 730 365 730 368C728 456 697 523 641 558C599 585 555 572 500 572H458C366 572 291 638 261 743Z"/>
+
+  <!-- Underlap: the middle leaf's colour carried on under the bottom leaf -->
+  <path fill="url(#funput-middle)"
+    d="M261 610L300 520H541V590L515 600V650H458C380 650 310 710 261 815Z"/>
 
   <!-- Bottom ribbon leaf -->
   <path fill="url(#funput-bottom)"
