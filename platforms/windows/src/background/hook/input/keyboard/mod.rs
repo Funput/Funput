@@ -19,7 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, HC_ACTION, KBDLLHOOKSTRUCT, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
-use super::{FOREGROUND_IS_FUNPUT, access_keys, toggle};
+use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, foreground, toggle};
 use crate::background::hotkey::{self, Gesture, Hit};
 use crate::background::{inject, keymap};
 use crate::shared::shell;
@@ -79,7 +79,7 @@ fn fire(hit: Hit) -> bool {
         // The flip must land before the next keystroke; writing it down and
         // repainting the tray must not happen here at all — see [`toggle`].
         Hit::Toggle => {
-            super::foreground::refresh_for_hotkey(); // pin the app really in front
+            foreground::refresh_for_hotkey(); // pin the app really in front
             shell::toggle_enabled_hotkey();
             toggle::defer();
             true

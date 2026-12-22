@@ -47,7 +47,7 @@ inject vào IME tiếng Nhật làm hỏng composition của nó y như bỏ d�
 
 ## Đường đi của phím
 
-`hook/keyboard.rs` đổi cổng gác từ `shell::enabled()` sang `shell::hook_active()`
+`hook/input/keyboard/keydown.rs` đổi cổng gác từ `shell::enabled()` sang `shell::hook_active()`
 = `effective_enabled() || english_shortcuts_active()`. Qua được cổng đó, phím đi
 tiếp đúng đường cũ: `classify` → `shell::process_key` → `Engine::process_key`, và
 ở EN mode engine trả `ImeResult::none()` cho mọi phím thường (plan noop ⇒ phím tới

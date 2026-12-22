@@ -2,12 +2,12 @@
 //!
 //! Persisting the settings is a file write, and refreshing the tray is two
 //! cross-process calls into Explorer; neither has an upper bound on how long it
-//! takes. Windows silently removes a `WH_KEYBOARD_LL` hook whose callback
-//! overruns `LowLevelHooksTimeout` (300 ms by default), and nothing reinstalls
-//! it — Funput would go deaf mid-session with no hotkey, no composition, and no
-//! error anywhere. So the hook flips the in-memory state and posts here; the
-//! pump in [`super::run`] does the rest one message later, with the user's
-//! keystroke already delivered.
+//! takes. Windows silently removes a `WH_KEYBOARD_LL` hook whose callback keeps
+//! overrunning `LowLevelHooksTimeout` (300 ms by default), and only the user can
+//! put it back, from the tray menu — Funput would go deaf mid-session with no
+//! hotkey, no composition, and no error anywhere. So the hook flips the in-memory
+//! state and posts here; the pump in [`super::run`] does the rest one message
+//! later, with the user's keystroke already delivered.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
