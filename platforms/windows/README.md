@@ -116,10 +116,17 @@ Get-FileHash .\Funput-*.exe -Algorithm SHA256
 
 | Thao tác | Chức năng |
 |---|---|
-| **Click trái** | Mở / đóng **Control Center** — bật tắt tiếng Việt, đổi kiểu gõ, bật nhanh chính tả / khôi phục tiếng Anh / viết hoa |
+| **Click trái** | Mở / đóng **Control Center** — trượt EN / VI, chọn kiểu gõ, bật tắt nhanh viết hoa / chính tả / giữ từ tiếng Anh / gõ tắt, đổi kiểu đặt dấu. Mũi tên trên phím **Gõ tắt** mở thẳng tab Gõ tắt |
 | **Click phải** | Cài đặt… · Chuyển mã… · Khởi động lại bộ gõ · Thoát; bản portable có thêm Kiểm tra cập nhật… |
 
 Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liếc một cái là biết đang gõ kiểu gì.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-control-center-dark.png">
+    <img src="../../assets/screenshot/windows-control-center-light.png" width="300" alt="Control Center của Funput trên Windows">
+  </picture>
+</p>
 
 Bật **Khởi động cùng Windows** trong **Cài đặt → Tổng quan** để bộ gõ sẵn sàng khi đăng nhập.
 Với bản Store, nếu Windows đã tắt quyền khởi động, kiểm tra **Settings → Apps → Startup**;

@@ -1,39 +1,46 @@
-// Tray Control Center flyout — Acrylic panel, no title bar, quick actions only.
+// Tray Control Center flyout: the brand, two sliders and the quick settings. No title
+// bar; Esc or a click elsewhere closes it.
 
 import { Theme } from "../theme/mod.slint";
-import { CcHeader } from "header.slint";
-import { CcTiles } from "tiles.slint";
-import { CcList } from "list.slint";
+import { Look } from "look.slint";
+import { Brand } from "brand.slint";
+import { KeySlider } from "slider.slint";
+import { QuickGrid, QuickKey } from "quick.slint";
 
 export component ControlCenterWindow inherits Window {
     title: "Funput";
-    icon: @image-url("../../../../assets/svg/funput_logo.svg");
+    icon: @image-url("../../icons/logo.svg");
     no-frame: true;
     always-on-top: true;
-    // Height follows the content so the panel never shows a dead band under the
-    // footer; Windows font metrics can shift it a few px either way.
     width: 340px;
+    // Added up from fixed parts, never measured: the window is placed before it
+    // exists, and a height that text could still change cut off its bottom edge.
+    height: root.fixed + root.logo-height;
     default-font-family: "Segoe UI Variable Text";
-    background: Theme.mica ? Theme.flyout-base : Theme.window-base;
+    background: Look.panel;
 
-    in-out property <bool> enabled: true;
-    in property <string> status: "Đang gõ tiếng Việt";
-    in property <string> method-label: "Telex";
-    in-out property <bool> spell-check: true;
-    in-out property <bool> auto-capitalize: false;
-    in-out property <bool> smart-restore: true;
-    in property <string> hotkey-label: "Ctrl+`";
-    in property <string> tone-label: "Truyền thống";
+    in property <bool> vietnamese: true;
+    in property <[string]> methods;
+    in property <int> method;
+    in property <[QuickKey]> keys;
+    in property <int> key-rows: 1;
+    in property <string> hotkey-label;
+    // The room the screen has for the flyout.
+    in property <length> room: 2000px;
 
     callback toggle-enabled(bool);
-    callback cycle-method();
-    callback toggle-spell();
-    callback toggle-cap();
-    callback toggle-restore();
-    callback open-keyboard();
-    callback cycle-tone();
+    callback pick-method(int);
+    callback press-key(int);
+    callback open-key-page(int);
     callback open-settings();
     callback dismiss();
+
+    private property <length> gutter: 18px;
+    private property <length> logo-top: language.y + language.height + 10px;
+    private property <length> logo-height: clamp(root.room - root.fixed, 56px, 160px);
+    // Everything but the logo: the gaps, then the parts between them.
+    private property <length> fixed: root.logo-top
+        + (10px + 66px) + 20px + methods.height + 22px + quick.height + 22px;
 
     // Esc closes the flyout. FocusScope wraps content so Window has one child
     // (multi-child Window uses VerticalLayout and shrink-wraps preferred width).
@@ -48,35 +55,81 @@ export component ControlCenterWindow inherits Window {
             }
         }
 
-        // One rhythm for the whole flyout: 12px between sections, 12px inset.
-        // Sections carry their own card padding, so a wider gutter here only
-        // compounds it.
-        VerticalLayout {
-            padding: Theme.sp-ms;
-            spacing: Theme.sp-ms;
-            width: 100%;
-            CcHeader {
-                enabled: root.enabled;
-                status: root.status;
-                toggle-enabled(v) => { root.toggle-enabled(v); }
+        brand := Brand {
+            x: 0px;
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            logo-top: root.logo-top;
+            logo-height: root.logo-height;
+        }
+
+        language := KeySlider {
+            x: root.gutter;
+            y: root.gutter;
+            width: 140px;
+            height: 48px;
+            label: "Ngôn ngữ gõ";
+            options: ["EN", "VI"];
+            current: root.vietnamese ? 1 : 0;
+            font-size: 16px;
+            picked(i) => { root.toggle-enabled(i == 1); }
+        }
+        // The hotkey that does the same, for whoever is about to do it by hand.
+        Text {
+            x: language.x + language.width + 10px;
+            y: language.y;
+            width: settings.x - self.x - 6px;
+            height: language.height - 4px;
+            vertical-alignment: center;
+            text: root.hotkey-label;
+            overflow: elide;
+            font-size: 12px;
+            color: Look.muted;
+            opacity: language.has-hover ? 1 : 0;
+            animate opacity { duration: Look.quick; }
+        }
+        settings := Rectangle {
+            x: root.width - self.width - root.gutter + 6px;
+            y: language.y + 6px;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: gear.has-hover ? Look.hover : transparent;
+            accessible-role: button;
+            accessible-label: "Mở cài đặt";
+            accessible-action-default => { root.open-settings(); }
+            Image {
+                accessible-role: none;
+                width: 20px;
+                height: 18.75px;
+                source: @image-url("keys/settings.svg");
+                colorize: gear.has-hover ? Look.ink : Look.muted;
             }
-            CcTiles {
-                method-label: root.method-label;
-                spell-check: root.spell-check;
-                auto-capitalize: root.auto-capitalize;
-                smart-restore: root.smart-restore;
-                cycle-method() => { root.cycle-method(); }
-                toggle-spell() => { root.toggle-spell(); }
-                toggle-cap() => { root.toggle-cap(); }
-                toggle-restore() => { root.toggle-restore(); }
+            gear := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.open-settings(); }
             }
-            CcList {
-                hotkey-label: root.hotkey-label;
-                tone-label: root.tone-label;
-                open-keyboard() => { root.open-keyboard(); }
-                cycle-tone() => { root.cycle-tone(); }
-                open-settings() => { root.open-settings(); }
-            }
+        }
+
+        methods := KeySlider {
+            x: root.gutter;
+            y: brand.name-bottom + 20px;
+            width: root.width - 2 * root.gutter;
+            height: 52px;
+            label: "Kiểu gõ";
+            options: root.methods;
+            current: root.method;
+            picked(i) => { root.pick-method(i); }
+        }
+        quick := QuickGrid {
+            x: root.gutter;
+            y: methods.y + methods.height + 22px;
+            width: root.width - 2 * root.gutter;
+            keys: root.keys;
+            rows: root.key-rows;
+            pressed(i) => { root.press-key(i); }
+            opened(i) => { root.open-key-page(i); }
         }
     }
 }

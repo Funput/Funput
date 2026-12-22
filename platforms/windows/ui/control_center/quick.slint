@@ -1,0 +1,138 @@
+// Quick settings: a grid of keys that shares each row's width evenly, so any number
+// of them leaves no hole. Which keys there are, and where each one sits, comes from
+// src/ui/control_center/quick.rs; nothing here changes when one is added.
+
+import "../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "look.slint";
+import { KeyGlow, Keycap } from "keycap.slint";
+
+export struct QuickKey {
+    label: string,
+    tint: QuickTint,
+    on: bool,
+    // A picture for a setting that is on or off…
+    icon: image,
+    // …or, for one with two forms, the form in use, shown in the icon's place.
+    value: string,
+    // Has a Settings page of its own, opened by the arrow in the corner.
+    page: bool,
+    row: int,
+    column: int,
+    columns: int,
+}
+
+component Key inherits Rectangle {
+    in property <QuickKey> key;
+    callback pressed;
+    callback opened;
+    private property <bool> choice: root.key.value != "";
+    private property <bool> bright: root.choice || root.key.on;
+
+    accessible-role: button;
+    accessible-label: root.key.label;
+    accessible-value: root.key.value;
+    accessible-checkable: !root.choice;
+    accessible-checked: root.key.on;
+    accessible-action-default => { root.pressed(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pressed(); }
+    }
+    Keycap {
+        pressed: touch.pressed;
+        if !root.choice: Image {
+            accessible-role: none;
+            y: 11px;
+            width: 28px;
+            height: 26.25px;
+            source: root.key.icon;
+            colorize: root.key.on ? Look.tint(root.key.tint) : Look.muted;
+        }
+        if root.choice: Text {
+            accessible-role: none;
+            y: 8px;
+            text: root.key.value;
+            font-family: "Be Vietnam Pro";
+            font-size: 20px;
+            font-weight: 700;
+            color: Look.tint(root.key.tint);
+        }
+        Text {
+            accessible-role: none;
+            y: 43px;
+            width: 100%;
+            text: root.key.label;
+            horizontal-alignment: center;
+            overflow: elide;
+            font-size: 11px;
+            font-weight: 600;
+            color: root.bright ? Look.ink : Look.muted;
+        }
+        Rectangle {
+            y: parent.height - 4px;
+            width: 26px;
+            height: 3px;
+            border-radius: 1.5px;
+            background: Look.tint(root.key.tint);
+            opacity: !root.choice && root.key.on ? 1 : 0;
+            animate opacity { duration: Look.slide; }
+        }
+    }
+    if root.key.page: Rectangle {
+        x: root.width - self.width - 3px;
+        y: 3px;
+        width: 26px;
+        height: 26px;
+        border-radius: 9px;
+        background: arrow.has-hover ? Look.hover : transparent;
+        accessible-role: button;
+        accessible-label: "Mở trang " + root.key.label;
+        accessible-action-default => { root.opened(); }
+        Image {
+            accessible-role: none;
+            width: 14px;
+            height: 14px;
+            source: @image-url("keys/open.svg");
+            colorize: arrow.has-hover ? Look.ink : Look.muted;
+        }
+        arrow := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.opened(); }
+        }
+    }
+}
+
+export component QuickGrid inherits Rectangle {
+    in property <[QuickKey]> keys;
+    in property <int> rows;
+    callback pressed(int);
+    callback opened(int);
+
+    private property <length> gap: 8px;
+    private property <length> key-h: 66px;
+    private property <length> pitch: 79px;
+    height: root.rows * root.pitch - (root.pitch - root.key-h);
+
+    pure function key-w(key: QuickKey) -> length {
+        (root.width - (key.columns - 1) * root.gap) / key.columns
+    }
+
+    for key in root.keys: KeyGlow {
+        x: key.column * (root.key-w(key) + root.gap);
+        y: key.row * root.pitch + 26px;
+        width: root.key-w(key);
+        height: 53px;
+        light: Look.tint(key.tint);
+        on: key.on && key.value == "";
+    }
+    for key[i] in root.keys: Key {
+        x: key.column * (self.width + root.gap);
+        y: key.row * root.pitch;
+        width: root.key-w(key);
+        height: root.key-h;
+        key: key;
+        pressed => { root.pressed(i); }
+        opened => { root.opened(i); }
+    }
+}

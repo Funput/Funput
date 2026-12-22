@@ -63,6 +63,12 @@ pub(super) fn place(tray: Rect, width: f64, height: f64) -> (i32, i32) {
     anchor(tray, work_area(tray), width * scale, height * scale)
 }
 
+/// The tallest flyout, in logical pixels, that fits the monitor `tray` is on.
+pub(super) fn room(tray: Rect) -> f64 {
+    let work = work_area(tray);
+    (work.bottom - work.top - 2.0 * GAP) / monitor::scale(monitor_of(tray))
+}
+
 /// Top-left corner for a `width` x `height` flyout anchored to `tray`, kept inside
 /// `work`.
 ///

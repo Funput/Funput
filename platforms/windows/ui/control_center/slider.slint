@@ -1,0 +1,93 @@
+// One slider for every "pick one" choice: the labels stay, a keycap slides under them.
+
+import "../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "look.slint";
+import { KeyGlow, Keycap } from "keycap.slint";
+
+export component KeySlider inherits Rectangle {
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> current;
+    in property <length> font-size: 15px;
+    out property <bool> has-hover: hover.has-hover;
+    callback picked(int);
+
+    private property <length> inset: 5px;
+    private property <length> cell-w: (root.width - 2 * root.inset) / max(root.options.length, 1);
+    // Room below the keycap for the two steps it stands on.
+    private property <length> cell-h: root.height - 2 * root.inset - 4px;
+
+    accessible-role: groupbox;
+    accessible-label: root.label;
+
+    // The lit lower lip of the groove.
+    Rectangle {
+        y: 1px;
+        border-radius: 17px;
+        background: Look.shine;
+    }
+    Rectangle {
+        border-radius: 17px;
+        background: Look.panel;
+    }
+    Rectangle {
+        border-radius: 17px;
+        background: Look.well;
+        inner-shadow-offset-y: 2px;
+        inner-shadow-blur: 5px;
+        inner-shadow-color: Look.well-shade;
+    }
+
+    thumb := Rectangle {
+        x: root.inset + root.current * root.cell-w;
+        y: root.inset;
+        width: root.cell-w;
+        height: root.cell-h;
+        animate x { duration: Look.slide; easing: cubic-bezier(0.3, 1.35, 0.45, 1); }
+        KeyGlow {
+            y: parent.height * 0.45;
+            width: parent.width * 0.92;
+            height: parent.height * 0.55 + 13px;
+            light: Look.rainbow;
+        }
+        Keycap {
+            radius: 13px;
+            rise: 3px;
+        }
+    }
+
+    // Around the labels, so that it is hovered while one of them is.
+    hover := TouchArea {
+        for option[i] in root.options: touch := TouchArea {
+            private property <bool> chosen: i == root.current;
+            // With two labels the whole slider is a switch: a press anywhere flips it.
+            function pick() {
+                if (!self.chosen) {
+                    root.picked(i);
+                } else if (root.options.length == 2) {
+                    root.picked(1 - i);
+                }
+            }
+            x: root.inset + i * root.cell-w;
+            y: root.inset;
+            width: root.cell-w;
+            height: root.cell-h;
+            mouse-cursor: pointer;
+            accessible-role: radio-button;
+            accessible-label: option;
+            accessible-checkable: true;
+            accessible-checked: self.chosen;
+            accessible-action-default => { self.pick(); }
+            clicked => { self.pick(); }
+            Text {
+                accessible-role: none;
+                text: option;
+                font-family: "Be Vietnam Pro";
+                font-size: root.font-size;
+                font-weight: 700;
+                letter-spacing: -0.3px;
+                color: touch.chosen ? Look.rainbow : touch.has-hover ? Look.ink : Look.muted;
+            }
+        }
+    }
+}
