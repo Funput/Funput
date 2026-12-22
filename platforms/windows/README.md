@@ -159,9 +159,12 @@ Với **bản Microsoft Store**, Windows quản lý thư mục cài đặt. Khô
 > Funput chạy ở quyền thường (`asInvoker`) nên Windows chặn nó đưa phím vào cửa sổ elevated.
 > Với bản portable, có thể thoát Funput rồi mở lại bằng **Run as administrator**.
 
-- **App chặn phím mở sau Funput sẽ nhận phím trước Funput**, ví dụ app bung chữ tắt, nên hai bên có thể
-  xung đột. Click phải icon ở khay → **Khởi động lại bộ gõ** để Funput nhận phím trước trở lại. Mục này
-  cũng dùng được khi Funput đang chạy mà đột nhiên không gõ được tiếng Việt.
+- **App chặn phím mở sau Funput sẽ nhận phím trước Funput**, nên hai bên có thể xung đột. Với app bung chữ
+  tắt, click phải icon ở khay → **Khởi động lại bộ gõ** để Funput nhận phím trước trở lại, rồi bấm lại vào
+  chỗ đang gõ. App đổi phím như PowerToys hay AutoHotkey thì ngược lại, cần nhận phím trước Funput: hãy mở
+  lại app đó sau cùng.
+- **Windows có thể ngừng gửi phím cho Funput** khi máy bị nghẽn. Nếu đang bật tiếng Việt mà app nào cũng
+  không gõ được dấu, chọn **Khởi động lại bộ gõ**.
 - **Bản portable không tự kiểm tra cập nhật nền.** Chỉ chạy khi bạn bấm **Kiểm tra cập nhật…**.
 - **Bản Store cập nhật qua Microsoft Store**, không qua trình cập nhật GitHub trong ứng dụng.
 - **Bản portable có thể hiện SmartScreen** ở lần chạy đầu; chỉ tải từ GitHub Releases chính thức.
