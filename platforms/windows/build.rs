@@ -10,6 +10,9 @@ fn main() {
     // Embed icon + manifest only when targeting Windows (the canonical build host).
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut res = winresource::WindowsResource::new();
+        // slint-build lists the files it reads, and a list stops Cargo from watching
+        // anything else in the package.
+        println!("cargo:rerun-if-changed=icons/icon.ico");
         res.set_icon("icons/icon.ico");
         res.set_manifest(MANIFEST);
         // Version-info strings shown by Windows. Without these, winresource derives

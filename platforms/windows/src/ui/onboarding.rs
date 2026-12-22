@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use slint::{ComponentHandle, Weak};
 
 use crate::shared::{commands, shell};
-use crate::ui::system_accent;
+use crate::ui::{common, system_accent};
 use crate::{OnboardingWindow, Theme};
 use funput_config::Method;
 
@@ -60,6 +60,7 @@ pub(super) fn open() {
 
     let _ = window.show();
     schedule_backdrop(window.as_weak());
+    common::set_icon_per_monitor(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
 }
 
