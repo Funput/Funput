@@ -1,6 +1,6 @@
 // Fluent (Windows 11) design tokens. Values track the WinUI ThemeResources so the
 // UI reads as native on top of the Mica backdrop: flat semi-opaque layers, hairline
-// strokes, 4/8px radii, and accent used only for selection — no gradients or glass.
+// strokes, 4/8px radii, and accent used only for selection, with no gradients or glass.
 
 import { Palette } from "std-widgets.slint";
 
@@ -31,7 +31,7 @@ export global Theme {
     // Slint's own take on the OS accent: the winit backend feeds
     // DwmGetColorizationColor into the Fluent palette, which keeps the accent's
     // hue and re-lightens it per colour scheme. Read by system_accent.rs as the
-    // fallback when no registry source answers — it cannot reach Palette itself.
+    // fallback when no registry source answers, as it cannot reach Palette itself.
     out property <brush> style-accent: Palette.accent-background;
 
     // The raw Windows accent, set by system_accent.rs; orange is the
@@ -39,7 +39,7 @@ export global Theme {
     in-out property <color> accent-source: #ea580c;
 
     // Never paint the raw accent: users' accents run from navy to lemon, so its
-    // lightness — and with it the only readable text colour — swings wildly.
+    // lightness (and with it the only readable text colour) swings wildly.
     // Keep the user's hue and chroma but pin the lightness to Fluent's
     // SystemAccentColorDark1 reference, in both colour schemes, so accent fills
     // always carry white text. (WinUI itself switches to a light shade with black
@@ -86,11 +86,11 @@ export global Theme {
     // Solid fallback background, used only when no backdrop is available (older Win10).
     out property <brush> window-base: root.dark ? #202020 : #f3f3f3;
 
-    // CardBackgroundFillColorDefault — a thin layer that reads over Mica.
+    // CardBackgroundFillColorDefault: a thin layer that reads over Mica.
     out property <brush> card-bg: root.dark ? #ffffff0d : #ffffffb3;
-    // CardStrokeColorDefault — the hairline that actually delineates the card.
+    // CardStrokeColorDefault: the hairline that actually delineates the card.
     out property <color> card-border: root.dark ? #ffffff14 : #0000000f;
-    // Flyout elevation (recorder / composing popups only — cards stay flat).
+    // Flyout elevation (recorder / composing popups only; cards stay flat).
     out property <color> shadow: root.dark ? #00000073 : #00000024;
 
     // Outline of the popups over a Settings page.

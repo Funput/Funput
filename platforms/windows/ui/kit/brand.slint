@@ -12,12 +12,9 @@ export component Waves inherits Picture {
 
 /// The logo in its own light. The light reaches past the component's bounds.
 export component BrandLogo inherits Rectangle {
-    // Off where it is only a mark in a corner.
-    in property <bool> lit: true;
-
     width: root.height * 635 / 790;
 
-    if root.lit: Picture {
+    Picture {
         // The F's weight is on its left, so the light is centred left of its box.
         x: (root.width - self.width) / 2 - root.height * 6 / 160;
         width: root.height * 340 / 160;

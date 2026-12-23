@@ -6,7 +6,7 @@ import { About } from "state.slint";
 export component AboutUpdate inherits Section {
     title: "Cập nhật";
 
-    // "store": a Store build — Microsoft owns updates, so only update-message shows.
+    // "store": a Store build. Microsoft owns updates, so only update-message shows.
     if About.update-state != "idle": Text {
         text: About.update-state == "checking" ? "Đang kiểm tra…"
             : About.update-state == "uptodate" ? "Bạn đang dùng bản mới nhất."

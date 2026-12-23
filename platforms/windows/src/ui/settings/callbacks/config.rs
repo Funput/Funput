@@ -1,6 +1,6 @@
 //! The Dữ liệu page: export, import, and bringing a UniKey table over.
 //!
-//! The file pickers stay native — that is the one dialog Windows should own — but
+//! The file pickers stay native (that is the one dialog Windows should own), but
 //! results are reported through the window's own [`Notice`](../../../../ui/shell/notice.slint)
 //! overlay rather than `rfd::MessageDialog`, a system message box that would look
 //! nothing like this window.
@@ -65,7 +65,7 @@ pub(super) fn wire(window: &SettingsWindow) {
 
     let weak = window.as_weak();
     page.on_import_unikey(move || {
-        // UniKey writes `ukmacro.txt`, so `.txt` is the filter — but the file can
+        // UniKey writes `ukmacro.txt`, so `.txt` is the filter, but the file can
         // be named anything once the user has copied it somewhere, hence the
         // second, unrestricted entry.
         let Some(path) = rfd::FileDialog::new()

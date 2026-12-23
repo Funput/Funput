@@ -15,7 +15,7 @@ pub(super) fn shown_path(path: &std::path::Path) -> String {
         .unwrap_or_else(|| path.display().to_string())
 }
 
-/// A macro file carries only gõ tắt, so this says nothing about typing options —
+/// A macro file carries only gõ tắt, so this says nothing about typing options,
 /// unlike [`import_body`], which reports a whole config document. Zero of both
 /// means every row was already present with the same text.
 ///
@@ -44,7 +44,7 @@ pub(super) fn unikey_body(summary: &ImportSummary, charset: Option<Charset>) -> 
         // settings window would otherwise each invent their own, and a charset added
         // later would go unnamed in whichever one nobody remembered to update.
         Some(other) => format!(
-            "{counts}\nĐọc bằng bảng mã {} — hãy kiểm lại nếu chữ trông lạ.",
+            "{counts}\nĐọc bằng bảng mã {}, hãy kiểm lại nếu chữ trông lạ.",
             other.name()
         ),
         None => counts,
@@ -66,7 +66,7 @@ pub(super) fn import_body(summary: &ImportSummary) -> String {
         lines.push("Đã áp phím tắt và danh sách app bỏ qua.".to_string());
     }
     if summary.newer_version {
-        lines.push("Lưu ý: tệp từ phiên bản mới hơn — một số mục có thể bị bỏ qua.".to_string());
+        lines.push("Lưu ý: tệp từ phiên bản mới hơn, một số mục có thể bị bỏ qua.".to_string());
     }
     lines.join("\n")
 }

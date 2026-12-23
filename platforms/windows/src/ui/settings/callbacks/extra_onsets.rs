@@ -2,7 +2,7 @@
 //! the shell state behind it.
 //!
 //! Rust is the source of truth. Every click writes the new letter set through
-//! `commands`, then [`show`] pushes it back — which is how unticking the last
+//! `commands`, then [`show`] pushes it back, which is how unticking the last
 //! letter turns the switch off without the UI keeping rules of its own.
 
 use slint::{ComponentHandle, ModelRc, VecModel};

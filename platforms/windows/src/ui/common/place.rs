@@ -1,8 +1,8 @@
 //! Where a Funput window opens: centred on the monitor under the cursor.
 //!
 //! `show()` alone lets Windows pick a spot, cascading each new window from the
-//! last, which reads as random. The bound is the work area — screen minus taskbar
-//! — of the monitor the pointer is on, never the primary screen. A monitor left
+//! last, which reads as random. The bound is the work area (screen minus taskbar)
+//! of the monitor the pointer is on, never the primary screen. A monitor left
 //! of the primary has negative coordinates.
 //!
 //! The position has to be set before the native window exists. Slint creates it

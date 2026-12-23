@@ -2,7 +2,6 @@
 // page is full of light.
 
 import { Look, QuickTint } from "../kit/look.slint";
-import { BrandLogo } from "../kit/brand.slint";
 import { KeyGlow, Keycap } from "../kit/keys/keycap.slint";
 
 struct Tab {
@@ -85,21 +84,13 @@ export component Dock inherits Rectangle {
         { id: "data", label: "Dữ liệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/data.svg") },
         { id: "about", label: "Giới thiệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/info.svg") },
     ];
-    // A low window has no room for the logo above the keys, and closer keys.
-    private property <bool> low: root.height < 520px;
-    private property <length> top: root.low ? 20px : 88px;
+    private property <length> top: 20px;
     private property <length> pitch: clamp((root.height - root.top) / root.tabs.length, 68px, 76px);
 
     width: 92px;
     accessible-role: tab-list;
     accessible-label: "Trang";
 
-    if !root.low: BrandLogo {
-        x: (root.width - self.width) / 2 + 2px;
-        y: 20px;
-        height: 46px;
-        lit: false;
-    }
     for tab[i] in root.tabs: DockKey {
         x: 4px;
         y: root.top + i * root.pitch;

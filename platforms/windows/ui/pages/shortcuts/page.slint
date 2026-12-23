@@ -30,8 +30,8 @@ export component ShortcutsPage inherits VerticalLayout {
         // The example only holds while smart case is on; with it off the page
         // would otherwise promise matching that no longer happens.
         subtitle: root.shortcut-smart-case
-            ? "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu — tự nhận diện hoa/thường: vn → việt nam, Vn → Việt nam, VN → VIỆT NAM."
-            : "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu — đang tắt nhận diện hoa/thường, chỉ đúng chữ tắt đã lưu mới bung và nội dung giữ nguyên.";
+            ? "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu, tự nhận diện hoa/thường: vn → việt nam, Vn → Việt nam, VN → VIỆT NAM."
+            : "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu. Đang tắt nhận diện hoa/thường: chỉ đúng chữ tắt đã lưu mới bung và nội dung giữ nguyên.";
     }
 
     Section {
@@ -40,7 +40,7 @@ export component ShortcutsPage inherits VerticalLayout {
             // whole feature rather than one option among several.
             icon: @image-url("../../icons/nav/primary/shortcut.svg");
             title: "Bật gõ tắt";
-            subtitle: "Tắt để tạm gõ nguyên chữ tắt — bảng bên dưới vẫn giữ nguyên.";
+            subtitle: "Tắt để tạm gõ nguyên chữ tắt, bảng bên dưới vẫn giữ nguyên.";
             AccentSwitch {
                 checked <=> root.shortcuts-enabled;
                 toggled => { root.set-shortcuts-enabled(root.shortcuts-enabled); }
@@ -63,7 +63,7 @@ export component ShortcutsPage inherits VerticalLayout {
             // The VI/EN mark: this row is about the other mode, not about gõ tắt.
             icon: @image-url("../../icons/nav/primary/switch.svg");
             title: "Gõ tắt cả khi ở chế độ tiếng Anh";
-            subtitle: "Chữ tắt vẫn bung khi đang tắt tiếng Việt — chỉ bung chữ tắt, không bỏ dấu. Không áp dụng khi tiếng Việt bị tạm tắt vì bàn phím ngoại.";
+            subtitle: "Chữ tắt vẫn bung khi đang tắt tiếng Việt: chỉ bung chữ tắt, không bỏ dấu. Không áp dụng khi tiếng Việt bị tạm tắt vì bàn phím ngoại.";
             AccentSwitch {
                 checked <=> root.shortcuts-in-english;
                 toggled => { root.set-shortcuts-in-english(root.shortcuts-in-english); }

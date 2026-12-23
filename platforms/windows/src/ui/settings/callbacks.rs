@@ -55,7 +55,7 @@ pub(super) fn wire(window: &SettingsWindow) {
     let weak = window.as_weak();
     window.on_record_combo(move |kind, text, ctrl, alt, shift, win| {
         let Some(recorded) = recorder::record(&text, ctrl, alt, shift, win) else {
-            return false; // no Ctrl/Alt/Win, or no VK for this key — recorder shows the hint
+            return false; // no Ctrl/Alt/Win, or no VK for this key: the recorder shows the hint
         };
         let Some(window) = weak.upgrade() else {
             return false;

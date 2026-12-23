@@ -38,7 +38,7 @@ pub fn warning(cost: &Cost, from: Charset, to: Charset) -> String {
     let mut lines = Vec::new();
     if cost.undefined > 0 {
         lines.push(format!(
-            "{} chữ không thuộc {} — có thể bảng mã nguồn chọn sai, hoặc tệp đã hỏng",
+            "{} chữ không thuộc {}, có thể bảng mã nguồn chọn sai, hoặc tệp đã hỏng",
             cost.undefined,
             from.name()
         ));

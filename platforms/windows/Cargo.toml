@@ -5,7 +5,7 @@
 name = "funput-windows"
 version = "1.2026.1"
 edition = "2024"
-description = "Funput for Windows — global keyboard hook + tray + native Slint UI."
+description = "Funput for Windows: global keyboard hook + tray + native Slint UI."
 # Stated explicitly: this package is outside the root workspace, so it inherits
 # nothing from [workspace.package] — including the MIT licence every other crate
 # in the repository carries. Without this line cargo-deny reports the shipped
