@@ -1,7 +1,6 @@
 // Settings → "Tổng quan": the brand on the left; whether Vietnamese is on, the typing
 // method and the switches used most on the right. All of it grows with the window.
 
-import { Look } from "../../kit/look.slint";
 import { KeySlider } from "../../kit/keys/slider.slint";
 import { QuickSettings } from "../../kit/keys/quick.slint";
 import { OverviewHero } from "hero.slint";
@@ -34,21 +33,14 @@ export component OverviewPage inherits Rectangle {
         alignment: center;
         spacing: root.gap;
 
-        Text {
-            text: Overview.vietnamese ? "Đang gõ tiếng Việt" : "Đang gõ tiếng Anh";
-            font-family: "Be Vietnam Pro";
-            font-size: 30px * root.scale;
-            font-weight: 700;
-            letter-spacing: -0.02 * self.font-size;
-            color: Look.ink;
-        }
         KeySlider {
-            height: 92px * root.scale;
+            height: 112px * root.scale;
             radius: 28px * root.scale;
             inset: 8px * root.scale;
             font-size: 30px * root.scale;
             label: "Ngôn ngữ gõ";
             options: ["EN", "VI"];
+            details: ["Tiếng Anh", "Tiếng Việt"];
             flips: true;
             current: Overview.vietnamese ? 1 : 0;
             picked(i) => { Overview.set-vietnamese(i == 1); }
