@@ -37,7 +37,9 @@ export component ControlCenterWindow inherits Window {
 
     private property <length> gutter: 18px;
     private property <length> logo-top: language.y + language.height + 10px;
-    private property <length> logo-height: clamp(root.room - root.fixed, 56px, 160px);
+    // Too short a screen for a logo worth seeing gets none: the wordmark is still there.
+    private property <length> logo-room: root.room - root.fixed;
+    private property <length> logo-height: root.logo-room < 40px ? 0px : min(root.logo-room, 160px);
     // Everything but the logo: the gaps, then the parts between them.
     private property <length> fixed: root.logo-top
         + (10px + 66px) + 20px + methods.height + 22px + quick.height + 22px;

@@ -116,7 +116,7 @@ Get-FileHash .\Funput-*.exe -Algorithm SHA256
 
 | Thao tác | Chức năng |
 |---|---|
-| **Click trái** | Mở / đóng **Control Center** — trượt EN / VI, chọn kiểu gõ, bật tắt nhanh viết hoa / chính tả / giữ từ tiếng Anh / gõ tắt, đổi kiểu đặt dấu. Mũi tên trên phím **Gõ tắt** mở thẳng tab Gõ tắt |
+| **Click trái** | Mở / đóng **Control Center** — trượt EN / VI, chọn kiểu gõ, bật tắt nhanh viết hoa / chính tả / tự khôi phục tiếng Anh / gõ tắt, đổi kiểu đặt dấu. Mũi tên trên phím **Gõ tắt** mở thẳng tab Gõ tắt |
 | **Click phải** | Cài đặt… · Chuyển mã… · Khởi động lại bộ gõ · Thoát; bản portable có thêm Kiểm tra cập nhật… |
 
 Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liếc một cái là biết đang gõ kiểu gì.

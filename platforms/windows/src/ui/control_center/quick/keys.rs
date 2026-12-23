@@ -10,7 +10,7 @@ use crate::shared::commands;
 use crate::ui::control_center::EXIT_SHORTCUTS;
 use funput_config::{Settings, ToneStyle};
 
-/// What a key shows above its label.
+/// What a key shows beside its label.
 pub(super) enum Face {
     /// A picture, lit while the setting is on.
     Icon(&'static [u8]),
@@ -19,6 +19,8 @@ pub(super) enum Face {
 }
 
 pub(super) struct Quick {
+    /// The name the setting has in Settings. It may take two lines; a no-break space
+    /// keeps the last word from ending up alone on the second.
     pub label: &'static str,
     pub tint: QuickTint,
     pub face: Face,
@@ -41,7 +43,7 @@ macro_rules! icon {
 
 pub(super) const KEYS: &[Quick] = &[
     Quick {
-        label: "Viết hoa",
+        label: "Tự động viết\u{a0}hoa",
         tint: QuickTint::Warm,
         face: icon!("capitalize"),
         page: None,
@@ -49,7 +51,7 @@ pub(super) const KEYS: &[Quick] = &[
         set: commands::set_auto_capitalize,
     },
     Quick {
-        label: "Chính tả",
+        label: "Kiểm tra chính\u{a0}tả",
         tint: QuickTint::Violet,
         face: icon!("spelling"),
         page: None,
@@ -57,7 +59,7 @@ pub(super) const KEYS: &[Quick] = &[
         set: commands::set_spell_check,
     },
     Quick {
-        label: "Giữ từ Anh",
+        label: "Tự khôi phục tiếng\u{a0}Anh",
         tint: QuickTint::Cool,
         face: icon!("restore"),
         page: None,
@@ -73,7 +75,7 @@ pub(super) const KEYS: &[Quick] = &[
         set: commands::set_shortcuts_enabled,
     },
     Quick {
-        label: "Đặt dấu",
+        label: "Kiểu đặt dấu",
         tint: QuickTint::Violet,
         face: Face::Forms("òa", "oà"),
         page: None,

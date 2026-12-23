@@ -10,8 +10,8 @@ use crate::shared::shell;
 
 use keys::KEYS;
 
-/// The most keys a row takes before their labels stop fitting.
-const PER_ROW: usize = 4;
+/// Two to a row leaves each key room for the full name of its setting.
+const PER_ROW: usize = 2;
 
 /// Rows the grid needs.
 pub(super) fn rows() -> usize {
@@ -60,13 +60,13 @@ pub(super) fn page(index: usize) -> Option<u8> {
     KEYS.get(index)?.page
 }
 
-/// `(row, column, columns in that row)` of each of `count` keys: rows as even as
-/// they come, the longer ones first.
+/// `(row, column, columns in that row)` of each of `count` keys. The last row may
+/// hold fewer, which then share its whole width.
 fn places(count: usize) -> impl Iterator<Item = (usize, usize, usize)> {
-    let rows = count.div_ceil(PER_ROW).max(1);
-    (0..rows).flat_map(move |row| {
-        let columns = count / rows + usize::from(row < count % rows);
-        (0..columns).map(move |column| (row, column, columns))
+    (0..count).map(move |index| {
+        let row = index / PER_ROW;
+        let columns = (count - row * PER_ROW).min(PER_ROW);
+        (row, index % PER_ROW, columns)
     })
 }
 
@@ -84,13 +84,10 @@ mod tests {
     }
 
     #[test]
-    fn rows_share_the_keys_evenly() {
-        assert_eq!(per_row(3), [3]);
-        assert_eq!(per_row(4), [4]);
-        assert_eq!(per_row(5), [3, 2]);
-        assert_eq!(per_row(7), [4, 3]);
-        assert_eq!(per_row(8), [4, 4]);
-        assert_eq!(per_row(9), [3, 3, 3]);
+    fn an_odd_key_out_takes_the_last_row() {
+        assert_eq!(per_row(1), [1]);
+        assert_eq!(per_row(4), [2, 2]);
+        assert_eq!(per_row(5), [2, 2, 1]);
     }
 
     #[test]

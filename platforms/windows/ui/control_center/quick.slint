@@ -1,10 +1,11 @@
-// Quick settings: a grid of keys that shares each row's width evenly, so any number
-// of them leaves no hole. Which keys there are, and where each one sits, comes from
-// src/ui/control_center/quick.rs; nothing here changes when one is added.
+// Quick settings: two keys to a row, each with room for a name of two lines. An odd one
+// out takes the whole last row, so any number of them leaves no hole. Which keys there
+// are, and where each one sits, comes from src/ui/control_center/quick.rs; nothing here
+// changes when one is added.
 
 import "../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "look.slint";
-import { KeyGlow, Keycap } from "keycap.slint";
+import { Keycap } from "keycap.slint";
 
 export struct QuickKey {
     label: string,
@@ -14,7 +15,7 @@ export struct QuickKey {
     icon: image,
     // …or, for one with two forms, the form in use, shown in the icon's place.
     value: string,
-    // Has a Settings page of its own, opened by the arrow in the corner.
+    // Has a Settings page of its own, opened by the arrow at the end.
     page: bool,
     row: int,
     column: int,
@@ -26,7 +27,7 @@ component Key inherits Rectangle {
     callback pressed;
     callback opened;
     private property <bool> choice: root.key.value != "";
-    private property <bool> bright: root.choice || root.key.on;
+    private property <bool> lit: root.choice || root.key.on;
 
     accessible-role: button;
     accessible-label: root.key.label;
@@ -41,47 +42,58 @@ component Key inherits Rectangle {
     }
     Keycap {
         pressed: touch.pressed;
-        if !root.choice: Image {
-            accessible-role: none;
-            y: 11px;
-            width: 28px;
-            height: 26.25px;
-            source: root.key.icon;
-            colorize: root.key.on ? Look.tint(root.key.tint) : Look.muted;
-        }
-        if root.choice: Text {
-            accessible-role: none;
-            y: 8px;
-            text: root.key.value;
-            font-family: "Be Vietnam Pro";
-            font-size: 20px;
-            font-weight: 700;
-            color: Look.tint(root.key.tint);
+        // The picture's own small cap: full of light while the setting is on.
+        tile := Rectangle {
+            x: 10px;
+            width: 34px;
+            height: 34px;
+            Rectangle {
+                border-radius: 11px;
+                background: Look.unlit;
+            }
+            Rectangle {
+                border-radius: 11px;
+                background: Look.tint(root.key.tint);
+                drop-shadow-blur: 14px;
+                drop-shadow-color: Look.halo(root.key.tint);
+                inner-shadow-offset-y: 1px;
+                inner-shadow-blur: 1px;
+                inner-shadow-color: #ffffff77;
+                opacity: root.lit ? 1 : 0;
+                animate opacity { duration: Look.slide; }
+            }
+            if !root.choice: Image {
+                accessible-role: none;
+                width: 20px;
+                height: 18.75px;
+                source: root.key.icon;
+                colorize: root.lit ? white : Look.muted;
+            }
+            if root.choice: Text {
+                accessible-role: none;
+                text: root.key.value;
+                font-family: "Be Vietnam Pro";
+                font-size: 16px;
+                font-weight: 700;
+                color: white;
+            }
         }
         Text {
             accessible-role: none;
-            y: 43px;
-            width: 100%;
+            x: tile.x + tile.width + 10px;
+            width: parent.width - self.x - (root.key.page ? 30px : 8px);
+            height: 100%;
+            vertical-alignment: center;
             text: root.key.label;
-            horizontal-alignment: center;
+            wrap: word-wrap;
             overflow: elide;
-            font-size: 11px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: root.bright ? Look.ink : Look.muted;
-        }
-        Rectangle {
-            y: parent.height - 4px;
-            width: 26px;
-            height: 3px;
-            border-radius: 1.5px;
-            background: Look.tint(root.key.tint);
-            opacity: !root.choice && root.key.on ? 1 : 0;
-            animate opacity { duration: Look.slide; }
+            color: root.lit ? Look.ink : Look.muted;
         }
     }
     if root.key.page: Rectangle {
-        x: root.width - self.width - 3px;
-        y: 3px;
+        x: root.width - self.width - 5px;
         width: 26px;
         height: 26px;
         border-radius: 9px;
@@ -110,22 +122,14 @@ export component QuickGrid inherits Rectangle {
     callback opened(int);
 
     private property <length> gap: 8px;
-    private property <length> key-h: 66px;
-    private property <length> pitch: 79px;
+    private property <length> key-h: 54px;
+    private property <length> pitch: 67px;
     height: root.rows * root.pitch - (root.pitch - root.key-h);
 
     pure function key-w(key: QuickKey) -> length {
         (root.width - (key.columns - 1) * root.gap) / key.columns
     }
 
-    for key in root.keys: KeyGlow {
-        x: key.column * (root.key-w(key) + root.gap);
-        y: key.row * root.pitch + 26px;
-        width: root.key-w(key);
-        height: 53px;
-        light: Look.tint(key.tint);
-        on: key.on && key.value == "";
-    }
     for key[i] in root.keys: Key {
         x: key.column * (self.width + root.gap);
         y: key.row * root.pitch;

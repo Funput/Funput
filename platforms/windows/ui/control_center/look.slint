@@ -20,6 +20,8 @@ export global Look {
     out property <color> ink: Theme.dark ? #f5f4f8 : #262420;
     out property <color> muted: Theme.dark ? #9a99ab : #6b6774;
     out property <color> hover: #8f8ea030;
+    // A quick setting that is off, behind its icon.
+    out property <color> unlit: #8f8ea024;
 
     // Keycap: a lit face standing on two darker steps.
     out property <brush> face: Theme.dark
@@ -59,5 +61,12 @@ export global Look {
         tint == QuickTint.warm ? root.warm
             : tint == QuickTint.violet ? root.violet
             : root.cool
+    }
+
+    /// The light around something filled with that tint.
+    public pure function halo(tint: QuickTint) -> color {
+        tint == QuickTint.warm ? root.pink
+            : tint == QuickTint.violet ? root.purple
+            : root.sky
     }
 }
