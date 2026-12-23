@@ -30,11 +30,10 @@
 ---
 
 <p align="center">
-  <img
-    src="../../assets/screenshot/windows.png"
-    width="640"
-    alt="Giao diện Cài đặt Funput trên Windows"
-  >
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows.png">
+    <img src="../../assets/screenshot/windows-light.png" width="640" alt="Giao diện Cài đặt Funput trên Windows">
+  </picture>
   <br>
   <sub>Cửa sổ Cài đặt, trang Tổng quan: EN / VI, Telex / Telex+ / VNI và các phím bật tắt nhanh. Phóng to được.</sub>
 </p>
