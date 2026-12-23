@@ -1,7 +1,6 @@
 //! Tray Control Center flyout (short-lived Slint child process).
 
 mod exit;
-mod motion;
 mod placement;
 mod quick;
 mod wire;
@@ -12,9 +11,11 @@ use slint::winit_030::{EventResult, WinitWindowAccessor};
 use slint::{ComponentHandle, ModelRc, PhysicalPosition, VecModel, Weak};
 
 use crate::shared::shell;
+use crate::ui::quick::{Choice, Key};
 use crate::ui::{common, mica};
 use crate::{ControlCenterWindow, Look, Theme};
 use funput_config::Method;
+use quick::{CHOICES, KEYS};
 
 pub(super) use exit::{DISMISS as EXIT_DISMISS, tab as exit_tab};
 
@@ -38,14 +39,14 @@ pub(super) fn open() -> u8 {
 
 fn populate(window: &ControlCenterWindow) {
     let s = shell::snapshot();
-    window.global::<Look>().set_motion(motion::wanted());
+    window.global::<Look>().set_motion(common::look::motion());
     window.set_vietnamese(shell::enabled());
     let names = METHODS.map(|method| method_name(method).into());
     window.set_methods(ModelRc::new(VecModel::from_iter(names)));
     let method = METHODS.iter().position(|method| *method == s.method);
     window.set_method(method.unwrap_or(0) as i32);
-    window.set_keys(quick::keys());
-    window.set_choices(quick::choices());
+    window.set_keys(Key::show(KEYS));
+    window.set_choices(Choice::show(CHOICES));
     window.set_hotkey_label(hotkey_label(&s).into());
     window.set_room(placement::room(tray()) as f32);
 }

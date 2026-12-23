@@ -5,7 +5,7 @@ use windows::core::BOOL;
 
 /// Settings > Accessibility > Visual effects > Animation effects. On if Windows
 /// cannot say, which is also its default.
-pub(super) fn wanted() -> bool {
+pub(crate) fn wanted() -> bool {
     let mut on = BOOL::from(true);
     let ptr = std::ptr::from_mut(&mut on).cast();
     // SAFETY: this query writes one BOOL, which `ptr` points at.

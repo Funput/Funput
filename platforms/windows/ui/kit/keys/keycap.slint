@@ -1,6 +1,6 @@
-// The raised key every control on the flyout is made of, and the light under it.
+// The raised key every control is made of, and the light under it.
 
-import { Look } from "look.slint";
+import { Look } from "../look.slint";
 
 /// The key alone. What it carries goes in as children and moves with the face.
 export component Keycap inherits Rectangle {
@@ -50,7 +50,7 @@ export component KeyGlow inherits Rectangle {
         // key-glow.svg is 160 x 100 around a bright part of 108 x 48.
         width: root.width * 160 / 108;
         height: root.height * 100 / 48;
-        source: @image-url("art/key-glow.svg");
+        source: @image-url("../art/key-glow.svg");
         image-fit: fill;
         colorize: root.light;
         opacity: root.on ? Look.glow : 0;

@@ -4,8 +4,10 @@ use slint::ComponentHandle;
 
 use crate::ControlCenterWindow;
 use crate::shared::{commands, shell};
+use crate::ui::quick::{Choice, Key};
 
-use super::{METHODS, exit, quick};
+use super::quick::{CHOICES, KEYS};
+use super::{METHODS, exit};
 
 pub(super) fn attach(window: &ControlCenterWindow) {
     let weak = window.as_weak();
@@ -30,19 +32,19 @@ pub(super) fn attach(window: &ControlCenterWindow) {
     let weak = window.as_weak();
     window.on_press_key(move |index| {
         if let Some(w) = weak.upgrade() {
-            quick::press(&w.get_keys(), index as usize);
+            Key::press(KEYS, &w.get_keys(), index as usize);
         }
     });
 
     let weak = window.as_weak();
     window.on_pick_option(move |index, option| {
         if let Some(w) = weak.upgrade() {
-            quick::pick(&w.get_choices(), index as usize, option as usize);
+            Choice::pick(CHOICES, &w.get_choices(), index as usize, option as usize);
         }
     });
 
     window.on_open_key_page(|index| {
-        if let Some(tab) = quick::page(index as usize) {
+        if let Some(tab) = KEYS.get(index as usize).and_then(|key| key.page) {
             exit::open_tab(tab);
         }
     });

@@ -1,0 +1,72 @@
+// What every slider is built from: the groove with its sliding keycap, and the places in
+// the groove that pick an option.
+
+import { Look } from "../look.slint";
+import { KeyGlow, Keycap } from "keycap.slint";
+
+/// The groove and its keycap. The places go in as children, on top of both.
+export component Track inherits Rectangle {
+    in property <string> label;
+    in property <int> count;
+    in property <int> current;
+    // Light under the keycap, for options that have none of their own.
+    in property <bool> glow;
+
+    in property <length> radius: 17px;
+    in property <length> inset: 5px;
+    out property <length> place-w: (root.width - 2 * root.inset) / max(root.count, 1);
+    // Leaves room below the keycap for the two steps it stands on.
+    out property <length> place-h: root.height - 2 * root.inset - 4px;
+
+    accessible-role: groupbox;
+    accessible-label: root.label;
+
+    // The lit lower lip of the groove.
+    Rectangle {
+        y: 1px;
+        border-radius: root.radius;
+        background: Look.shine;
+    }
+    Rectangle {
+        border-radius: root.radius;
+        background: Look.panel;
+    }
+    Rectangle {
+        border-radius: root.radius;
+        background: Look.well;
+        inner-shadow-offset-y: 2px;
+        inner-shadow-blur: 5px;
+        inner-shadow-color: Look.well-shade;
+    }
+    Rectangle {
+        x: root.inset + root.current * root.place-w;
+        y: root.inset;
+        width: root.place-w;
+        height: root.place-h;
+        animate x { duration: Look.slide; easing: cubic-bezier(0.3, 1.35, 0.45, 1); }
+        if root.glow: KeyGlow {
+            y: parent.height * 0.45;
+            width: parent.width * 0.92;
+            height: parent.height * 0.55 + 13px;
+            light: Look.rainbow;
+        }
+        Keycap {
+            radius: root.radius - 4px;
+            rise: 3px;
+        }
+    }
+    @children
+}
+
+/// One option's place in the groove.
+export component Place inherits TouchArea {
+    in property <string> label;
+    in property <bool> chosen;
+
+    mouse-cursor: pointer;
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.chosen;
+    accessible-action-default => { root.clicked(); }
+}

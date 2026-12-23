@@ -1,8 +1,9 @@
 // The quick settings: first those that are on or off, a key each, then those that pick
-// one of several, a slider each. Which there are comes from src/ui/control_center/quick/;
-// nothing here changes when one is added.
+// one of several, a slider each. Which there are comes from the tables on the Rust side,
+// through src/ui/quick/; nothing here changes when one is added.
 
-import { Look, QuickTint } from "look.slint";
+import { Look, QuickTint } from "../look.slint";
+import { IconButton } from "../button.slint";
 import { Keycap } from "keycap.slint";
 import { KeyFace, QuickFace } from "face.slint";
 import { FaceSlider, QuickOption } from "slider.slint";
@@ -12,6 +13,8 @@ export struct QuickKey {
     tint: QuickTint,
     face: QuickFace,
     on: bool,
+    // A second line, or nothing.
+    detail: string,
     // Has a Settings page of its own, opened by the arrow at the end.
     page: bool,
 }
@@ -25,11 +28,12 @@ export struct QuickChoice {
 
 component Key inherits Rectangle {
     in property <QuickKey> key;
+    in property <float> scale;
     callback pressed;
     callback opened;
 
     accessible-role: button;
-    accessible-label: root.key.label;
+    accessible-label: root.key.detail == "" ? root.key.label : root.key.label + ", " + root.key.detail;
     accessible-checkable: true;
     accessible-checked: root.key.on;
     accessible-action-default => { root.pressed(); }
@@ -40,35 +44,27 @@ component Key inherits Rectangle {
     }
     cap := Keycap {
         pressed: touch.pressed;
+        radius: 15px * root.scale;
         KeyFace {
             face: root.key.face;
             tint: root.key.tint;
             lit: root.key.on;
             name: root.key.label;
-            trailing: root.key.page ? 30px : 8px;
+            detail: root.key.detail;
+            scale: root.scale;
+            trailing: (root.key.page ? 30px : 8px) * root.scale;
         }
     }
-    if root.key.page: Rectangle {
-        x: root.width - self.width - 5px;
+    if root.key.page: IconButton {
+        x: root.width - self.width - 5px * root.scale;
         y: (root.height - self.height) / 2 + cap.sink;
-        width: 26px;
-        height: 26px;
-        border-radius: 9px;
-        background: arrow.has-hover ? Look.hover : transparent;
-        accessible-role: button;
-        accessible-label: "Mở trang " + root.key.label;
-        accessible-action-default => { root.opened(); }
-        Image {
-            accessible-role: none;
-            width: 14px;
-            height: 14px;
-            source: @image-url("keys/open.svg");
-            colorize: arrow.has-hover ? Look.ink : Look.muted;
-        }
-        arrow := TouchArea {
-            mouse-cursor: pointer;
-            clicked => { root.opened(); }
-        }
+        width: 26px * root.scale;
+        height: 26px * root.scale;
+        border-radius: 9px * root.scale;
+        icon: @image-url("icons/open.svg");
+        icon-width: 14px * root.scale;
+        label: "Mở trang " + root.key.label;
+        clicked => { root.opened(); }
     }
 }
 
@@ -99,14 +95,16 @@ component Choice inherits Rectangle {
 export component QuickSettings inherits Rectangle {
     in property <[QuickKey]> keys;
     in property <[QuickChoice]> choices;
+    // Applies to the keys; the choices are only on the flyout, at scale 1.
+    in property <float> scale: 1;
     callback key-pressed(int);
     callback page-opened(int);
     callback option-picked(int, int);
 
     // Two keys to a row; an odd one out takes the whole last row, so there is no hole.
-    private property <length> gap: 8px;
-    private property <length> key-h: 54px;
-    private property <length> key-pitch: 67px;
+    private property <length> gap: 8px * root.scale;
+    private property <length> key-h: 54px * root.scale;
+    private property <length> key-pitch: 67px * root.scale;
     private property <length> keys-h: ceil(root.keys.length / 2) * root.key-pitch;
     private property <length> choice-h: 88px;
     private property <length> choice-pitch: 100px;
@@ -123,6 +121,7 @@ export component QuickSettings inherits Rectangle {
         width: self.alone ? root.width : (root.width - root.gap) / 2;
         height: root.key-h;
         key: key;
+        scale: root.scale;
         pressed => { root.key-pressed(i); }
         opened => { root.page-opened(i); }
     }

@@ -4,25 +4,25 @@ use slint::Image;
 
 use crate::QuickFace;
 
-pub(super) enum Face {
-    /// An SVG; the flyout gives it its colour. See [`icon!`].
+pub(in crate::ui) enum Face {
+    /// An SVG; the key gives it its colour. See [`icon!`].
     Icon(&'static [u8]),
     /// One or two letters, for what a drawing cannot say as well.
     Glyph(&'static str),
 }
 
-/// The [`Face::Icon`] drawn in `ui/control_center/keys/<name>.svg`.
+/// The [`Face::Icon`] drawn in `ui/kit/keys/icons/<name>.svg`.
 macro_rules! icon {
     ($name:literal) => {
-        $crate::ui::control_center::quick::face::Face::Icon(include_bytes!(concat!(
+        $crate::ui::quick::Face::Icon(include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/ui/control_center/keys/",
+            "/ui/kit/keys/icons/",
             $name,
             ".svg"
         )))
     };
 }
-pub(super) use icon;
+pub(in crate::ui) use icon;
 
 impl Face {
     pub fn show(&self) -> QuickFace {

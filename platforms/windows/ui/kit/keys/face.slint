@@ -2,8 +2,8 @@
 // of its own, a name, and a line of detail if it needs one. New kinds of quick setting
 // use this too, so that they all look alike.
 
-import "../fonts/be-vietnam-pro-bold.ttf";
-import { Look, QuickTint } from "look.slint";
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../look.slint";
 
 export struct QuickFace {
     // The picture on the cap…
@@ -17,17 +17,18 @@ component Tile inherits Rectangle {
     in property <QuickFace> face;
     in property <QuickTint> tint;
     in property <bool> lit;
+    in property <float> scale;
     private property <brush> ink: root.lit ? white : Look.muted;
 
-    width: 34px;
-    height: 34px;
+    width: 34px * root.scale;
+    height: 34px * root.scale;
 
     Rectangle {
-        border-radius: 11px;
+        border-radius: 11px * root.scale;
         background: Look.unlit;
     }
     Rectangle {
-        border-radius: 11px;
+        border-radius: 11px * root.scale;
         background: Look.tint(root.tint);
         drop-shadow-blur: 14px;
         drop-shadow-color: Look.halo(root.tint);
@@ -39,8 +40,8 @@ component Tile inherits Rectangle {
     }
     if root.face.glyph == "": Image {
         accessible-role: none;
-        width: 20px;
-        height: 18.75px;
+        width: 20px * root.scale;
+        height: 18.75px * root.scale;
         source: root.face.icon;
         colorize: root.ink;
     }
@@ -48,7 +49,7 @@ component Tile inherits Rectangle {
         accessible-role: none;
         text: root.face.glyph;
         font-family: "Be Vietnam Pro";
-        font-size: 16px;
+        font-size: 16px * root.scale;
         font-weight: 700;
         color: root.ink;
     }
@@ -61,17 +62,20 @@ export component KeyFace inherits Rectangle {
     // May take two lines, if there is no detail under it.
     in property <string> name;
     in property <string> detail;
+    // Larger than on the flyout, where there is more room.
+    in property <float> scale: 1;
     // Kept free at the end, for whatever else the control puts there.
     in property <length> trailing: 6px;
 
     tile := Tile {
-        x: 10px;
+        x: 10px * root.scale;
+        scale: root.scale;
         face: root.face;
         tint: root.tint;
         lit: root.lit;
     }
     VerticalLayout {
-        x: tile.x + tile.width + 10px;
+        x: tile.x + tile.width + 10px * root.scale;
         width: root.width - self.x - root.trailing;
         height: 100%;
         alignment: center;
@@ -81,7 +85,7 @@ export component KeyFace inherits Rectangle {
             text: root.name;
             wrap: word-wrap;
             overflow: elide;
-            font-size: 12.5px;
+            font-size: 12.5px * root.scale;
             font-weight: 600;
             color: root.lit ? Look.ink : Look.muted;
         }
@@ -89,7 +93,7 @@ export component KeyFace inherits Rectangle {
             accessible-role: none;
             text: root.detail;
             overflow: elide;
-            font-size: 11.5px;
+            font-size: 11.5px * root.scale;
             color: Look.muted;
         }
     }

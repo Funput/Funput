@@ -21,6 +21,7 @@ mod convert;
 mod lifecycle;
 mod models;
 mod onboarding;
+mod quick;
 mod settings_callbacks;
 mod settings_window;
 

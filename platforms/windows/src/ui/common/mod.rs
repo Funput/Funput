@@ -4,6 +4,7 @@
 
 mod follow;
 mod icon;
+pub(crate) mod look;
 mod place;
 
 pub(crate) use follow::follow_vi_en;
