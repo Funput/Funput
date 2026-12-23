@@ -1,4 +1,5 @@
-//! Windows 11 Mica (or Windows 10 Acrylic) backdrop for the Slint windows.
+//! Windows 11 Mica (or Windows 10 Acrylic) backdrop for the Slint windows that have one.
+//! Settings does not: it is painted in the Funput look, title bar included.
 //!
 //! Slint has no backdrop API, so we hand the raw window handle — exposed by the
 //! `raw-window-handle-06` feature — to `window-vibrancy`, which sets the DWM
@@ -15,7 +16,7 @@
 //!     is applied. Hence apply runs from the event loop, and the caller flips
 //!     the transparent background afterwards.
 
-/// Long-lived window backdrop (Settings, Onboarding): Mica, or nothing.
+/// Long-lived window backdrop (Onboarding, Chuyển mã): Mica, or nothing.
 ///
 /// There is deliberately no Acrylic fallback here. `apply_mica` is Win11-only, but
 /// below it `apply_acrylic` still *succeeds*, through the undocumented

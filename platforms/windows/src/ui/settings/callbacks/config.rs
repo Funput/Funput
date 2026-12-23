@@ -1,25 +1,27 @@
 //! The Dữ liệu page: export, import, and bringing a UniKey table over.
 //!
 //! The file pickers stay native — that is the one dialog Windows should own — but
-//! results are reported through the window's own [`Notice`](../../../ui/shell/notice.slint)
-//! overlay rather than `rfd::MessageDialog`, which draws a system message box with
-//! none of this window's Fluent tokens and no idea about the Mica backdrop.
+//! results are reported through the window's own [`Notice`](../../../../ui/shell/notice.slint)
+//! overlay rather than `rfd::MessageDialog`, a system message box that would look
+//! nothing like this window.
 
 mod message;
 
 use slint::ComponentHandle;
 
-use crate::SettingsWindow;
 use crate::shared::commands;
+use crate::{DataActions, SettingsWindow};
 use funput_config::transfer;
 
 use message::{import_body, shown_path, unikey_body};
 
-use super::super::settings_window;
+use super::super::populate;
 
 pub(super) fn wire(window: &SettingsWindow) {
+    let page = window.global::<DataActions>();
+
     let weak = window.as_weak();
-    window.on_export_config(move || {
+    page.on_export_config(move || {
         let Some(path) = rfd::FileDialog::new()
             .set_file_name(format!("Funput-config-{}.json", transfer::today_stamp()))
             .add_filter("JSON", &["json"])
@@ -37,7 +39,7 @@ pub(super) fn wire(window: &SettingsWindow) {
     });
 
     let weak = window.as_weak();
-    window.on_import_config(move || {
+    page.on_import_config(move || {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("JSON", &["json"])
             .pick_file()
@@ -50,7 +52,7 @@ pub(super) fn wire(window: &SettingsWindow) {
         };
         match result {
             Ok(summary) => {
-                settings_window::populate(&window);
+                populate(&window);
                 notice(&window, "Đã nhập cấu hình", &import_body(&summary), false);
             }
             Err(err) => notice(&window, "Không nhập được cấu hình", &err.to_string(), true),
@@ -59,10 +61,10 @@ pub(super) fn wire(window: &SettingsWindow) {
 
     // Opening the tool closes this window: one UI child at a time, which is the rule
     // Settings and the flyout already follow.
-    window.on_open_convert(crate::ui::launch_convert);
+    page.on_open_convert(crate::ui::launch_convert);
 
     let weak = window.as_weak();
-    window.on_import_unikey(move || {
+    page.on_import_unikey(move || {
         // UniKey writes `ukmacro.txt`, so `.txt` is the filter — but the file can
         // be named anything once the user has copied it somewhere, hence the
         // second, unrestricted entry.
@@ -80,7 +82,7 @@ pub(super) fn wire(window: &SettingsWindow) {
         };
         match result {
             Ok((summary, charset)) => {
-                settings_window::populate(&window);
+                populate(&window);
                 notice(
                     &window,
                     "Đã nhập từ UniKey",
@@ -100,7 +102,12 @@ pub(super) fn wire(window: &SettingsWindow) {
 
 /// Raise the in-window notice. `danger` is for a failure the user has to read, not
 /// a summary they can wave away.
-pub(super) fn notice(window: &SettingsWindow, title: &str, body: &str, danger: bool) {
+pub(in crate::ui::settings) fn notice(
+    window: &SettingsWindow,
+    title: &str,
+    body: &str,
+    danger: bool,
+) {
     window.set_notice_title(title.into());
     window.set_notice_body(body.into());
     window.set_notice_danger(danger);

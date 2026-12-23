@@ -2,45 +2,32 @@
 
 use slint::ComponentHandle;
 
-use crate::SettingsWindow;
 use crate::shared::commands;
-use crate::shared::packaged::startup_task;
-use crate::ui::recorder;
-use funput_config::{FlipHotkey, Hotkey, Method, ToneStyle};
+use crate::ui::{models, recorder};
+use crate::{Overview, SettingsWindow, Typing};
+use funput_config::{FlipHotkey, Hotkey, Method};
 
-use super::models;
+use super::overview;
 
 mod about;
-mod bracket;
 mod config;
 mod content;
 mod extra_onsets;
+mod typing;
 
-pub(super) use bracket::show as show_bracket_vowels;
+pub(super) use config::notice;
 pub(super) use extra_onsets::show as show_extra_onsets;
+pub(super) use typing::show as show_typing;
+
+/// Show the typing method everywhere the window has it: "Tổng quan" and "Cách gõ".
+pub(super) fn show_method(window: &SettingsWindow, method: Method) {
+    window.global::<Typing>().set_method(method.id().into());
+    window
+        .global::<Overview>()
+        .set_method(models::method_index(method));
+}
 
 pub(super) fn wire(window: &SettingsWindow) {
-    let weak = window.as_weak();
-    window.on_pick_method(move |value| {
-        let Some(method) = Method::from_id(&value) else {
-            return;
-        };
-        commands::set_method(method);
-        if let Some(window) = weak.upgrade() {
-            window.set_method(value);
-        }
-    });
-
-    let weak = window.as_weak();
-    window.on_pick_tone(move |value| {
-        if let Some(tone) = ToneStyle::from_id(&value) {
-            commands::set_tone_style(tone);
-        }
-        if let Some(window) = weak.upgrade() {
-            window.set_tone_style(value);
-        }
-    });
-
     let weak = window.as_weak();
     window.on_pick_hotkey(move |value| {
         if let Some(hotkey) = Hotkey::from_id(&value) {
@@ -91,45 +78,17 @@ pub(super) fn wire(window: &SettingsWindow) {
         true
     });
 
-    window.on_set_smart(commands::set_smart_restore);
-    window.on_set_eager(commands::set_eager_restore);
-    window.on_set_spell(commands::set_spell_check);
     window.on_set_ctrl_seals_word(commands::set_ctrl_seals_word);
-    window.on_set_auto_cap(commands::set_auto_capitalize);
-    window.on_set_auto_english_layout(commands::set_auto_english_layout);
-    window.on_set_remember_per_app(commands::set_remember_per_app);
     window.on_set_shortcuts_enabled(commands::set_shortcuts_enabled);
     window.on_set_shortcut_smart_case(commands::set_shortcut_smart_case);
     window.on_set_shortcuts_in_english(commands::set_shortcuts_in_english);
     window.on_set_shortcut_on_enter(commands::set_shortcut_on_enter);
     window.on_set_shortcut_on_tab(commands::set_shortcut_on_tab);
 
-    // A Store build's startup task can be held off (or on) by the user or an
-    // organization; put the switch back and say where to change it.
-    let weak = window.as_weak();
-    window.on_set_launch(move |on| {
-        let effective = commands::set_launch_at_login(on);
-        if effective == on {
-            return;
-        }
-        if let Some(window) = weak.upgrade() {
-            window.set_launch_at_login(effective);
-            let (title, body) = startup_task::refusal(on);
-            config::notice(&window, title, body, false);
-        }
-    });
-
-    let weak = window.as_weak();
-    window.on_set_enabled(move |on| {
-        commands::set_enabled(on);
-        if let Some(window) = weak.upgrade() {
-            window.set_vi_enabled(on);
-        }
-    });
-
+    overview::wire(window);
     content::wire(window);
     extra_onsets::wire(window);
-    bracket::wire(window);
+    typing::wire(window);
 
     about::wire(window);
     config::wire(window);

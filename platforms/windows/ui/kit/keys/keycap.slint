@@ -1,6 +1,7 @@
 // The raised key every control is made of, and the light under it.
 
 import { Look } from "../look.slint";
+import { Picture } from "../picture.slint";
 
 /// The key alone. What it carries goes in as children and moves with the face.
 export component Keycap inherits Rectangle {
@@ -8,6 +9,8 @@ export component Keycap inherits Rectangle {
     // How far the face stands above its first step; the second is 2px below that.
     in property <length> rise: 4px;
     in property <bool> pressed;
+    in property <brush> face: Look.face;
+    in property <color> edge: Look.edge;
     // How far the face is down, for what lies on the key without being its child.
     out property <length> sink: root.pressed ? root.rise : 0px;
     animate sink { duration: Look.quick; }
@@ -30,8 +33,8 @@ export component Keycap inherits Rectangle {
         height: root.height;
         border-radius: root.radius;
         border-width: 1px;
-        border-color: Look.edge;
-        background: Look.face;
+        border-color: root.edge;
+        background: root.face;
         inner-shadow-offset-y: 1.5px;
         inner-shadow-blur: 2px;
         inner-shadow-color: Look.shine;
@@ -45,13 +48,11 @@ export component KeyGlow inherits Rectangle {
     in property <brush> light;
     in property <bool> on: true;
 
-    Image {
-        accessible-role: none;
+    Picture {
         // key-glow.svg is 160 x 100 around a bright part of 108 x 48.
         width: root.width * 160 / 108;
         height: root.height * 100 / 48;
         source: @image-url("../art/key-glow.svg");
-        image-fit: fill;
         colorize: root.light;
         opacity: root.on ? Look.glow : 0;
         animate opacity { duration: Look.slide; }

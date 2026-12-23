@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enforce the 150-lines-of-code budget for Rust and Linux C++ source files.
+# Enforce the 150-lines-of-code budget for Rust, Linux C++ and Windows Slint source files.
 #
 # Counts each file's lines up to its inline `#[cfg(test)]` module (tests
 # colocated at the end of a file don't count against the budget). Whole-file
@@ -41,6 +41,9 @@ done < <(
         # CMake/CPack output, and `_deps/` inside them is the fetched test framework.
         find platforms/linux \( -name '*.h' -o -name '*.cpp' \) \
             -not -path '*/build/*' -not -path '*/build-*/*' -not -path '*/target/*'
+        # The Windows UI. The Chuyển mã window is older than this check and over the
+        # budget; it comes off the list when it is redrawn.
+        find platforms/windows/ui -name '*.slint' -not -path '*/ui/convert/*'
     } | sort -u
 )
 
@@ -50,12 +53,20 @@ if [ "$violations" -gt 0 ]; then
 fi
 echo "OK: $checked source files within the $LIMIT-line budget."
 
+# At most this many source files side by side; past that, group them into folders.
+# Pictures and fonts do not count.
 MAX_FILES=5
-while IFS= read -r dir; do
-    count=$(find "$dir" -maxdepth 1 -type f -name '*.rs' | wc -l | tr -d ' ')
-    if [ "$count" -gt "$MAX_FILES" ]; then
-        echo "FAIL $dir: $count Rust files (limit $MAX_FILES)"
-        exit 1
-    fi
-done < <(find crates/funput-ffi/src/convert -type d | sort)
-echo "OK: funput-ffi convert directories stay within $MAX_FILES files."
+check_dirs() { # root, file name pattern
+    local dir count
+    while IFS= read -r dir; do
+        count=$(find "$dir" -maxdepth 1 -type f -name "$2" | wc -l | tr -d ' ')
+        if [ "$count" -gt "$MAX_FILES" ]; then
+            echo "FAIL $dir: $count $2 files (limit $MAX_FILES)"
+            exit 1
+        fi
+    done < <(find "$1" -type d | sort)
+    echo "OK: $1 directories stay within $MAX_FILES files."
+}
+check_dirs crates/funput-ffi/src/convert '*.rs'
+check_dirs platforms/windows/src/ui '*.rs'
+check_dirs platforms/windows/ui '*.slint'

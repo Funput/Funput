@@ -1,8 +1,9 @@
-// Settings content host: one readable column, switches the active page.
+// The pages still in the Fluent style: one readable column, the open page in it. A page
+// leaves here once it is redrawn, for a place of its own beside "Tổng quan" in
+// settings.slint.
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme, ShortcutEntry } from "../theme/mod.slint";
-import { OverviewPage } from "../pages/overview/page.slint";
 import { TypingPage } from "../pages/typing/page.slint";
 import { KeyboardPage } from "../pages/keyboard/page.slint";
 import { ShortcutsPage } from "../pages/shortcuts/page.slint";
@@ -11,8 +12,6 @@ import { AboutPage } from "../pages/about/page.slint";
 
 export component SettingsContent inherits ScrollView {
     in property <string> active;
-    in property <string> method;
-    in property <string> tone-style;
     in property <string> hotkey;
     in property <[string]> hotkey-caps;
     in property <bool> hotkey-conflict;
@@ -20,14 +19,6 @@ export component SettingsContent inherits ScrollView {
     in property <[string]> flip-hotkey-caps;
     in property <bool> flip-hotkey-conflict;
     in-out property <bool> ctrl-seals-word;
-    in-out property <bool> vi-enabled;
-    in-out property <bool> smart-restore;
-    in-out property <bool> eager-restore;
-    in-out property <bool> spell-check;
-    in-out property <bool> auto-capitalize;
-    in-out property <bool> auto-english-layout;
-    in-out property <bool> remember-per-app;
-    in-out property <bool> launch-at-login;
     in property <[ShortcutEntry]> shortcuts;
     in property <bool> can-add-shortcut: true;
     in-out property <bool> shortcuts-enabled;
@@ -35,25 +26,11 @@ export component SettingsContent inherits ScrollView {
     in-out property <bool> shortcuts-in-english;
     in-out property <bool> shortcut-on-enter;
     in-out property <bool> shortcut-on-tab;
-    in property <string> version;
-    in property <string> update-state: "idle";
-    in property <string> update-version;
-    in property <string> update-message;
 
-    callback pick-method(string);
-    callback pick-tone(string);
     callback pick-hotkey(string);
     callback pick-flip-hotkey(string);
     callback set-ctrl-seals-word(bool);
     callback record-combo(string, string, bool, bool, bool, bool) -> bool;
-    callback set-enabled(bool);
-    callback set-smart(bool);
-    callback set-eager(bool);
-    callback set-spell(bool);
-    callback set-auto-cap(bool);
-    callback set-auto-english-layout(bool);
-    callback set-remember-per-app(bool);
-    callback set-launch(bool);
     callback add-shortcut();
     callback set-shortcuts-enabled(bool);
     callback set-shortcut-smart-case(bool);
@@ -63,54 +40,20 @@ export component SettingsContent inherits ScrollView {
     callback remove-shortcut(int);
     callback edit-trigger(int, string);
     callback edit-expansion(int, string);
-    callback open-link(string);
-    callback check-update();
-    callback install-update();
-    callback relaunch-now();
-    callback export-config();
-    callback import-config();
-    callback import-unikey();
-    callback open-convert();
 
     HorizontalLayout {
         padding-top: Theme.sp-lg;
         padding-right: Theme.sp-xl;
         padding-bottom: Theme.sp-xl;
         padding-left: Theme.sp-md;
-        alignment: start;
+        alignment: center;
 
         VerticalLayout {
-            max-width: 520px;
-            width: 100%;
+            width: min(520px, root.visible-width - Theme.sp-md - Theme.sp-xl);
             spacing: Theme.sp-md;
             alignment: start;
 
-            if root.active == "overview": OverviewPage {
-                method: root.method;
-                vi-enabled <=> root.vi-enabled;
-                launch-at-login <=> root.launch-at-login;
-                auto-english-layout <=> root.auto-english-layout;
-                remember-per-app <=> root.remember-per-app;
-                set-enabled(v) => { root.set-enabled(v); }
-                set-launch(v) => { root.set-launch(v); }
-                set-auto-english-layout(v) => { root.set-auto-english-layout(v); }
-                set-remember-per-app(v) => { root.set-remember-per-app(v); }
-                pick-method(v) => { root.pick-method(v); }
-            }
-            if root.active == "typing": TypingPage {
-                method: root.method;
-                tone-style: root.tone-style;
-                smart-restore <=> root.smart-restore;
-                eager-restore <=> root.eager-restore;
-                spell-check <=> root.spell-check;
-                auto-capitalize <=> root.auto-capitalize;
-                pick-method(v) => { root.pick-method(v); }
-                pick-tone(v) => { root.pick-tone(v); }
-                set-smart(v) => { root.set-smart(v); }
-                set-eager(v) => { root.set-eager(v); }
-                set-spell(v) => { root.set-spell(v); }
-                set-auto-cap(v) => { root.set-auto-cap(v); }
-            }
+            if root.active == "typing": TypingPage { }
             if root.active == "keyboard": KeyboardPage {
                 hotkey: root.hotkey;
                 hotkey-caps: root.hotkey-caps;
@@ -142,22 +85,8 @@ export component SettingsContent inherits ScrollView {
                 edit-trigger(i, t) => { root.edit-trigger(i, t); }
                 edit-expansion(i, t) => { root.edit-expansion(i, t); }
             }
-            if root.active == "data": DataPage {
-                export-config() => { root.export-config(); }
-                import-config() => { root.import-config(); }
-                import-unikey() => { root.import-unikey(); }
-                open-convert() => { root.open-convert(); }
-            }
-            if root.active == "about": AboutPage {
-                version: root.version;
-                update-state: root.update-state;
-                update-version: root.update-version;
-                update-message: root.update-message;
-                open-link(url) => { root.open-link(url); }
-                check-update() => { root.check-update(); }
-                install-update() => { root.install-update(); }
-                relaunch-now() => { root.relaunch-now(); }
-            }
+            if root.active == "data": DataPage { }
+            if root.active == "about": AboutPage { }
         }
     }
 }

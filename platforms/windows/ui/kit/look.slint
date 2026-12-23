@@ -13,10 +13,9 @@ export global Look {
     out property <duration> quick: root.motion ? 100ms : 0ms;
     out property <duration> slide: root.motion ? 420ms : 0ms;
 
+    out property <color> base: Theme.dark ? #111116 : #f7f6f2;
     // Near-opaque: the Acrylic behind it only blurs, it does not tint.
-    out property <brush> panel: Theme.dark
-        ? (Theme.mica ? #111116f2 : #111116)
-        : (Theme.mica ? #f7f6f2fa : #f7f6f2);
+    out property <brush> panel: !Theme.mica ? root.base : Theme.dark ? #111116f2 : #f7f6f2fa;
     out property <color> ink: Theme.dark ? #f5f4f8 : #262420;
     out property <color> muted: Theme.dark ? #9a99ab : #6b6774;
     out property <color> hover: #8f8ea030;

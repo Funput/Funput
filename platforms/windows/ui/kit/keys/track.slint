@@ -51,7 +51,8 @@ export component Track inherits Rectangle {
             light: Look.rainbow;
         }
         Keycap {
-            radius: root.radius - 4px;
+            // Rounded to follow the groove around it.
+            radius: root.radius - root.inset * 0.8;
             rise: 3px;
         }
     }

@@ -50,9 +50,9 @@ mod tests {
 
     #[test]
     fn every_tab_is_one_settings_has() {
-        let sidebar = include_str!("../../../ui/shell/sidebar.slint");
+        let dock = include_str!("../../../ui/shell/dock.slint");
         for (_, tab) in TABS {
-            assert!(sidebar.contains(&format!("id: \"{tab}\"")), "{tab}");
+            assert!(dock.contains(&format!("id: \"{tab}\"")), "{tab}");
         }
     }
 

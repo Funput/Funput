@@ -13,7 +13,7 @@
 //!
 //! Keystrokes typed into these windows never reach the global hook — winit ignores
 //! synthetic input — so the Vietnamese fields compose in-process through
-//! [`funput_desktop::FieldComposer`] (wired in `settings_callbacks`).
+//! [`funput_desktop::FieldComposer`] (wired in `settings::callbacks`).
 
 mod common;
 mod control_center;
@@ -22,8 +22,7 @@ mod lifecycle;
 mod models;
 mod onboarding;
 mod quick;
-mod settings_callbacks;
-mod settings_window;
+mod settings;
 
 pub mod mica;
 pub mod recorder;
@@ -34,4 +33,4 @@ pub(crate) use lifecycle::{
     run_control_center, run_convert, run_onboarding, run_settings, terminate_children,
     terminate_parent_for_update, toggle_control_center,
 };
-pub(crate) use settings_window::set_update_state;
+pub(crate) use settings::set_update_state;

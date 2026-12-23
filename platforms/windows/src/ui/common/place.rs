@@ -14,11 +14,12 @@ mod frame;
 mod opening;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use slint::PhysicalPosition;
+use slint::{LogicalSize, PhysicalPosition};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
 
 use crate::shared::monitor;
+use frame::Frame;
 use opening::Opening;
 
 /// Open `component`'s window centred. Call right after `show()` and before the
@@ -28,6 +29,9 @@ use opening::Opening;
 /// `.slint` file gives it, the monitor's scale, and the frame winit draws around
 /// it.
 ///
+/// One that would not fit on the screen opens as large as the screen allows, down to the
+/// smallest its `.slint` file lets it be.
+///
 /// Once the window exists it is measured and centred again on the same work area,
 /// in case the guess was off. When the guess was right that second pass does not
 /// move it. Only a weak handle waits for that turn, so a window closed before then
@@ -35,12 +39,18 @@ use opening::Opening;
 pub(crate) fn center_on_open<C: Opening>(component: &C) {
     let target = monitor::at(cursor());
     let work = monitor::work_area(target);
-    let outer = frame::outer_size(
-        component.open_size(),
-        monitor::scale(target),
-        monitor::dpi(target),
-        C::RESIZABLE,
-    );
+    let frame = Frame {
+        scale: monitor::scale(target),
+        dpi: monitor::dpi(target),
+    };
+    let wanted = component.open_size();
+    let size = frame.fit(wanted, work);
+    if size != wanted {
+        component
+            .window()
+            .set_size(LogicalSize::new(size.0, size.1));
+    }
+    let outer = frame.outer_size(size);
     let (x, y) = origin(work, outer);
     // Unconditional: before the window exists its position reads as (0, 0), the
     // spot a window too big for a primary work area would be centred at.
@@ -80,7 +90,8 @@ fn move_to(window: &slint::Window, (x, y): (i32, i32)) {
     }
 }
 
-fn hwnd(window: &slint::Window) -> Option<HWND> {
+/// The native window behind `window`, once there is one.
+pub(super) fn hwnd(window: &slint::Window) -> Option<HWND> {
     let handle = window.window_handle();
     let RawWindowHandle::Win32(win) = handle.window_handle().ok()?.as_raw() else {
         return None;

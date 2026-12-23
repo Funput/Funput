@@ -7,7 +7,8 @@ use funput_desktop::{FieldComposer, FieldView};
 
 use crate::{Compose, FieldEdit, SettingsWindow};
 
-use super::super::models;
+use super::super::overview;
+use crate::ui::models;
 
 thread_local! {
     static COMPOSER: RefCell<FieldComposer> = RefCell::new(FieldComposer::new());
@@ -52,6 +53,8 @@ fn wire_shortcuts(window: &SettingsWindow) {
         commands::prune_incomplete_shortcuts();
         if let Some(window) = weak.upgrade() {
             refresh_shortcuts_ui(&window);
+            // Leaving the page: "Tổng quan" shows how many there are, and the switch.
+            overview::show(&window);
         }
     });
 }

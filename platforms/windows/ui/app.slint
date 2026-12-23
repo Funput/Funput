@@ -11,10 +11,17 @@ import { QuickChoice, QuickKey } from "kit/keys/quick.slint";
 import { ConvertWindow, FileRow, Casing, TransformChip } from "convert/window.slint";
 import { Compose, FieldEdit } from "overlays/compose.slint";
 import { ShortcutEntry, Theme } from "theme/mod.slint";
+import { Overview } from "pages/overview/state.slint";
+import { DataActions } from "pages/data/state.slint";
+import { About } from "pages/about/state.slint";
+import { Typing } from "pages/typing/state.slint";
 import { ExtraOnsetsState, OnsetChoice } from "pages/typing/extra_onsets/state.slint";
 import { BracketVowelsState } from "pages/typing/bracket.slint";
 
 export {
+    About,
+    DataActions,
+    Overview,
     ShortcutEntry,
     ExtraOnsetsState,
     OnsetChoice,
@@ -36,4 +43,5 @@ export {
     Casing,
     TransformChip,
     Theme,
+    Typing,
 }

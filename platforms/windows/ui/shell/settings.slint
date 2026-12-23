@@ -1,25 +1,29 @@
-// Settings window chrome: glass backdrop, floating sidebar, content host.
-// Rust (`windows_ui`) sets properties and handles callbacks on this Window.
+// The Settings window: the dock and the open page, over the brand's waves. Rust
+// (src/ui/settings/) sets the properties and handles the callbacks. A page gets a global
+// of its own, in its state.slint, rather than properties passed down from here.
 
-import { Theme, ShortcutEntry } from "../theme/mod.slint";
-import { Backdrop } from "backdrop.slint";
-import { Sidebar } from "sidebar.slint";
+import { ShortcutEntry } from "../theme/mod.slint";
+import { Look } from "../kit/look.slint";
+import { Waves } from "../kit/brand.slint";
+import { Dock } from "dock.slint";
 import { SettingsContent } from "content.slint";
+import { OverviewPage } from "../pages/overview/page.slint";
 import { Notice } from "notice.slint";
 
 export component SettingsWindow inherits Window {
     title: "Funput — Cài đặt";
     icon: @image-url("../../../../assets/svg/funput_logo.svg");
-    width: 780px;
-    height: 520px;
+    preferred-width: 1000px;
+    preferred-height: 680px;
+    // Room for every key of the dock, and for two quick settings side by side.
+    min-width: 760px;
+    min-height: 440px;
     // Read before the window exists, to centre it where it will open.
-    out property <length> open-width: root.width;
-    out property <length> open-height: root.height;
+    out property <length> open-width: root.preferred-width;
+    out property <length> open-height: root.preferred-height;
     default-font-family: "Segoe UI Variable Text";
-    background: Theme.mica ? transparent : Theme.window-base;
+    background: Look.base;
 
-    in property <string> method;
-    in property <string> tone-style;
     in property <string> hotkey;
     in property <[string]> hotkey-caps;
     in property <bool> hotkey-conflict;
@@ -27,14 +31,6 @@ export component SettingsWindow inherits Window {
     in property <[string]> flip-hotkey-caps;
     in property <bool> flip-hotkey-conflict;
     in-out property <bool> ctrl-seals-word;
-    in-out property <bool> vi-enabled: true;
-    in-out property <bool> smart-restore;
-    in-out property <bool> eager-restore;
-    in-out property <bool> spell-check;
-    in-out property <bool> auto-capitalize;
-    in-out property <bool> auto-english-layout;
-    in-out property <bool> remember-per-app;
-    in-out property <bool> launch-at-login;
     in property <[ShortcutEntry]> shortcuts;
     in property <bool> can-add-shortcut: true;
     in-out property <bool> shortcuts-enabled;
@@ -42,29 +38,15 @@ export component SettingsWindow inherits Window {
     in-out property <bool> shortcuts-in-english;
     in-out property <bool> shortcut-on-enter;
     in-out property <bool> shortcut-on-tab;
-    in property <string> version;
-    in property <string> update-state: "idle";
-    in property <string> update-version;
-    in property <string> update-message;
     in-out property <bool> notice-open;
     in property <string> notice-title;
     in property <string> notice-body;
     in property <bool> notice-danger;
 
-    callback pick-method(string);
-    callback pick-tone(string);
     callback pick-hotkey(string);
     callback pick-flip-hotkey(string);
     callback set-ctrl-seals-word(bool);
     callback record-combo(string, string, bool, bool, bool, bool) -> bool;
-    callback set-enabled(bool);
-    callback set-smart(bool);
-    callback set-eager(bool);
-    callback set-spell(bool);
-    callback set-auto-cap(bool);
-    callback set-auto-english-layout(bool);
-    callback set-remember-per-app(bool);
-    callback set-launch(bool);
     callback add-shortcut();
     callback set-shortcuts-enabled(bool);
     callback set-shortcut-smart-case(bool);
@@ -75,14 +57,11 @@ export component SettingsWindow inherits Window {
     callback edit-trigger(int, string);
     callback edit-expansion(int, string);
     callback prune-shortcuts();
-    callback open-link(string);
-    callback check-update();
-    callback install-update();
-    callback relaunch-now();
-    callback export-config();
-    callback import-config();
-    callback import-unikey();
-    callback open-convert();
+
+    // The title bar is painted in this window's colours, from Rust.
+    callback look-changed();
+    private property <color> base: Look.base;
+    changed base => { root.look-changed(); }
 
     in-out property <string> active: "overview";
     private property <string> previous-active: "overview";
@@ -94,16 +73,31 @@ export component SettingsWindow inherits Window {
         root.previous-active = root.active;
     }
 
-    if !Theme.mica: Backdrop { }
+    // Quieter behind the pages that are mostly text.
+    Waves {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
+        animate opacity { duration: Look.slide; }
+    }
 
-    HorizontalLayout {
-        spacing: 0px;
-        padding: Theme.sp-sm;
-        Sidebar { active <=> root.active; }
-        SettingsContent {
+    dock := Dock {
+        x: 0px;
+        y: 0px;
+        height: root.height;
+        active <=> root.active;
+    }
+    page := Rectangle {
+        x: dock.width;
+        y: 0px;
+        width: root.width - self.x;
+        height: root.height;
+
+        if root.active == "overview": OverviewPage { }
+        if root.active != "overview": SettingsContent {
             active: root.active;
-            method: root.method;
-            tone-style: root.tone-style;
             hotkey: root.hotkey;
             hotkey-caps: root.hotkey-caps;
             hotkey-conflict: root.hotkey-conflict;
@@ -111,14 +105,6 @@ export component SettingsWindow inherits Window {
             flip-hotkey-caps: root.flip-hotkey-caps;
             flip-hotkey-conflict: root.flip-hotkey-conflict;
             ctrl-seals-word <=> root.ctrl-seals-word;
-            vi-enabled <=> root.vi-enabled;
-            smart-restore <=> root.smart-restore;
-            eager-restore <=> root.eager-restore;
-            spell-check <=> root.spell-check;
-            auto-capitalize <=> root.auto-capitalize;
-            auto-english-layout <=> root.auto-english-layout;
-            remember-per-app <=> root.remember-per-app;
-            launch-at-login <=> root.launch-at-login;
             shortcuts: root.shortcuts;
             can-add-shortcut: root.can-add-shortcut;
             shortcuts-enabled <=> root.shortcuts-enabled;
@@ -126,24 +112,10 @@ export component SettingsWindow inherits Window {
             shortcuts-in-english <=> root.shortcuts-in-english;
             shortcut-on-enter <=> root.shortcut-on-enter;
             shortcut-on-tab <=> root.shortcut-on-tab;
-            version: root.version;
-            update-state: root.update-state;
-            update-version: root.update-version;
-            update-message: root.update-message;
-            pick-method(v) => { root.pick-method(v); }
-            pick-tone(v) => { root.pick-tone(v); }
             pick-hotkey(v) => { root.pick-hotkey(v); }
             pick-flip-hotkey(v) => { root.pick-flip-hotkey(v); }
             set-ctrl-seals-word(v) => { root.set-ctrl-seals-word(v); }
             record-combo(k, t, c, a, s, w) => { root.record-combo(k, t, c, a, s, w) }
-            set-enabled(v) => { root.set-enabled(v); }
-            set-smart(v) => { root.set-smart(v); }
-            set-eager(v) => { root.set-eager(v); }
-            set-spell(v) => { root.set-spell(v); }
-            set-auto-cap(v) => { root.set-auto-cap(v); }
-            set-auto-english-layout(v) => { root.set-auto-english-layout(v); }
-            set-remember-per-app(v) => { root.set-remember-per-app(v); }
-            set-launch(v) => { root.set-launch(v); }
             add-shortcut() => { root.add-shortcut(); }
             set-shortcuts-enabled(v) => { root.set-shortcuts-enabled(v); }
             set-shortcut-smart-case(v) => { root.set-shortcut-smart-case(v); }
@@ -153,18 +125,10 @@ export component SettingsWindow inherits Window {
             remove-shortcut(i) => { root.remove-shortcut(i); }
             edit-trigger(i, t) => { root.edit-trigger(i, t); }
             edit-expansion(i, t) => { root.edit-expansion(i, t); }
-            open-link(url) => { root.open-link(url); }
-            check-update() => { root.check-update(); }
-            install-update() => { root.install-update(); }
-            relaunch-now() => { root.relaunch-now(); }
-            export-config() => { root.export-config(); }
-            import-config() => { root.import-config(); }
-            import-unikey() => { root.import-unikey(); }
-            open-convert() => { root.open-convert(); }
         }
     }
 
-    // Last child, so it draws over the sidebar as well as the page.
+    // Last child, so it draws over the dock as well as the page.
     if root.notice-open: Notice {
         title: root.notice-title;
         body: root.notice-body;

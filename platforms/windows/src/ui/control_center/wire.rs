@@ -4,10 +4,11 @@ use slint::ComponentHandle;
 
 use crate::ControlCenterWindow;
 use crate::shared::{commands, shell};
+use crate::ui::models::METHODS;
 use crate::ui::quick::{Choice, Key};
 
+use super::exit;
 use super::quick::{CHOICES, KEYS};
-use super::{METHODS, exit};
 
 pub(super) fn attach(window: &ControlCenterWindow) {
     let weak = window.as_weak();

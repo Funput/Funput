@@ -1,0 +1,17 @@
+// "Tổng quan" state, owned by Rust (src/ui/settings/overview.rs). A global per page
+// keeps a page's properties out of SettingsWindow and SettingsContent.
+
+import { QuickKey } from "../../kit/keys/quick.slint";
+
+export global Overview {
+    in property <bool> vietnamese: true;
+    in property <[string]> methods;
+    in property <int> method;
+    in property <[QuickKey]> keys;
+
+    callback set-vietnamese(bool);
+    callback pick-method(int);
+    callback press-key(int);
+    // The arrow on a key: open the page it has to itself.
+    callback open-page(int);
+}

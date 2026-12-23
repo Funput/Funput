@@ -34,7 +34,7 @@ pub(super) fn wire(window: &SettingsWindow) {
 }
 
 /// Show `letters` in the section: the switch, every checkbox, and the hint flag.
-pub(in crate::ui) fn show(window: &SettingsWindow, letters: ExtraOnsetLetters) {
+pub(in crate::ui::settings) fn show(window: &SettingsWindow, letters: ExtraOnsetLetters) {
     let state = window.global::<ExtraOnsetsState>();
     let choices: Vec<OnsetChoice> = OnsetLetter::ALL
         .into_iter()

@@ -36,7 +36,7 @@
     alt="Giao diện Cài đặt Funput trên Windows"
   >
   <br>
-  <sub>Cửa sổ Cài đặt — Tổng quan, Telex / Telex+ / VNI, khởi động cùng Windows.</sub>
+  <sub>Cửa sổ Cài đặt — Tổng quan: EN / VI, Telex / Telex+ / VNI và các phím bật tắt nhanh. Phóng to được.</sub>
 </p>
 
 ## Tính năng
@@ -69,8 +69,11 @@ Không cần thêm Input Source như macOS hay Linux — Funput hoạt động n
 > **Vì sao là build 17763?** Đó là mốc `window-vibrancy` cần để dựng nền Acrylic cho Control Center.
 > Bản Windows cũ hơn không bị chặn chạy, nhưng không được thử nghiệm và flyout sẽ mất hiệu ứng nền.
 >
-> **Mica là Win11.** Trên Windows 10, cửa sổ Cài đặt dùng nền đục — cố ý như vậy, không phải lỗi:
-> đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/mica.rs`](src/ui/mica.rs)).
+> **Mica là Win11.** Cửa sổ Chào mừng và Chuyển mã dùng Mica trên Windows 11, và nền đục trên Windows 10 —
+> cố ý như vậy, không phải lỗi: đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/mica.rs`](src/ui/mica.rs)).
+>
+> Cửa sổ Cài đặt không dùng Mica: nó vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
+> Windows 10 không cho tô nên giữ thanh tiêu đề sáng/tối mặc định.
 
 ## Cài đặt
 
@@ -272,13 +275,14 @@ thứ hai không tự dựng tray: nó báo bản gốc mở Cài đặt rồi t
 
 ```text
 platforms/windows/
-  Cargo.toml · build.rs · ui/
+  Cargo.toml · build.rs
+  ui/            Giao diện Slint: kit/ (màu, logo, hình, phím nổi, thanh trượt dùng chung) · shell/ (khung Cài đặt) · pages/ · control_center/
   icons/         logo.svg (logo vector, cắt sát chữ F) · icon.ico (vẽ từ logo.svg bằng examples/render-icon.rs)
   src/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
     background/    hook/ (input: keyboard · mouse; foreground) · hotkey/ · inject/ · keymap · tray/
     shared/        shell/ · commands/ · update/ · packaged/ (MSIX · startup_task) · canonical_exe
-    ui/            Cửa sổ Slint · control_center/ · mica.rs
+    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · mica.rs
   msix/          AppxManifest template · Assets/ (Icons · Tiles, sinh bằng render-assets.ps1 từ assets/logo.png)
   scripts/
     build-release.ps1 · build-release.sh

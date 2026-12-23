@@ -243,7 +243,7 @@ Windows link thẳng Rust nên không qua FFI. Ba tầng, mỗi tầng một vi�
 - **`platforms/windows`** — mục `ui/pages/typing/extra_onsets/` (Slint) nói chuyện với
   Rust qua global `ExtraOnsetsState`, không luồn prop qua `SettingsWindow` →
   `SettingsContent` → `TypingPage`. Rust là nguồn sự thật
-  (`src/ui/settings_callbacks/extra_onsets.rs`): mỗi cú bấm ghi tập mới rồi đẩy lại
+  (`src/ui/settings/callbacks/extra_onsets.rs`): mỗi cú bấm ghi tập mới rồi đẩy lại
   trạng thái, nên bỏ chữ cuối thì công tắc tự tắt mà UI không phải giữ luật riêng. Ô
   "Bung thành" của gõ tắt (`FieldComposer`) dựng lại từ toàn bộ `Settings`, nên gõ
   `zô` được y như ngoài hệ thống.

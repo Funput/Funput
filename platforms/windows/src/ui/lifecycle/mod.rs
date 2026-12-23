@@ -9,7 +9,7 @@ use windows::Win32::System::Threading::{
     OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
 };
 
-use super::{control_center, convert, onboarding, settings_window};
+use super::{control_center, convert, onboarding, settings};
 
 pub(crate) use child::{
     current_child_handle, launch_convert, launch_onboarding, launch_settings, terminate_children,
@@ -39,12 +39,12 @@ pub(crate) fn terminate_parent_for_update() {
 /// Run the only Settings window until it closes, then end the child process.
 pub(crate) fn run_settings(check_update: bool) {
     if check_update {
-        settings_window::open_and_check_updates();
+        settings::open_and_check_updates();
     } else {
-        settings_window::open();
+        settings::open();
     }
     // Held across the loop: dropping it stops the timer once the window closes.
-    let _vi_en = settings_window::follow_vi_en();
+    let _vi_en = settings::follow_vi_en();
     let _ = slint::run_event_loop();
 }
 

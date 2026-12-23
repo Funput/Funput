@@ -8,19 +8,15 @@ mod wire;
 use std::cell::Cell;
 
 use slint::winit_030::{EventResult, WinitWindowAccessor};
-use slint::{ComponentHandle, ModelRc, PhysicalPosition, VecModel, Weak};
+use slint::{ComponentHandle, PhysicalPosition, Weak};
 
 use crate::shared::shell;
 use crate::ui::quick::{Choice, Key};
-use crate::ui::{common, mica};
+use crate::ui::{common, mica, models};
 use crate::{ControlCenterWindow, Look, Theme};
-use funput_config::Method;
 use quick::{CHOICES, KEYS};
 
 pub(super) use exit::{DISMISS as EXIT_DISMISS, tab as exit_tab};
-
-/// The typing methods in the order the slider shows them.
-const METHODS: [Method; 3] = [Method::Telex, Method::TelexAdvanced, Method::Vni];
 
 /// Build, show, and wire the flyout. Returns the exit code after the event loop.
 pub(super) fn open() -> u8 {
@@ -41,10 +37,8 @@ fn populate(window: &ControlCenterWindow) {
     let s = shell::snapshot();
     window.global::<Look>().set_motion(common::look::motion());
     window.set_vietnamese(shell::enabled());
-    let names = METHODS.map(|method| method_name(method).into());
-    window.set_methods(ModelRc::new(VecModel::from_iter(names)));
-    let method = METHODS.iter().position(|method| *method == s.method);
-    window.set_method(method.unwrap_or(0) as i32);
+    window.set_methods(models::methods());
+    window.set_method(models::method_index(s.method));
     window.set_keys(Key::show(KEYS));
     window.set_choices(Choice::show(CHOICES));
     window.set_hotkey_label(hotkey_label(&s).into());
@@ -100,16 +94,6 @@ fn env_f64(key: &str) -> f64 {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(0.0)
-}
-
-/// By the names the slider has room for. A new method does not compile until it is
-/// named here; it belongs in [`METHODS`] too.
-fn method_name(method: Method) -> &'static str {
-    match method {
-        Method::Telex => "Telex",
-        Method::TelexAdvanced => "Telex+",
-        Method::Vni => "VNI",
-    }
 }
 
 fn hotkey_label(s: &funput_config::Settings) -> String {
