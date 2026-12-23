@@ -29,9 +29,15 @@ pub(super) fn attach(window: &ControlCenterWindow) {
 
     let weak = window.as_weak();
     window.on_press_key(move |index| {
-        quick::press(index as usize);
         if let Some(w) = weak.upgrade() {
-            quick::refresh(&w.get_keys(), index as usize);
+            quick::press(&w.get_keys(), index as usize);
+        }
+    });
+
+    let weak = window.as_weak();
+    window.on_pick_option(move |index, option| {
+        if let Some(w) = weak.upgrade() {
+            quick::pick(&w.get_choices(), index as usize, option as usize);
         }
     });
 

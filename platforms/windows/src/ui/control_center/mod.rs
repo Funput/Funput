@@ -62,8 +62,8 @@ fn populate(window: &ControlCenterWindow) {
     window.set_methods(ModelRc::new(VecModel::from_iter(names)));
     let method = METHODS.iter().position(|(m, _)| *m == s.method);
     window.set_method(method.unwrap_or(0) as i32);
-    window.set_keys(quick::model());
-    window.set_key_rows(quick::rows() as i32);
+    window.set_keys(quick::keys());
+    window.set_choices(quick::choices());
     window.set_hotkey_label(hotkey_label(&s).into());
     window.set_room(placement::room(tray()) as f32);
 }

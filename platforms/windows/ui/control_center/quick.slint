@@ -1,38 +1,36 @@
-// Quick settings: two keys to a row, each with room for a name of two lines. An odd one
-// out takes the whole last row, so any number of them leaves no hole. Which keys there
-// are, and where each one sits, comes from src/ui/control_center/quick.rs; nothing here
-// changes when one is added.
+// The quick settings: first those that are on or off, a key each, then those that pick
+// one of several, a slider each. Which there are comes from src/ui/control_center/quick/;
+// nothing here changes when one is added.
 
-import "../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "look.slint";
 import { Keycap } from "keycap.slint";
+import { KeyFace, QuickFace } from "face.slint";
+import { FaceSlider, QuickOption } from "slider.slint";
 
 export struct QuickKey {
     label: string,
     tint: QuickTint,
+    face: QuickFace,
     on: bool,
-    // A picture for a setting that is on or off…
-    icon: image,
-    // …or, for one with two forms, the form in use, shown in the icon's place.
-    value: string,
     // Has a Settings page of its own, opened by the arrow at the end.
     page: bool,
-    row: int,
-    column: int,
-    columns: int,
+}
+
+export struct QuickChoice {
+    label: string,
+    tint: QuickTint,
+    options: [QuickOption],
+    current: int,
 }
 
 component Key inherits Rectangle {
     in property <QuickKey> key;
     callback pressed;
     callback opened;
-    private property <bool> choice: root.key.value != "";
-    private property <bool> lit: root.choice || root.key.on;
 
     accessible-role: button;
     accessible-label: root.key.label;
-    accessible-value: root.key.value;
-    accessible-checkable: !root.choice;
+    accessible-checkable: true;
     accessible-checked: root.key.on;
     accessible-action-default => { root.pressed(); }
 
@@ -42,54 +40,12 @@ component Key inherits Rectangle {
     }
     Keycap {
         pressed: touch.pressed;
-        // The picture's own small cap: full of light while the setting is on.
-        tile := Rectangle {
-            x: 10px;
-            width: 34px;
-            height: 34px;
-            Rectangle {
-                border-radius: 11px;
-                background: Look.unlit;
-            }
-            Rectangle {
-                border-radius: 11px;
-                background: Look.tint(root.key.tint);
-                drop-shadow-blur: 14px;
-                drop-shadow-color: Look.halo(root.key.tint);
-                inner-shadow-offset-y: 1px;
-                inner-shadow-blur: 1px;
-                inner-shadow-color: #ffffff77;
-                opacity: root.lit ? 1 : 0;
-                animate opacity { duration: Look.slide; }
-            }
-            if !root.choice: Image {
-                accessible-role: none;
-                width: 20px;
-                height: 18.75px;
-                source: root.key.icon;
-                colorize: root.lit ? white : Look.muted;
-            }
-            if root.choice: Text {
-                accessible-role: none;
-                text: root.key.value;
-                font-family: "Be Vietnam Pro";
-                font-size: 16px;
-                font-weight: 700;
-                color: white;
-            }
-        }
-        Text {
-            accessible-role: none;
-            x: tile.x + tile.width + 10px;
-            width: parent.width - self.x - (root.key.page ? 30px : 8px);
-            height: 100%;
-            vertical-alignment: center;
-            text: root.key.label;
-            wrap: word-wrap;
-            overflow: elide;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: root.lit ? Look.ink : Look.muted;
+        KeyFace {
+            face: root.key.face;
+            tint: root.key.tint;
+            lit: root.key.on;
+            name: root.key.label;
+            trailing: root.key.page ? 30px : 8px;
         }
     }
     if root.key.page: Rectangle {
@@ -115,28 +71,64 @@ component Key inherits Rectangle {
     }
 }
 
-export component QuickGrid inherits Rectangle {
-    in property <[QuickKey]> keys;
-    in property <int> rows;
-    callback pressed(int);
-    callback opened(int);
+component Choice inherits Rectangle {
+    in property <QuickChoice> choice;
+    callback picked(int);
 
+    Text {
+        accessible-role: none;
+        x: 3px;
+        y: 0px;
+        text: root.choice.label;
+        font-size: 12px;
+        font-weight: 600;
+        color: Look.muted;
+    }
+    FaceSlider {
+        y: root.height - self.height;
+        height: 64px;
+        label: root.choice.label;
+        tint: root.choice.tint;
+        options: root.choice.options;
+        current: root.choice.current;
+        picked(option) => { root.picked(option); }
+    }
+}
+
+export component QuickSettings inherits Rectangle {
+    in property <[QuickKey]> keys;
+    in property <[QuickChoice]> choices;
+    callback key-pressed(int);
+    callback page-opened(int);
+    callback option-picked(int, int);
+
+    // Two keys to a row; an odd one out takes the whole last row, so there is no hole.
     private property <length> gap: 8px;
     private property <length> key-h: 54px;
-    private property <length> pitch: 67px;
-    height: root.rows * root.pitch - (root.pitch - root.key-h);
+    private property <length> key-pitch: 67px;
+    private property <length> keys-h: ceil(root.keys.length / 2) * root.key-pitch;
+    private property <length> choice-h: 88px;
+    private property <length> choice-pitch: 100px;
 
-    pure function key-w(key: QuickKey) -> length {
-        (root.width - (key.columns - 1) * root.gap) / key.columns
-    }
+    // Every pitch ends in the gap before the next control; the last one needs none.
+    height: root.choices.length > 0
+        ? root.keys-h + root.choices.length * root.choice-pitch - (root.choice-pitch - root.choice-h)
+        : root.keys-h - (root.key-pitch - root.key-h);
 
     for key[i] in root.keys: Key {
-        x: key.column * (self.width + root.gap);
-        y: key.row * root.pitch;
-        width: root.key-w(key);
+        private property <bool> alone: i == root.keys.length - 1 && mod(i, 2) == 0;
+        x: mod(i, 2) * (root.width + root.gap) / 2;
+        y: floor(i / 2) * root.key-pitch;
+        width: self.alone ? root.width : (root.width - root.gap) / 2;
         height: root.key-h;
         key: key;
-        pressed => { root.pressed(i); }
-        opened => { root.opened(i); }
+        pressed => { root.key-pressed(i); }
+        opened => { root.page-opened(i); }
+    }
+    for choice[i] in root.choices: Choice {
+        y: root.keys-h + i * root.choice-pitch;
+        height: root.choice-h;
+        choice: choice;
+        picked(option) => { root.option-picked(i, option); }
     }
 }

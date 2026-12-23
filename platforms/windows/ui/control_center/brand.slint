@@ -6,7 +6,9 @@ export component Brand inherits Rectangle {
     // The logo gives way first when the screen is short; the rest keeps its size.
     in property <length> logo-height: 160px;
     in property <length> logo-top;
-    out property <length> name-bottom: name.y + name.height;
+    in property <length> name-top;
+    out property <length> name-height: 66px;
+    out property <length> name-bottom: root.name-top + root.name-height;
 
     private property <float> scale: root.logo-height / 160px;
 
@@ -52,10 +54,10 @@ export component Brand inherits Rectangle {
         }
     }
 
-    name := Rectangle {
-        y: root.logo-top + root.logo-height + 10px;
+    Rectangle {
+        y: root.name-top;
         width: 166px;
-        height: 66px;
+        height: root.name-height;
         Image {
             accessible-label: "Funput";
             y: 0px;

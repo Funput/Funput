@@ -5,7 +5,7 @@ import { Theme } from "../theme/mod.slint";
 import { Look } from "look.slint";
 import { Brand } from "brand.slint";
 import { KeySlider } from "slider.slint";
-import { QuickGrid, QuickKey } from "quick.slint";
+import { QuickChoice, QuickKey, QuickSettings } from "quick.slint";
 
 export component ControlCenterWindow inherits Window {
     title: "Funput";
@@ -15,7 +15,7 @@ export component ControlCenterWindow inherits Window {
     width: 340px;
     // Added up from fixed parts, never measured: the window is placed before it
     // exists, and a height that text could still change cut off its bottom edge.
-    height: root.fixed + root.logo-height;
+    height: min(root.fixed + root.logo-block, root.room);
     default-font-family: "Segoe UI Variable Text";
     background: Look.panel;
 
@@ -23,7 +23,7 @@ export component ControlCenterWindow inherits Window {
     in property <[string]> methods;
     in property <int> method;
     in property <[QuickKey]> keys;
-    in property <int> key-rows: 1;
+    in property <[QuickChoice]> choices;
     in property <string> hotkey-label;
     // The room the screen has for the flyout.
     in property <length> room: 2000px;
@@ -32,17 +32,21 @@ export component ControlCenterWindow inherits Window {
     callback pick-method(int);
     callback press-key(int);
     callback open-key-page(int);
+    callback pick-option(int, int);
     callback open-settings();
     callback dismiss();
 
     private property <length> gutter: 18px;
     private property <length> logo-top: language.y + language.height + 10px;
-    // Too short a screen for a logo worth seeing gets none: the wordmark is still there.
-    private property <length> logo-room: root.room - root.fixed;
+    // The logo and the gap under it. Too short a screen for a logo worth seeing gets
+    // neither: the wordmark is still there.
+    private property <length> logo-gap: 10px;
+    private property <length> logo-room: root.room - root.fixed - root.logo-gap;
     private property <length> logo-height: root.logo-room < 40px ? 0px : min(root.logo-room, 160px);
+    private property <length> logo-block: root.logo-height > 0px ? root.logo-height + root.logo-gap : 0px;
     // Everything but the logo: the gaps, then the parts between them.
     private property <length> fixed: root.logo-top
-        + (10px + 66px) + 20px + methods.height + 22px + quick.height + 22px;
+        + brand.name-height + 20px + methods.height + quick-area.viewport-height;
 
     // Esc closes the flyout. FocusScope wraps content so Window has one child
     // (multi-child Window uses VerticalLayout and shrink-wraps preferred width).
@@ -64,6 +68,7 @@ export component ControlCenterWindow inherits Window {
             height: root.height;
             logo-top: root.logo-top;
             logo-height: root.logo-height;
+            name-top: root.logo-top + root.logo-block;
         }
 
         language := KeySlider {
@@ -73,6 +78,7 @@ export component ControlCenterWindow inherits Window {
             height: 48px;
             label: "Ngôn ngữ gõ";
             options: ["EN", "VI"];
+            flips: true;
             current: root.vietnamese ? 1 : 0;
             font-size: 16px;
             picked(i) => { root.toggle-enabled(i == 1); }
@@ -124,14 +130,26 @@ export component ControlCenterWindow inherits Window {
             current: root.method;
             picked(i) => { root.pick-method(i); }
         }
-        quick := QuickGrid {
-            x: root.gutter;
-            y: methods.y + methods.height + 22px;
-            width: root.width - 2 * root.gutter;
-            keys: root.keys;
-            rows: root.key-rows;
-            pressed(i) => { root.press-key(i); }
-            opened(i) => { root.open-key-page(i); }
+        // As wide as the window, so that it cuts off no light. The wheel scrolls it when
+        // even without the logo the screen is too short; a press never does.
+        quick-area := Flickable {
+            x: 0px;
+            y: methods.y + methods.height;
+            width: root.width;
+            height: root.height - self.y;
+            interactive: false;
+            viewport-width: self.width;
+            viewport-height: 22px + quick.height + 22px;
+            quick := QuickSettings {
+                x: root.gutter;
+                y: 22px;
+                width: root.width - 2 * root.gutter;
+                keys: root.keys;
+                choices: root.choices;
+                key-pressed(i) => { root.press-key(i); }
+                page-opened(i) => { root.open-key-page(i); }
+                option-picked(i, option) => { root.pick-option(i, option); }
+            }
         }
     }
 }

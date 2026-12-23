@@ -1,57 +1,63 @@
-//! The flyout's quick settings: how the keys of [`keys`] are laid out, shown and
-//! pressed.
+//! The flyout's quick settings, shown and changed.
+//!
+//! To add one, add an entry to a table: [`keys`] for a setting that is on or off,
+//! [`choices`] for one that picks between two. A picture goes in
+//! `ui/control_center/keys/`. Layout, look and callbacks all follow from the entry.
 
+mod choices;
+mod face;
 mod keys;
 
 use slint::{Model, ModelRc, VecModel};
 
-use crate::QuickKey;
 use crate::shared::shell;
+use crate::{QuickChoice, QuickKey, QuickOption};
 
+use choices::CHOICES;
 use keys::KEYS;
 
-/// Two to a row leaves each key room for the full name of its setting.
-const PER_ROW: usize = 2;
-
-/// Rows the grid needs.
-pub(super) fn rows() -> usize {
-    KEYS.len().div_ceil(PER_ROW)
-}
-
 /// Every key as the settings stand now.
-pub(super) fn model() -> ModelRc<QuickKey> {
+pub(super) fn keys() -> ModelRc<QuickKey> {
     let settings = shell::snapshot();
-    let keys = KEYS.iter().zip(places(KEYS.len()));
-    let keys = keys.map(|(quick, (row, column, columns))| {
-        let on = (quick.get)(&settings);
-        QuickKey {
-            label: quick.label.into(),
-            tint: quick.tint,
-            on,
-            icon: quick.face.image(),
-            value: quick.face.form(on).into(),
-            page: quick.page.is_some(),
-            row: row as i32,
-            column: column as i32,
-            columns: columns as i32,
-        }
-    });
-    ModelRc::new(VecModel::from_iter(keys))
+    model(KEYS.iter().map(|key| QuickKey {
+        label: key.label.into(),
+        tint: key.tint,
+        face: key.face.show(),
+        on: (key.get)(&settings),
+        page: key.page.is_some(),
+    }))
 }
 
-/// Flip the setting behind key `index`.
-pub(super) fn press(index: usize) {
-    if let Some(quick) = KEYS.get(index) {
-        (quick.set)(!(quick.get)(&shell::snapshot()));
+/// Every choice as the settings stand now.
+pub(super) fn choices() -> ModelRc<QuickChoice> {
+    let settings = shell::snapshot();
+    model(CHOICES.iter().map(|choice| QuickChoice {
+        label: choice.label.into(),
+        tint: choice.tint,
+        options: model(choice.options.iter().map(|option| QuickOption {
+            name: option.name.into(),
+            detail: option.detail.into(),
+            face: option.face.show(),
+        })),
+        current: (choice.get)(&settings) as i32,
+    }))
+}
+
+/// Flip the setting behind key `index`, and show what it now is.
+pub(super) fn press(keys: &ModelRc<QuickKey>, index: usize) {
+    if let (Some(key), Some(mut row)) = (KEYS.get(index), keys.row_data(index)) {
+        (key.set)(!(key.get)(&shell::snapshot()));
+        row.on = (key.get)(&shell::snapshot());
+        keys.set_row_data(index, row);
     }
 }
 
-/// Show what the settings now say about key `index`.
-pub(super) fn refresh(keys: &ModelRc<QuickKey>, index: usize) {
-    if let (Some(quick), Some(mut key)) = (KEYS.get(index), keys.row_data(index)) {
-        key.on = (quick.get)(&shell::snapshot());
-        key.value = quick.face.form(key.on).into();
-        keys.set_row_data(index, key);
+/// Pick `option` of choice `index`, and show what the setting now is.
+pub(super) fn pick(choices: &ModelRc<QuickChoice>, index: usize, option: usize) {
+    if let (Some(choice), Some(mut row)) = (CHOICES.get(index), choices.row_data(index)) {
+        (choice.set)(option);
+        row.current = (choice.get)(&shell::snapshot()) as i32;
+        choices.set_row_data(index, row);
     }
 }
 
@@ -60,56 +66,36 @@ pub(super) fn page(index: usize) -> Option<u8> {
     KEYS.get(index)?.page
 }
 
-/// `(row, column, columns in that row)` of each of `count` keys. The last row may
-/// hold fewer, which then share its whole width.
-fn places(count: usize) -> impl Iterator<Item = (usize, usize, usize)> {
-    (0..count).map(move |index| {
-        let row = index / PER_ROW;
-        let columns = (count - row * PER_ROW).min(PER_ROW);
-        (row, index % PER_ROW, columns)
-    })
+fn model<T: Clone + 'static>(rows: impl Iterator<Item = T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from_iter(rows))
 }
 
 #[cfg(test)]
 mod tests {
-    use slint::Image;
-
-    use super::keys::Face;
     use super::*;
     use crate::ui::control_center::EXIT_SHORTCUTS;
 
-    fn per_row(count: usize) -> Vec<usize> {
-        let first = places(count).filter(|(_, column, _)| *column == 0);
-        first.map(|(_, _, columns)| columns).collect()
-    }
-
     #[test]
-    fn an_odd_key_out_takes_the_last_row() {
-        assert_eq!(per_row(1), [1]);
-        assert_eq!(per_row(4), [2, 2]);
-        assert_eq!(per_row(5), [2, 2, 1]);
-    }
-
-    #[test]
-    fn every_key_has_a_place() {
-        for count in 0..=12 {
-            assert_eq!(places(count).count(), count);
+    fn every_face_draws() {
+        let options = CHOICES.iter().flat_map(|choice| choice.options);
+        let faces = KEYS.iter().map(|key| (key.label, &key.face));
+        for (name, face) in faces.chain(options.map(|option| (option.name, &option.face))) {
+            assert!(face.draws(), "{name}");
         }
     }
 
+    /// A third option would leave its slider no room for the names.
     #[test]
-    fn every_icon_loads() {
-        for quick in KEYS {
-            if let Face::Icon(svg) = quick.face {
-                assert!(Image::load_from_svg_data(svg).is_ok(), "{}", quick.label);
-            }
+    fn a_choice_is_between_two() {
+        for choice in CHOICES {
+            assert_eq!(choice.options.len(), 2, "{}", choice.label);
         }
     }
 
     /// The issue behind the key (#822) asked for the way in as well as the switch.
     #[test]
     fn the_shortcuts_key_opens_its_tab() {
-        let index = KEYS.iter().position(|quick| quick.label == "Gõ tắt");
+        let index = KEYS.iter().position(|key| key.label == "Gõ tắt");
         assert_eq!(index.and_then(page), Some(EXIT_SHORTCUTS));
     }
 }

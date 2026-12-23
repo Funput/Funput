@@ -1,21 +1,29 @@
-// One slider for every "pick one" choice: the labels stay, a keycap slides under them.
+// The controls that pick one of several: a groove with a place for each option, and a
+// keycap that slides to the one picked.
 
 import "../fonts/be-vietnam-pro-bold.ttf";
-import { Look } from "look.slint";
+import { Look, QuickTint } from "look.slint";
 import { KeyGlow, Keycap } from "keycap.slint";
+import { KeyFace, QuickFace } from "face.slint";
 
-export component KeySlider inherits Rectangle {
+export struct QuickOption {
+    name: string,
+    detail: string,
+    face: QuickFace,
+}
+
+/// The groove and its keycap. The places go in as children, on top of both.
+component Track inherits Rectangle {
     in property <string> label;
-    in property <[string]> options;
+    in property <int> count;
     in property <int> current;
-    in property <length> font-size: 15px;
-    out property <bool> has-hover: hover.has-hover;
-    callback picked(int);
+    // Light under the keycap, for options that have none of their own.
+    in property <bool> glow;
 
-    private property <length> inset: 5px;
-    private property <length> cell-w: (root.width - 2 * root.inset) / max(root.options.length, 1);
-    // Room below the keycap for the two steps it stands on.
-    private property <length> cell-h: root.height - 2 * root.inset - 4px;
+    out property <length> inset: 5px;
+    out property <length> place-w: (root.width - 2 * root.inset) / max(root.count, 1);
+    // Leaves room below the keycap for the two steps it stands on.
+    out property <length> place-h: root.height - 2 * root.inset - 4px;
 
     accessible-role: groupbox;
     accessible-label: root.label;
@@ -37,14 +45,13 @@ export component KeySlider inherits Rectangle {
         inner-shadow-blur: 5px;
         inner-shadow-color: Look.well-shade;
     }
-
-    thumb := Rectangle {
-        x: root.inset + root.current * root.cell-w;
+    Rectangle {
+        x: root.inset + root.current * root.place-w;
         y: root.inset;
-        width: root.cell-w;
-        height: root.cell-h;
+        width: root.place-w;
+        height: root.place-h;
         animate x { duration: Look.slide; easing: cubic-bezier(0.3, 1.35, 0.45, 1); }
-        KeyGlow {
+        if root.glow: KeyGlow {
             y: parent.height * 0.45;
             width: parent.width * 0.92;
             height: parent.height * 0.55 + 13px;
@@ -55,30 +62,50 @@ export component KeySlider inherits Rectangle {
             rise: 3px;
         }
     }
+    @children
+}
 
-    // Around the labels, so that it is hovered while one of them is.
+/// One option's place in the groove.
+component Place inherits TouchArea {
+    in property <string> label;
+    in property <bool> chosen;
+
+    mouse-cursor: pointer;
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.chosen;
+    accessible-action-default => { root.clicked(); }
+}
+
+/// Options that are a word each.
+export component KeySlider inherits Track {
+    in property <[string]> options;
+    in property <length> font-size: 15px;
+    // For two options that are a switch: a press on either goes to the other one.
+    in property <bool> flips;
+    out property <bool> has-hover: hover.has-hover;
+    callback picked(int);
+
+    count: root.options.length;
+    glow: true;
+
+    // Around the places, so that it is hovered while one of them is.
     hover := TouchArea {
-        for option[i] in root.options: touch := TouchArea {
-            private property <bool> chosen: i == root.current;
-            // With two labels the whole slider is a switch: a press anywhere flips it.
-            function pick() {
+        for option[i] in root.options: place := Place {
+            x: root.inset + i * root.place-w;
+            y: root.inset;
+            width: root.place-w;
+            height: root.place-h;
+            label: option;
+            chosen: i == root.current;
+            clicked => {
                 if (!self.chosen) {
                     root.picked(i);
-                } else if (root.options.length == 2) {
+                } else if (root.flips) {
                     root.picked(1 - i);
                 }
             }
-            x: root.inset + i * root.cell-w;
-            y: root.inset;
-            width: root.cell-w;
-            height: root.cell-h;
-            mouse-cursor: pointer;
-            accessible-role: radio-button;
-            accessible-label: option;
-            accessible-checkable: true;
-            accessible-checked: self.chosen;
-            accessible-action-default => { self.pick(); }
-            clicked => { self.pick(); }
             Text {
                 accessible-role: none;
                 text: option;
@@ -86,8 +113,38 @@ export component KeySlider inherits Rectangle {
                 font-size: root.font-size;
                 font-weight: 700;
                 letter-spacing: -0.3px;
-                color: touch.chosen ? Look.rainbow : touch.has-hover ? Look.ink : Look.muted;
+                color: place.chosen ? Look.rainbow : place.has-hover ? Look.ink : Look.muted;
             }
+        }
+    }
+}
+
+/// Options that need a picture and a word of explanation, like the quick settings.
+export component FaceSlider inherits Track {
+    in property <[QuickOption]> options;
+    in property <QuickTint> tint;
+    callback picked(int);
+
+    count: root.options.length;
+
+    for option[i] in root.options: place := Place {
+        x: root.inset + i * root.place-w;
+        y: root.inset;
+        width: root.place-w;
+        height: root.place-h;
+        label: option.name + ", " + option.detail;
+        chosen: i == root.current;
+        clicked => {
+            if (!self.chosen) {
+                root.picked(i);
+            }
+        }
+        KeyFace {
+            face: option.face;
+            tint: root.tint;
+            lit: place.chosen;
+            name: option.name;
+            detail: option.detail;
         }
     }
 }
