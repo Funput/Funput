@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 33" width="300" height="33">
+  <!-- The ink stroke funput.app draws under its headline. -->
+  <defs><linearGradient id="i"><stop stop-color="#ff9943"/><stop offset=".32" stop-color="#ff2481"/><stop offset=".66" stop-color="#ab15ed"/><stop offset="1" stop-color="#20b7ff"/></linearGradient></defs>
+  <path fill="url(#i)" d="M2 21C53 2 204-9 296 13Q303 18 292 18C193 11 87 13 8 30Q-2 32 2 21Z"/>
+  <path fill="url(#i)" fill-opacity=".65" d="M62 29Q155 7 267 20Q271 23 264 23Q160 17 62 29Z"/>
+</svg>

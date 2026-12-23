@@ -10,6 +10,7 @@ use funput_config::{FlipHotkey, Hotkey, Method, ToneStyle};
 
 use super::models;
 
+mod about;
 mod bracket;
 mod config;
 mod content;
@@ -130,10 +131,6 @@ pub(super) fn wire(window: &SettingsWindow) {
     extra_onsets::wire(window);
     bracket::wire(window);
 
-    window.on_open_link(|url| commands::open_url(url.as_str()));
-    window.on_check_update(commands::check_for_updates);
-    window.on_install_update(commands::install_update);
-    window.on_relaunch_now(commands::relaunch_after_update);
-
+    about::wire(window);
     config::wire(window);
 }

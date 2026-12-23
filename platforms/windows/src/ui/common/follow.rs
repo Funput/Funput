@@ -15,13 +15,17 @@ use crate::shared::{settings_path, shell};
 /// Same pace as the tray's watch in the background process.
 const INTERVAL: Duration = Duration::from_millis(250);
 
-/// Call `show` with the new state each time the hook's VI/EN changes, for as long
-/// as the returned timer lives. Hold it across the event loop.
+/// Call `show` with the VI/EN in force each time the file changes, for as long as the
+/// returned timer lives. Hold it across the event loop.
 ///
 /// The file is read with `refresh_hook_state`, which takes only VI/EN and the app
 /// pins: the Settings window keeps gõ tắt drafts that are deliberately not on
-/// disk, and `reload_settings` would replace them with the file. A save made by
-/// this window changes the stamp too, but not the state, so it redraws nothing.
+/// disk, and `reload_settings` would replace them with the file.
+///
+/// `show` is called even when VI/EN looks unchanged. Every write refreshes the hook's
+/// half first, so one made between the hotkey and the next tick has already taken the
+/// change in, and comparing before with after would miss it. Showing the same value
+/// again redraws nothing.
 ///
 /// The timer holds a weak handle and never keeps the window alive.
 #[must_use = "the window stops following VI/EN when the timer is dropped"]
@@ -40,12 +44,8 @@ where
         let Some(component) = weak.upgrade() else {
             return;
         };
-        let before = shell::enabled();
         shell::refresh_hook_state();
-        let after = shell::enabled();
-        if after != before {
-            show(&component, after);
-        }
+        show(&component, shell::enabled());
     });
     timer
 }

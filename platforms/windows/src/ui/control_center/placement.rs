@@ -63,6 +63,28 @@ pub(super) fn place(tray: Rect, width: f64, height: f64) -> (i32, i32) {
     anchor(tray, work_area(tray), width * scale, height * scale)
 }
 
+/// The tallest flyout, in logical pixels, that [`place`] can put next to `tray`.
+pub(super) fn room(tray: Rect) -> f64 {
+    tallest(tray, work_area(tray)) / monitor::scale(monitor_of(tray))
+}
+
+/// The tallest flyout [`anchor`] can keep both inside `work` and off the icon.
+///
+/// An icon on the taskbar leaves the whole work area. One inside it, because the
+/// taskbar hides itself or the icon is in the overflow popup, leaves only what is
+/// above it, or below when that is more.
+fn tallest(tray: Rect, work: Rect) -> f64 {
+    let beside = tray.right <= work.left || tray.left >= work.right;
+    let height = if beside {
+        work.bottom - work.top
+    } else {
+        let above = tray.top.min(work.bottom) - work.top;
+        let below = work.bottom - tray.bottom.max(work.top);
+        above.max(below)
+    };
+    height - 2.0 * GAP
+}
+
 /// Top-left corner for a `width` x `height` flyout anchored to `tray`, kept inside
 /// `work`.
 ///
@@ -190,6 +212,23 @@ mod tests {
         let (x, y) = anchor(tray, work, width, height);
         assert_eq!(x as f64 + width, 2480.0 - GAP);
         assert!(y as f64 + height <= tray.top - GAP + 1.0, "above the icon");
+    }
+
+    #[test]
+    fn an_icon_on_the_taskbar_leaves_the_whole_work_area() {
+        assert_eq!(tallest(tray(120.0), work()), 1400.0 - 2.0 * GAP);
+        let right = Rect::from_size(2500.0, 1300.0, 40.0, 40.0);
+        let beside = Rect::from_size(0.0, 0.0, 2480.0, 1440.0);
+        assert_eq!(tallest(right, beside), 1440.0 - 2.0 * GAP);
+    }
+
+    /// In the overflow popup, or on a taskbar that hides itself.
+    #[test]
+    fn the_tallest_flyout_clears_an_icon_inside_the_work_area() {
+        let icon = Rect::from_size(2300.0, 1250.0, 40.0, 40.0);
+        let height = tallest(icon, work());
+        let (_, y) = anchor(icon, work(), 340.0, height);
+        assert_eq!(f64::from(y) + height, icon.top - GAP);
     }
 
     #[test]

@@ -1,0 +1,135 @@
+// The quick settings: first those that are on or off, a key each, then those that pick
+// one of several, a slider each. Which there are comes from src/ui/control_center/quick/;
+// nothing here changes when one is added.
+
+import { Look, QuickTint } from "look.slint";
+import { Keycap } from "keycap.slint";
+import { KeyFace, QuickFace } from "face.slint";
+import { FaceSlider, QuickOption } from "slider.slint";
+
+export struct QuickKey {
+    label: string,
+    tint: QuickTint,
+    face: QuickFace,
+    on: bool,
+    // Has a Settings page of its own, opened by the arrow at the end.
+    page: bool,
+}
+
+export struct QuickChoice {
+    label: string,
+    tint: QuickTint,
+    options: [QuickOption],
+    current: int,
+}
+
+component Key inherits Rectangle {
+    in property <QuickKey> key;
+    callback pressed;
+    callback opened;
+
+    accessible-role: button;
+    accessible-label: root.key.label;
+    accessible-checkable: true;
+    accessible-checked: root.key.on;
+    accessible-action-default => { root.pressed(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pressed(); }
+    }
+    cap := Keycap {
+        pressed: touch.pressed;
+        KeyFace {
+            face: root.key.face;
+            tint: root.key.tint;
+            lit: root.key.on;
+            name: root.key.label;
+            trailing: root.key.page ? 30px : 8px;
+        }
+    }
+    if root.key.page: Rectangle {
+        x: root.width - self.width - 5px;
+        y: (root.height - self.height) / 2 + cap.sink;
+        width: 26px;
+        height: 26px;
+        border-radius: 9px;
+        background: arrow.has-hover ? Look.hover : transparent;
+        accessible-role: button;
+        accessible-label: "Mở trang " + root.key.label;
+        accessible-action-default => { root.opened(); }
+        Image {
+            accessible-role: none;
+            width: 14px;
+            height: 14px;
+            source: @image-url("keys/open.svg");
+            colorize: arrow.has-hover ? Look.ink : Look.muted;
+        }
+        arrow := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.opened(); }
+        }
+    }
+}
+
+component Choice inherits Rectangle {
+    in property <QuickChoice> choice;
+    callback picked(int);
+
+    Text {
+        accessible-role: none;
+        x: 3px;
+        y: 0px;
+        text: root.choice.label;
+        font-size: 12px;
+        font-weight: 600;
+        color: Look.muted;
+    }
+    FaceSlider {
+        y: root.height - self.height;
+        height: 64px;
+        label: root.choice.label;
+        tint: root.choice.tint;
+        options: root.choice.options;
+        current: root.choice.current;
+        picked(option) => { root.picked(option); }
+    }
+}
+
+export component QuickSettings inherits Rectangle {
+    in property <[QuickKey]> keys;
+    in property <[QuickChoice]> choices;
+    callback key-pressed(int);
+    callback page-opened(int);
+    callback option-picked(int, int);
+
+    // Two keys to a row; an odd one out takes the whole last row, so there is no hole.
+    private property <length> gap: 8px;
+    private property <length> key-h: 54px;
+    private property <length> key-pitch: 67px;
+    private property <length> keys-h: ceil(root.keys.length / 2) * root.key-pitch;
+    private property <length> choice-h: 88px;
+    private property <length> choice-pitch: 100px;
+
+    // Every pitch ends in the gap before the next control; the last one needs none.
+    height: root.choices.length > 0
+        ? root.keys-h + root.choices.length * root.choice-pitch - (root.choice-pitch - root.choice-h)
+        : root.keys-h - (root.key-pitch - root.key-h);
+
+    for key[i] in root.keys: Key {
+        private property <bool> alone: i == root.keys.length - 1 && mod(i, 2) == 0;
+        x: mod(i, 2) * (root.width + root.gap) / 2;
+        y: floor(i / 2) * root.key-pitch;
+        width: self.alone ? root.width : (root.width - root.gap) / 2;
+        height: root.key-h;
+        key: key;
+        pressed => { root.key-pressed(i); }
+        opened => { root.page-opened(i); }
+    }
+    for choice[i] in root.choices: Choice {
+        y: root.keys-h + i * root.choice-pitch;
+        height: root.choice-h;
+        choice: choice;
+        picked(option) => { root.option-picked(i, option); }
+    }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <!-- The light spilling out from under a key. An alpha mask: keycap.slint gives it its colour. -->
+  <defs><filter id="f" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>
+  <rect x="26" y="26" width="108" height="48" rx="20" filter="url(#f)"/>
+</svg>

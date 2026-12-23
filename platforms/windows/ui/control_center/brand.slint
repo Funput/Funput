@@ -1,0 +1,80 @@
+// The logo over its waves, the wordmark, and the ink stroke under it.
+
+import { Look } from "look.slint";
+
+export component Brand inherits Rectangle {
+    // The logo gives way first when the screen is short; the rest keeps its size.
+    in property <length> logo-height: 160px;
+    in property <length> logo-top;
+    in property <length> name-top;
+    out property <length> name-height: 66px;
+    out property <length> name-bottom: root.name-top + root.name-height;
+
+    private property <float> scale: root.logo-height / 160px;
+
+    Image {
+        accessible-role: none;
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.name-bottom + 150px;
+        source: @image-url("art/waves.svg");
+        image-fit: fill;
+        opacity: Look.waves;
+    }
+    Image {
+        accessible-role: none;
+        width: 340px * root.scale;
+        height: 330px * root.scale;
+        y: root.logo-top + (root.logo-height - self.height) / 2;
+        source: @image-url("art/glow.svg");
+    }
+
+    logo := Rectangle {
+        // The F's weight is on its left, so the middle of its box looks off centre.
+        x: (root.width - self.width) / 2 + 6px * root.scale;
+        y: root.logo-top;
+        width: root.logo-height * 635 / 790;
+        height: root.logo-height;
+
+        Image {
+            accessible-role: none;
+            // shadow.svg is the logo's canvas with room for the blur around it.
+            width: parent.width * 955 / 635;
+            height: parent.height * 1110 / 790;
+            y: (parent.height - self.height) / 2 + parent.height * 0.09;
+            source: @image-url("art/shadow.svg");
+            colorize: Look.logo-shadow;
+        }
+        Image {
+            accessible-role: none;
+            width: 100%;
+            height: 100%;
+            source: @image-url("art/logo.svg");
+        }
+    }
+
+    Rectangle {
+        y: root.name-top;
+        width: 166px;
+        height: root.name-height;
+        Image {
+            accessible-label: "Funput";
+            y: 0px;
+            width: 166px;
+            height: 45.5px;
+            // Twice the size it is shown at: the renderer skips pixels of an image it
+            // shrinks further than that (#802), so not the full-size one in assets/.
+            source: @image-url("art/wordmark.png");
+        }
+        Image {
+            accessible-role: none;
+            x: -4px;
+            y: 46px;
+            width: 176px;
+            height: 19px;
+            source: @image-url("art/brush.svg");
+            image-fit: fill;
+        }
+    }
+}

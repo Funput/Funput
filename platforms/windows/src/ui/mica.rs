@@ -45,11 +45,11 @@ pub fn apply(window: &slint::Window) -> bool {
 }
 
 /// Transient flyout backdrop (Control Center): Acrylic first, then Mica, plus
-/// the small Win11 corner radius menus and flyouts use.
+/// the Win11 corner radius of a flyout.
 ///
 /// Acrylic stays here even on Windows 10, where [`apply`] refuses it: the flyout
 /// is `no-frame` and fixed-size, so the resize/drag lag has nothing to act on, and
-/// its own layer (`Theme.flyout-base`) is ~92% opaque, so an untinted blur behind
+/// its own layer (`Look.panel`) is ~95% opaque, so an untinted blur behind
 /// it cannot make it see-through.
 #[cfg(windows)]
 pub fn apply_flyout(window: &slint::Window) -> bool {
@@ -72,7 +72,7 @@ fn round_flyout(handle: &slint::WindowHandle) {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::Graphics::Dwm::{
-        DWM_WINDOW_CORNER_PREFERENCE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUNDSMALL,
+        DWM_WINDOW_CORNER_PREFERENCE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
         DwmSetWindowAttribute,
     };
 
@@ -83,7 +83,7 @@ fn round_flyout(handle: &slint::WindowHandle) {
         return;
     };
     let hwnd = HWND(win.hwnd.get() as *mut _);
-    let preference = DWMWCP_ROUNDSMALL;
+    let preference = DWMWCP_ROUND;
     let _ = unsafe {
         DwmSetWindowAttribute(
             hwnd,

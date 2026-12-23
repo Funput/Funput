@@ -71,9 +71,7 @@ pub(crate) fn reap_ui_child() {
         LAST_CC_DISMISS_MS.store(now_ms(), Ordering::SeqCst);
         return;
     }
-    match code {
-        control_center::EXIT_SETTINGS => launch_settings_tab("overview", false),
-        control_center::EXIT_KEYBOARD => launch_settings_tab("keyboard", false),
-        _ => {}
+    if let Some(tab) = control_center::exit_tab(code) {
+        launch_settings_tab(tab, false);
     }
 }
