@@ -8,6 +8,9 @@ export component Keycap inherits Rectangle {
     // How far the face stands above its first step; the second is 2px below that.
     in property <length> rise: 4px;
     in property <bool> pressed;
+    // How far the face is down, for what lies on the key without being its child.
+    out property <length> sink: root.pressed ? root.rise : 0px;
+    animate sink { duration: Look.quick; }
 
     Rectangle {
         y: root.rise + 2px;
@@ -23,7 +26,7 @@ export component Keycap inherits Rectangle {
         background: Look.step-1;
     }
     Rectangle {
-        y: root.pressed ? root.rise : 0px;
+        y: root.sink;
         height: root.height;
         border-radius: root.radius;
         border-width: 1px;
@@ -32,7 +35,6 @@ export component Keycap inherits Rectangle {
         inner-shadow-offset-y: 1.5px;
         inner-shadow-blur: 2px;
         inner-shadow-color: Look.shine;
-        animate y { duration: Look.quick; }
         @children
     }
 }

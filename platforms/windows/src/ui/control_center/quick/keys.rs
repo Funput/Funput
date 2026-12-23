@@ -3,7 +3,6 @@
 use super::face::{Face, icon};
 use crate::QuickTint;
 use crate::shared::commands;
-use crate::ui::control_center::EXIT_SHORTCUTS;
 use funput_config::Settings;
 
 pub(super) struct Key {
@@ -12,8 +11,8 @@ pub(super) struct Key {
     pub label: &'static str,
     pub tint: QuickTint,
     pub face: Face,
-    /// The exit code that opens this setting's own page in Settings.
-    pub page: Option<u8>,
+    /// The Settings tab this setting has to itself, which must be in `exit::TABS`.
+    pub page: Option<&'static str>,
     pub get: fn(&Settings) -> bool,
     pub set: fn(bool),
 }
@@ -47,7 +46,7 @@ pub(super) const KEYS: &[Key] = &[
         label: "Gõ tắt",
         tint: QuickTint::Warm,
         face: icon!("shortcuts"),
-        page: Some(EXIT_SHORTCUTS),
+        page: Some("shortcuts"),
         get: |s| s.shortcuts_enabled,
         set: commands::set_shortcuts_enabled,
     },

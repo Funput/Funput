@@ -5,7 +5,7 @@ use slint::ComponentHandle;
 use crate::ControlCenterWindow;
 use crate::shared::{commands, shell};
 
-use super::{EXIT_DISMISS, EXIT_SETTINGS, METHODS, quick, request_exit};
+use super::{METHODS, exit, quick};
 
 pub(super) fn attach(window: &ControlCenterWindow) {
     let weak = window.as_weak();
@@ -18,7 +18,7 @@ pub(super) fn attach(window: &ControlCenterWindow) {
 
     let weak = window.as_weak();
     window.on_pick_method(move |index| {
-        let Some((method, _)) = METHODS.get(index as usize) else {
+        let Some(method) = METHODS.get(index as usize) else {
             return;
         };
         commands::set_method(*method);
@@ -42,12 +42,12 @@ pub(super) fn attach(window: &ControlCenterWindow) {
     });
 
     window.on_open_key_page(|index| {
-        if let Some(code) = quick::page(index as usize) {
-            request_exit(code);
+        if let Some(tab) = quick::page(index as usize) {
+            exit::open_tab(tab);
         }
     });
-    window.on_open_settings(|| request_exit(EXIT_SETTINGS));
-    window.on_dismiss(|| request_exit(EXIT_DISMISS));
+    window.on_open_settings(|| exit::open_tab("overview"));
+    window.on_dismiss(exit::dismiss);
 }
 
 /// Show VI/EN as `on`. Also what `common::follow_vi_en` calls when a hotkey flipped

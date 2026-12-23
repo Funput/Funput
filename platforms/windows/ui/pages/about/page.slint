@@ -1,8 +1,9 @@
-// Settings → "Giới thiệu": brand, auto-update flow, and links.
+// Settings → "Giới thiệu": brand, auto-update flow, links and licences.
 
 import { Theme, Section, GhostButton } from "../../theme/mod.slint";
 import { AboutHero } from "hero.slint";
 import { AboutUpdate } from "update.slint";
+import { AboutLicenses } from "licenses.slint";
 
 export component AboutPage inherits VerticalLayout {
     in property <string> version;
@@ -49,4 +50,6 @@ export component AboutPage inherits VerticalLayout {
             }
         }
     }
+
+    AboutLicenses { }
 }

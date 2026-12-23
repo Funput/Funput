@@ -39,7 +39,7 @@ pub(super) fn choices() -> ModelRc<QuickChoice> {
             detail: option.detail.into(),
             face: option.face.show(),
         })),
-        current: (choice.get)(&settings) as i32,
+        current: choice.current(&settings) as i32,
     }))
 }
 
@@ -55,14 +55,16 @@ pub(super) fn press(keys: &ModelRc<QuickKey>, index: usize) {
 /// Pick `option` of choice `index`, and show what the setting now is.
 pub(super) fn pick(choices: &ModelRc<QuickChoice>, index: usize, option: usize) {
     if let (Some(choice), Some(mut row)) = (CHOICES.get(index), choices.row_data(index)) {
-        (choice.set)(option);
-        row.current = (choice.get)(&shell::snapshot()) as i32;
+        if let Some(option) = choice.options.get(option) {
+            (option.pick)();
+        }
+        row.current = choice.current(&shell::snapshot()) as i32;
         choices.set_row_data(index, row);
     }
 }
 
-/// The exit code that opens key `index`'s own page.
-pub(super) fn page(index: usize) -> Option<u8> {
+/// The Settings tab key `index` opens.
+pub(super) fn page(index: usize) -> Option<&'static str> {
     KEYS.get(index)?.page
 }
 
@@ -73,7 +75,8 @@ fn model<T: Clone + 'static>(rows: impl Iterator<Item = T>) -> ModelRc<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::control_center::EXIT_SHORTCUTS;
+    use crate::ui::control_center::exit;
+    use funput_config::Settings;
 
     #[test]
     fn every_face_draws() {
@@ -92,10 +95,31 @@ mod tests {
         }
     }
 
+    #[test]
+    fn one_option_of_a_choice_is_current() {
+        for choice in CHOICES {
+            let current = choice
+                .options
+                .iter()
+                .filter(|o| (o.is_current)(&Settings::default()));
+            assert_eq!(current.count(), 1, "{}", choice.label);
+        }
+    }
+
+    #[test]
+    fn every_page_can_be_opened() {
+        for tab in KEYS.iter().filter_map(|key| key.page) {
+            assert!(
+                exit::code_for(tab).is_some(),
+                "{tab} is missing from exit::TABS"
+            );
+        }
+    }
+
     /// The issue behind the key (#822) asked for the way in as well as the switch.
     #[test]
     fn the_shortcuts_key_opens_its_tab() {
         let index = KEYS.iter().position(|key| key.label == "Gõ tắt");
-        assert_eq!(index.and_then(page), Some(EXIT_SHORTCUTS));
+        assert_eq!(index.and_then(page), Some("shortcuts"));
     }
 }

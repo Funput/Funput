@@ -93,11 +93,7 @@ export global Theme {
     // Flyout elevation (recorder / composing popups only — cards stay flat).
     out property <color> shadow: root.dark ? #00000073 : #00000024;
 
-    // Flyout (Control Center) layers. Acrylic only blurs what is behind it, so a
-    // near-opaque tint has to sit on top or text lands straight on the wallpaper.
-    // Matches AcrylicBackgroundFillColorDefault's high luminosity opacity.
-    out property <brush> flyout-base: root.dark ? #2b2b2beb : #f9f9f9f0;
-    out property <brush> flyout-card: root.dark ? #ffffff17 : #ffffffd9;
+    // Outline of the popups over a Settings page.
     out property <color> flyout-border: root.dark ? #ffffff26 : #00000017;
 
     // Popups float over the Mica-transparent window surface, where nothing opaque

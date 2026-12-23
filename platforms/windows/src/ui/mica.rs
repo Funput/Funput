@@ -49,7 +49,7 @@ pub fn apply(window: &slint::Window) -> bool {
 ///
 /// Acrylic stays here even on Windows 10, where [`apply`] refuses it: the flyout
 /// is `no-frame` and fixed-size, so the resize/drag lag has nothing to act on, and
-/// its own layer (`Theme.flyout-base`) is ~92% opaque, so an untinted blur behind
+/// its own layer (`Look.panel`) is ~95% opaque, so an untinted blur behind
 /// it cannot make it see-through.
 #[cfg(windows)]
 pub fn apply_flyout(window: &slint::Window) -> bool {

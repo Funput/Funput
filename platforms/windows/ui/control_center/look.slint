@@ -13,7 +13,7 @@ export global Look {
     out property <duration> quick: root.motion ? 100ms : 0ms;
     out property <duration> slide: root.motion ? 420ms : 0ms;
 
-    // Near-opaque over Acrylic, like Theme.flyout-base: Acrylic only blurs.
+    // Near-opaque: the Acrylic behind it only blurs, it does not tint.
     out property <brush> panel: Theme.dark
         ? (Theme.mica ? #111116f2 : #111116)
         : (Theme.mica ? #f7f6f2fa : #f7f6f2);

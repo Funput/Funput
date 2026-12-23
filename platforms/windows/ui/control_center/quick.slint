@@ -38,7 +38,7 @@ component Key inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.pressed(); }
     }
-    Keycap {
+    cap := Keycap {
         pressed: touch.pressed;
         KeyFace {
             face: root.key.face;
@@ -50,6 +50,7 @@ component Key inherits Rectangle {
     }
     if root.key.page: Rectangle {
         x: root.width - self.width - 5px;
+        y: (root.height - self.height) / 2 + cap.sink;
         width: 26px;
         height: 26px;
         border-radius: 9px;

@@ -7,13 +7,10 @@ use crate::shared::commands;
 use funput_config::{Settings, ToneStyle};
 
 pub(super) struct Choice {
-    /// The names the setting and its options have in Settings.
+    /// The name the setting has in Settings, as `Choosable::name` is its option's.
     pub label: &'static str,
-    pub options: &'static [Choosable],
     pub tint: QuickTint,
-    /// Both speak of an option by its place in `options`.
-    pub get: fn(&Settings) -> usize,
-    pub set: fn(usize),
+    pub options: &'static [Choosable],
 }
 
 pub(super) struct Choosable {
@@ -21,25 +18,35 @@ pub(super) struct Choosable {
     /// What picking it does, in a few letters: an example rather than a sentence.
     pub detail: &'static str,
     pub face: Face,
+    pub is_current: fn(&Settings) -> bool,
+    pub pick: fn(),
 }
 
-const TONE_STYLES: [ToneStyle; 2] = [ToneStyle::Traditional, ToneStyle::Modern];
+impl Choice {
+    /// The place in `options` of the one in use.
+    pub fn current(&self, settings: &Settings) -> usize {
+        let current = self.options.iter().position(|o| (o.is_current)(settings));
+        current.unwrap_or(0)
+    }
+}
 
 pub(super) const CHOICES: &[Choice] = &[Choice {
     label: "Kiểu đặt dấu",
+    tint: QuickTint::Violet,
     options: &[
         Choosable {
             name: "Truyền thống",
             detail: "hòa, khỏe",
             face: Face::Glyph("òa"),
+            is_current: |s| s.tone_style == ToneStyle::Traditional,
+            pick: || commands::set_tone_style(ToneStyle::Traditional),
         },
         Choosable {
             name: "Hiện đại",
             detail: "hoà, khoẻ",
             face: Face::Glyph("oà"),
+            is_current: |s| s.tone_style == ToneStyle::Modern,
+            pick: || commands::set_tone_style(ToneStyle::Modern),
         },
     ],
-    tint: QuickTint::Violet,
-    get: |s| usize::from(s.tone_style == ToneStyle::Modern),
-    set: |option| commands::set_tone_style(TONE_STYLES[option]),
 }];
