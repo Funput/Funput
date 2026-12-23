@@ -46,13 +46,13 @@
 | ⌨️ **Ba kiểu gõ** | Telex · **Telex+** (thêm `w` đầu từ và phím tắt `[` `]`) · VNI |
 | 🔤 **Kiểu đặt dấu** | Truyền thống (`hòa`, `khỏe`) hoặc hiện đại (`hoà`, `khoẻ`) |
 | 🧠 **Gõ thông minh** | Tự khôi phục tiếng Anh · khôi phục tức thì · kiểm tra chính tả · tự động viết hoa · phụ âm đầu mở rộng z/f/w/j (chọn từng chữ) |
-| 🗂️ **Nhớ theo ứng dụng** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
-| 🌏 **Tự tắt khi đổi bàn phím** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
+| 🗂️ **Tự nhớ Anh - Việt** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
+| 🌏 **Tự tắt tiếng Việt** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
 | ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nhập được bảng gõ tắt UniKey |
 | 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows: dán văn bản hoặc chuyển cả tệp |
 | 🔠 **Đổi kiểu chữ** | CHỮ HOA · chữ thường · bỏ dấu · viết hoa đầu câu · Viết Hoa Đầu Mỗi Từ, cộng dồn được, ngay trong cửa sổ Chuyển mã |
 | 💾 **Xuất / nhập cấu hình** | Mang toàn bộ tuỳ chọn và gõ tắt sang máy khác bằng một tệp |
-| 🚀 **Khởi động cùng Windows** | Tuỳ chọn; bản Store dùng Startup Task của Windows, bản portable dùng registry `HKCU\…\Run` |
+| 🚀 **Tự khởi động** | Chạy cùng Windows, tuỳ chọn; bản Store dùng Startup Task của Windows, bản portable dùng registry `HKCU\…\Run` |
 
 Không cần thêm Input Source như macOS hay Linux, Funput hoạt động ngay qua keyboard hook toàn cục.
 
@@ -131,7 +131,7 @@ Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liế
   </picture>
 </p>
 
-Bật **Khởi động cùng Windows** trong **Cài đặt → Tổng quan** để bộ gõ sẵn sàng khi đăng nhập.
+Bật **Tự khởi động** trong **Cài đặt → Tổng quan** để bộ gõ sẵn sàng khi đăng nhập.
 Với bản Store, nếu Windows đã tắt quyền khởi động, kiểm tra **Settings → Apps → Startup**;
 Funput không thể ghi đè thiết lập bị người dùng hoặc tổ chức chặn.
 

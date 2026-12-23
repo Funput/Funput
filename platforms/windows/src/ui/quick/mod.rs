@@ -8,7 +8,7 @@ mod key;
 
 pub(super) use choice::{Choice, Choosable};
 pub(super) use face::{Face, icon};
-pub(super) use key::Key;
+pub(super) use key::{Detail, Key};
 
 use slint::{ModelRc, VecModel};
 

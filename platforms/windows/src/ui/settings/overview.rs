@@ -1,6 +1,7 @@
 //! "Tổng quan": the VI/EN and typing method sliders, and the keys under them.
 //!
 //! To add a key, add an entry to [`KEYS`] and a picture to `ui/kit/keys/icons/`.
+//! Its label names the setting; what it does is for the detail to say.
 
 use slint::ComponentHandle;
 
@@ -8,14 +9,14 @@ use super::callbacks;
 use crate::shared::packaged::startup_task;
 use crate::shared::{commands, shell};
 use crate::ui::models::{self, METHODS};
-use crate::ui::quick::{Key, icon};
+use crate::ui::quick::{Detail, Key, icon};
 use crate::{Overview, QuickTint, SettingsWindow};
 use funput_config::Settings;
 
 const KEYS: &[Key] = &[
     Key {
-        label: "Nhớ Anh, Việt theo ứng\u{a0}dụng",
-        detail: None,
+        label: "Tự nhớ Anh - Việt",
+        detail: Detail::Text("Riêng cho từng app"),
         tint: QuickTint::Warm,
         face: icon!("apps"),
         page: None,
@@ -23,8 +24,8 @@ const KEYS: &[Key] = &[
         set: commands::set_remember_per_app,
     },
     Key {
-        label: "Tự tắt khi đổi bàn\u{a0}phím",
-        detail: None,
+        label: "Tự tắt tiếng Việt",
+        detail: Detail::Text("Khi gõ Nhật, Hàn…"),
         tint: QuickTint::Violet,
         face: icon!("globe"),
         page: None,
@@ -33,7 +34,7 @@ const KEYS: &[Key] = &[
     },
     Key {
         label: "Gõ tắt",
-        detail: Some(shortcut_count),
+        detail: Detail::Live(shortcut_count),
         tint: QuickTint::Violet,
         face: icon!("shortcuts"),
         page: Some("shortcuts"),
@@ -41,8 +42,8 @@ const KEYS: &[Key] = &[
         set: commands::set_shortcuts_enabled,
     },
     Key {
-        label: "Khởi động cùng Windows",
-        detail: None,
+        label: "Tự khởi động",
+        detail: Detail::Text("Mỗi khi bật máy"),
         tint: QuickTint::Cool,
         face: icon!("power"),
         page: None,
@@ -56,7 +57,7 @@ const KEYS: &[Key] = &[
 fn shortcut_count(settings: &Settings) -> String {
     match settings.shortcuts.len() {
         0 => "Chưa có mục nào".into(),
-        count => format!("{count} mục"),
+        count => format!("Đang có {count} mục"),
     }
 }
 
@@ -134,6 +135,17 @@ mod tests {
         }
     }
 
+    /// In the smallest window a longer one wraps, or is cut short.
+    #[test]
+    fn every_line_fits_its_key() {
+        for key in KEYS {
+            assert!(key.label.chars().count() <= 18, "{}", key.label);
+            if let Detail::Text(text) = key.detail {
+                assert!(text.chars().count() <= 20, "{text}");
+            }
+        }
+    }
+
     #[test]
     fn every_page_is_a_tab() {
         let dock = include_str!("../../../ui/shell/dock.slint");
@@ -151,6 +163,6 @@ mod tests {
             trigger: "vn".into(),
             expansion: "Việt Nam".into(),
         });
-        assert_eq!(shortcut_count(&settings), "1 mục");
+        assert_eq!(shortcut_count(&settings), "Đang có 1 mục");
     }
 }

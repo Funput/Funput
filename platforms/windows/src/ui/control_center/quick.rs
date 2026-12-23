@@ -6,13 +6,13 @@
 
 use crate::QuickTint;
 use crate::shared::commands;
-use crate::ui::quick::{Choice, Choosable, Face, Key, icon};
+use crate::ui::quick::{Choice, Choosable, Detail, Face, Key, icon};
 use funput_config::ToneStyle;
 
 pub(super) const KEYS: &[Key] = &[
     Key {
         label: "Tự động viết\u{a0}hoa",
-        detail: None,
+        detail: Detail::None,
         tint: QuickTint::Warm,
         face: icon!("capitalize"),
         page: None,
@@ -21,7 +21,7 @@ pub(super) const KEYS: &[Key] = &[
     },
     Key {
         label: "Kiểm tra chính\u{a0}tả",
-        detail: None,
+        detail: Detail::None,
         tint: QuickTint::Violet,
         face: icon!("spelling"),
         page: None,
@@ -30,7 +30,7 @@ pub(super) const KEYS: &[Key] = &[
     },
     Key {
         label: "Tự khôi phục tiếng\u{a0}Anh",
-        detail: None,
+        detail: Detail::None,
         tint: QuickTint::Cool,
         face: icon!("restore"),
         page: None,
@@ -39,7 +39,7 @@ pub(super) const KEYS: &[Key] = &[
     },
     Key {
         label: "Gõ tắt",
-        detail: None,
+        detail: Detail::None,
         tint: QuickTint::Warm,
         face: icon!("shortcuts"),
         page: Some("shortcuts"),
