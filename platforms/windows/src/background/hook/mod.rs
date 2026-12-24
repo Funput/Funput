@@ -16,6 +16,7 @@
 mod access_keys;
 mod foreground;
 mod input;
+mod long_send;
 mod settings_watch;
 mod thread_message;
 mod toggle;

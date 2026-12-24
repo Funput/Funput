@@ -8,8 +8,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 use windows::Win32::UI::WindowsAndMessaging::KBDLLHOOKSTRUCT;
 
 use super::fire;
-use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, toggle};
-use crate::background::{hotkey, inject, keymap};
+use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, long_send, toggle};
+use crate::background::{hotkey, keymap};
 use crate::shared::shell;
 
 /// Returns true if the key should be swallowed (we injected a replacement), false
@@ -81,8 +81,7 @@ fn dispatch(kind: KeyKind) -> bool {
                 // Gõ tắt on Enter/Tab: type the expansion, then the key itself, which
                 // still sends the message or moves focus. Shift, when held, stays down,
                 // so Shift+Enter arrives as Shift+Enter.
-                inject::send_plan(&plan);
-                inject::send_key(key);
+                long_send::send(plan, Some(key));
                 true
             }
         },
@@ -104,6 +103,6 @@ fn inject_result(result: &ImeResult) -> bool {
     let Some(plan) = plan_inject(result) else {
         return false;
     };
-    inject::send_plan(&plan);
+    long_send::send(plan, None);
     true
 }

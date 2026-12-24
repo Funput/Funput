@@ -13,11 +13,13 @@ mod events;
 mod lead;
 mod line_break;
 mod modifiers;
+mod replay;
 mod trigger;
 
 use funput_desktop::InjectPlan;
 
 pub use modifiers::send_plan_unmodified;
+pub use replay::{HeldKey, REPLAY_TAG, replay};
 pub use trigger::send_key;
 
 use events::{deletions, raw_send};
