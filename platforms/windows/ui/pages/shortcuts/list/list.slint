@@ -14,6 +14,7 @@ export component ShortcutList inherits VerticalLayout {
         find-field.take-focus();
     }
     private property <length> line-h: 40px;
+    private property <bool> slow;
 
     spacing: 10px;
     find-field := FindField { }
@@ -58,6 +59,7 @@ export component ShortcutList inherits VerticalLayout {
                         self.viewport-y = max(self.lowest, self.visible-height - top - 2 * root.line-h);
                     }
                 }
+                visible: !(Shortcuts.busy && root.slow);
                 width: 100%;
                 height: 100%;
                 for line in Shortcuts.lines: ShortcutListLine {
@@ -85,6 +87,7 @@ export component ShortcutList inherits VerticalLayout {
             }
             if Shortcuts.busy: LoadingLines {
                 line-h: root.line-h;
+                late <=> root.slow;
             }
         }
         if Shortcuts.letters.length > 1: LetterRail {

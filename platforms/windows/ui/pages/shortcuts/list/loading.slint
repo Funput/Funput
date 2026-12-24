@@ -5,15 +5,16 @@ import { Look } from "../../../kit/look.slint";
 
 export component LoadingLines inherits Rectangle {
     in property <length> line-h;
-    private property <bool> late;
+    // Whether it has taken long enough to be shown; the list hides meanwhile.
+    in-out property <bool> late;
 
+    init => { root.late = false; }
     Timer {
         interval: 150ms;
         running: !root.late;
         triggered => { root.late = true; }
     }
-    background: Look.base;
-    opacity: root.late ? 1 : 0;
+    visible: root.late;
     accessible-role: progress-indicator;
     accessible-label: "Đang đọc tệp";
     clip: true;
