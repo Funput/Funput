@@ -5,13 +5,15 @@ import { Look } from "../../kit/look.slint";
 import { KeyGlow, Keycap } from "../../kit/keys/keycap.slint";
 
 /// Small and flat, for the list: a blurred shadow per key would be felt in scrolling.
+/// Always as many keys as a row can have, some of them hidden; see list/row.slint.
 export component SmallCaps inherits HorizontalLayout {
     in property <[string]> keys;
     spacing: 2px;
     alignment: start;
 
-    for key in root.keys: Rectangle {
-        width: max(21px, letter.preferred-width + 10px);
+    for i in 4: Rectangle {
+        visible: i < root.keys.length;
+        width: self.visible ? max(21px, letter.preferred-width + 10px) : 0px;
         Rectangle {
             y: (parent.height - 24px) / 2 + 2px;
             height: 24px;
@@ -28,7 +30,7 @@ export component SmallCaps inherits HorizontalLayout {
         }
         letter := Text {
             accessible-role: none;
-            text: key;
+            text: root.keys[i];
             font-family: "Be Vietnam Pro";
             font-size: 12.5px;
             font-weight: 700;

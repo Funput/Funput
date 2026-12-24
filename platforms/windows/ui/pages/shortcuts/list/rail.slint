@@ -21,13 +21,15 @@ export component LetterRail inherits Rectangle {
         accessible-label: "Tới chữ " + letter.letter;
         accessible-action-default => { root.go-to(letter.first); }
 
-        if here: Rectangle {
+        Rectangle {
+            visible: here;
             width: 20px;
             height: min(20px, max(14px, root.pitch));
             border-radius: 7px;
             background: Look.tint(QuickTint.violet);
         }
-        if here || mod(i, root.step) == 0: Text {
+        Text {
+            visible: here || mod(i, root.step) == 0;
             accessible-role: none;
             text: letter.letter;
             font-size: 11px;

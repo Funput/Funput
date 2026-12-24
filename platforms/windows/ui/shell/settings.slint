@@ -58,13 +58,15 @@ export component SettingsWindow inherits Window {
     }
 
     // Quieter behind the pages that are mostly text.
-    Waves {
-        x: 0px;
-        y: 0px;
-        width: root.width;
-        height: root.height;
-        opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
-        animate opacity { duration: Look.slide; }
+    // Drawn once and kept: the largest thing on screen, and it never changes.
+    Rectangle {
+        cache-rendering-hint: true;
+        Waves {
+            width: root.width;
+            height: root.height;
+            opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
+            animate opacity { duration: Look.slide; }
+        }
     }
 
     dock := Dock {

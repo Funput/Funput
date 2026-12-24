@@ -1,7 +1,7 @@
-// The left half of the page: every row of the table, a letter at a time. Only the lines
-// on screen exist, however many rows there are.
+// The left half of the page: every row of the table, a letter at a time. Only as many
+// lines exist as fit on screen, however many rows there are.
 
-import { ListView } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
 import { Look } from "../../../kit/look.slint";
 import { ShortcutListLine } from "row.slint";
 import { LetterRail } from "rail.slint";
@@ -41,28 +41,15 @@ export component ShortcutList inherits VerticalLayout {
                 return accept;
             }
 
-            // A jump of more than a screen lands on a whole line, which cuts the last one off.
-            // Once that is drawn, asking again is a small scroll, and exact.
-            again := Timer {
-                interval: 20ms;
-                running: false;
-                triggered => {
-                    self.stop();
-                    view.viewport-y = view.wanted;
-                }
-            }
-            view := ListView {
+            view := ScrollView {
                 // A line further down than the end would show nothing below it.
                 private property <length> lowest: min(0px, self.visible-height - Shortcuts.lines.length * root.line-h);
                 private property <int> reveal: Shortcuts.reveal;
-                in-out property <length> wanted;
-                function place(y: length) {
-                    self.wanted = y;
-                    self.viewport-y = y;
-                    again.start();
-                }
+                // One more than fit, for a line half scrolled away.
+                private property <int> slots: ceil(self.visible-height / root.line-h) + 1;
+                private property <int> top-line: floor(-self.viewport-y / root.line-h);
                 function show-from(line: int) {
-                    self.place(clamp(-line * root.line-h, self.lowest, 0px));
+                    self.viewport-y = clamp(-line * root.line-h, self.lowest, 0px);
                 }
                 public function go-to(line: int) {
                     self.show-from(line);
@@ -72,20 +59,33 @@ export component ShortcutList inherits VerticalLayout {
                     if top + self.viewport-y < root.line-h {
                         self.show-from(Shortcuts.reveal-line - 1);
                     } else if top + root.line-h + self.viewport-y > self.visible-height {
-                        self.place(max(self.lowest, self.visible-height - top - 2 * root.line-h));
+                        self.viewport-y = max(self.lowest, self.visible-height - top - 2 * root.line-h);
                     }
                 }
                 visible: !(Shortcuts.busy && root.slow);
                 width: 100%;
                 height: 100%;
-                for line in Shortcuts.lines: ShortcutListLine {
+                viewport-width: self.visible-width;
+                viewport-height: Shortcuts.lines.length * root.line-h;
+
+                // A line that leaves on one side comes back on the other with the next row.
+                // Not a ListView: that removes it, and Slint then redraws the whole window.
+                for slot in self.slots: ShortcutListLine {
+                    // Followed by hand: bound, every line would be laid out anew each step.
+                    private property <int> due: view.top-line + mod(slot - view.top-line, view.slots);
+                    private property <int> at;
+                    init => { self.at = self.due; }
+                    changed due => { self.at = self.due; }
+                    x: 0px;
+                    y: self.at * root.line-h;
                     width: view.visible-width - 14px;
                     height: root.line-h;
-                    line: line;
-                    open: line.index == Shortcuts.open;
+                    visible: self.at < Shortcuts.lines.length;
+                    line: Shortcuts.lines[self.at];
+                    open: self.line.letter == "" && self.line.index == Shortcuts.open;
                     clicked => {
                         keys.focus();
-                        Shortcuts.open-row(line.index);
+                        Shortcuts.open-row(self.line.index);
                     }
                 }
             }

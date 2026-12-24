@@ -1,5 +1,8 @@
 // One line of the list. All are the same height, headings included: that is what lets
 // the list know where a letter is without having drawn the rows before it.
+//
+// A line shows one row after another as the list scrolls. What a row does not have is
+// hidden, never left out with an `if`: Slint redraws the whole window when a part goes.
 
 import { Look } from "../../../kit/look.slint";
 import { SmallCaps } from "../caps.slint";
@@ -10,7 +13,8 @@ export component ShortcutListLine inherits Rectangle {
     in property <bool> open;
     callback clicked;
 
-    if root.line.letter != "": Text {
+    Text {
+        visible: root.line.letter != "";
         x: 12px;
         y: parent.height - self.height - 6px;
         text: root.line.letter;
@@ -18,7 +22,8 @@ export component ShortcutListLine inherits Rectangle {
         font-weight: 700;
         color: Look.accent;
     }
-    if root.line.letter == "": Rectangle {
+    Rectangle {
+        visible: root.line.letter == "";
         y: 1px;
         height: parent.height - 2px;
         border-radius: 12px;
@@ -37,9 +42,9 @@ export component ShortcutListLine inherits Rectangle {
         HorizontalLayout {
             padding-left: 11px;
             padding-right: 11px;
-            spacing: 10px;
             SmallCaps {
-                min-width: 104px;
+                min-width: 114px;
+                padding-right: 10px;
                 keys: root.line.keys;
             }
             HorizontalLayout {
@@ -54,7 +59,9 @@ export component ShortcutListLine inherits Rectangle {
                     font-size: 14px;
                     color: Look.ink;
                 }
-                if root.line.hit != "": Rectangle {
+                Rectangle {
+                    visible: root.line.hit != "";
+                    horizontal-stretch: 0;
                     Rectangle {
                         y: (parent.height - self.height) / 2;
                         height: 21px;
@@ -71,22 +78,25 @@ export component ShortcutListLine inherits Rectangle {
                         }
                     }
                 }
-                if root.line.hit != "": Text {
+                Text {
                     accessible-role: none;
                     text: root.line.after;
                     vertical-alignment: center;
                     overflow: elide;
-                    horizontal-stretch: 1;
+                    horizontal-stretch: root.line.hit == "" ? 0 : 1;
+                    max-width: root.line.hit == "" ? 0px : 100000px;
                     min-width: 0px;
                     font-size: 14px;
                     color: Look.ink;
                 }
             }
-            if root.line.passage || root.line.flagged: VerticalLayout {
+            VerticalLayout {
+                padding-left: mark.visible ? 10px : 0px;
                 alignment: center;
-                Image {
+                mark := Image {
+                    visible: root.line.passage || root.line.flagged;
                     accessible-role: none;
-                    width: 16px;
+                    width: self.visible ? 16px : 0px;
                     height: 15px;
                     source: root.line.flagged ? @image-url("../../../kit/keys/icons/warning.svg") : @image-url("../../../kit/keys/icons/passage.svg");
                     colorize: root.line.flagged ? Look.warning : Look.muted;
