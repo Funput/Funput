@@ -6,13 +6,13 @@ Nguồn: issue #582 (Windows), mục "Báo lỗi": trong bảng gõ tắt, khôn
 
 ## Phạm vi
 
-- Chỉ ô **Nội dung** trong bảng gõ tắt của Settings trên Windows ([row.slint](../../platforms/windows/ui/pages/shortcuts/row.slint)). Đây là chỗ duy nhất dùng `ComposingInput`.
+- Chỉ ô **Nội dung** trong bảng gõ tắt của Settings trên Windows ([content.slint](../../platforms/windows/ui/pages/shortcuts/editor/content.slint)). Đây là chỗ duy nhất dùng `ComposingInput`.
 - Ô **Chữ tắt** là `LineEdit` thường, không bị.
 - macOS và Linux dùng ô nhập của hệ thống, không bị.
 
 ## Nguyên nhân
 
-Settings là cửa sổ của chính Funput, hook toàn cục bỏ qua nó (`FOREGROUND_IS_FUNPUT`) và winit cũng bỏ qua phím giả lập. Vì vậy ô Nội dung tự ghép tiếng Việt: `ComposingInput` ([composing_input.slint](../../platforms/windows/ui/overlays/composing_input.slint)) gửi từng phím qua global `Compose` tới `FieldComposer` ([compose.rs](../../platforms/windows/src/ui/compose.rs)).
+Settings là cửa sổ của chính Funput, hook toàn cục bỏ qua nó (`FOREGROUND_IS_FUNPUT`) và winit cũng bỏ qua phím giả lập. Vì vậy ô Nội dung tự ghép tiếng Việt: `ComposingInput` (nay là [composing_text.slint](../../platforms/windows/ui/overlays/composing_text.slint)) gửi từng phím qua global `Compose` tới `FieldComposer` ([compose.rs](../../platforms/windows/src/ui/compose.rs)).
 
 `FieldComposer` coi nội dung ô là `committed` (phần đã xong) + `engine.buffer()` (từ đang gõ), luôn ở **cuối**. Nó không biết con trỏ ở đâu:
 
@@ -50,6 +50,10 @@ Global `Compose` đổi chữ ký cho phù hợp, ví dụ `key(text, cursor, an
 - Global `Compose`: `key(text, cursor, anchor, typed) -> FieldEdit`, `backspace(text, cursor, anchor) -> FieldEdit`, `reset()`. `FieldEdit.accepted` là `false` với phím không phải chữ (Shift, phím F): `TextInput` tự xử lý, nên giữ Shift để chọn không còn làm mất vùng chọn.
 - `reset()` chỉ nạp lại cài đặt và đánh dấu cần đọc lại ô. Phím gõ kế tiếp dựng mô hình từ nội dung và con trỏ thật, nên click, mũi tên, Ctrl+Z, dán đều không cần xử lý riêng.
 - `cursor-position-byte-offset` và `anchor-position-byte-offset` là property "internal" của Slint, có trong bản 1.17.1 đang khóa. Kiểm tra lại khi nâng Slint.
+
+### Về sau
+
+Trang Gõ tắt mới thay `ComposingInput` bằng `ComposingText`, dùng chung cho ô tìm, ô nội dung nhiều dòng và ô gõ thử. Hoàn tác trong ô (Ctrl+Z, Ctrl+Y) do `FieldUndo` ([field/undo.rs](../../crates/funput-desktop/src/field/undo.rs)) lo: hoàn tác của `TextInput` phát lại theo vị trí và có thể panic sau khi bộ ghép đổi chữ.
 
 ### Không chọn
 

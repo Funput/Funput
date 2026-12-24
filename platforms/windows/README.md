@@ -47,7 +47,7 @@
 | 🧠 **Gõ thông minh** | Tự khôi phục tiếng Anh · khôi phục tức thì · kiểm tra chính tả · tự động viết hoa · phụ âm đầu mở rộng z/f/w/j (chọn từng chữ) |
 | 🗂️ **Tự nhớ Anh - Việt** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
 | 🌏 **Tự tắt tiếng Việt** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
-| ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nhập được bảng gõ tắt UniKey |
+| ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nội dung dài, nhiều dòng; tìm không cần dấu, nhảy theo chữ cái, gõ thử ngay trong trang; nhập được bảng gõ tắt UniKey |
 | 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows: dán văn bản hoặc chuyển cả tệp |
 | 🔠 **Đổi kiểu chữ** | CHỮ HOA · chữ thường · bỏ dấu · viết hoa đầu câu · Viết Hoa Đầu Mỗi Từ, cộng dồn được, ngay trong cửa sổ Chuyển mã |
 | 💾 **Xuất / nhập cấu hình** | Mang toàn bộ tuỳ chọn và gõ tắt sang máy khác bằng một tệp |
@@ -255,6 +255,14 @@ Process UI    sinh theo yêu cầu · sống ngắn · chọn bằng cờ dòng 
 Cả **ba** hook chạy trên main thread của process nền: `WH_KEYBOARD_LL` bắt buộc phải có message
 loop, và tray dùng chung vòng lặp đó. Mọi sự kiện synthesize ra bằng `SendInput` đều mang
 `INJECT_TAG` trong `dwExtraInfo` để chính hook bỏ qua, tránh đệ quy.
+
+Nội dung gõ tắt có hai điểm riêng:
+
+- **Xuống dòng** gửi thành Shift+Enter, để ô chat không gửi tin giữa chừng; riêng Excel là Alt+Enter
+  ([`line_break.rs`](src/background/inject/line_break.rs)).
+- **Đoạn dài hơn 200 đơn vị UTF-16** không gửi ngay trong hook: 2.000 ký tự mất hơn 300 ms, quá hạn
+  `LowLevelHooksTimeout` của Windows. Hook trả lời ngay, vòng lặp gửi đoạn đó sau, còn phím bấm trong
+  lúc chờ được giữ lại rồi phát lại đúng thứ tự ([`long_send.rs`](src/background/hook/long_send.rs)).
 
 Cửa sổ Slint là **process con**, chọn bằng cờ dòng lệnh; đóng cửa sổ là Windows thu hồi trọn vẹn
 Skia, font cache và cấp phát của driver đồ hoạ:

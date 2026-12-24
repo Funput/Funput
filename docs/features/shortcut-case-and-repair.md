@@ -231,7 +231,10 @@ Thế nào là trùng phải theo đúng cách engine tra bảng:
 | `iOS` | `ios` | Cho thêm, không cảnh báo (`iOS` chỉ khớp nguyên văn, hai chữ tắt không che nhau) |
 
 - Android, iOS đã chặn trùng nguyên văn, chỉ thêm cảnh báo khác hoa/thường. Windows cần cả hai, và bảng đang có dòng trùng thì đánh dấu dòng không bao giờ bung.
-- Windows (đã làm, [shell/shortcuts/check.rs](../../crates/funput-desktop/src/shell/shortcuts/check.rs)): sửa bảng ngay tại chỗ, không có nút Lưu, nên "chặn" là: dòng trùng nguyên văn với một dòng phía trên hiện lỗi "Chữ tắt này đã có ở dòng trên, dòng này không bung." và không vào engine; dòng đầu tiên thắng. Trước đây dòng sau thắng một cách lặng lẽ. Dòng vẫn được lưu, để bảng cũ không mất gì.
+- Windows (đã làm, [shell/shortcuts/check.rs](../../crates/funput-desktop/src/shell/shortcuts/check.rs)): "chặn" theo hai trường hợp.
+  - **Đang gõ trong trang Gõ tắt:** chữ tắt trùng nguyên văn hoặc để trống thì không lưu. Mục mới chưa bấm Lưu được; mục có sẵn hiện "Chưa lưu" và giữ bản cũ.
+  - **Bảng đã có sẵn dòng trùng** (bảng cũ, sửa file bằng tay): dòng đầu tiên thắng, dòng sau hiện lỗi "Chữ tắt này đã có trong bảng, dòng này không bung." và không vào engine. Trước đây dòng sau thắng một cách lặng lẽ. Dòng vẫn được lưu, để bảng cũ không mất gì, và nằm trong bộ lọc "Cần xem".
+  - Cả bảng được kiểm tra trong một lượt, nên vài nghìn dòng vẫn chỉ tốn vài mili giây.
 - Chỉ khác hoa/thường thì **không chặn**, vì engine cố ý cho hai dạng cùng tồn tại (mục "Chữ tắt lưu bằng chữ hoa" ở trên). Cảnh báo để người dùng biết dạng nào thắng.
 - Phép so khớp nằm trong Rust, cạnh hàm kiểm tra hình dạng chữ tắt của [shortcut-glued-words.md](shortcut-glued-words.md) mục 3. Giao diện mọi nền tảng gọi chung, không tự viết lại luật.
 - Nhập file: dòng trùng nguyên văn với bảng hoặc với dòng trước trong cùng file được xử lý theo chế độ nhập (gộp hay thay, xem [shortcut-file-sync.md](shortcut-file-sync.md)) và được đếm trong thông báo kết quả.
