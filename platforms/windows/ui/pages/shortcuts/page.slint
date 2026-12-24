@@ -1,5 +1,5 @@
 // Settings → "Gõ tắt": the table on the left, the row being read or edited on the right.
-// It takes the whole page and grows with the window.
+// It takes the whole page. A large window gets larger keys and text, then more room.
 
 import { ShortcutsHeader } from "header.slint";
 import { ShortcutList } from "list/list.slint";
@@ -7,6 +7,10 @@ import { ShortcutEditor } from "editor/editor.slint";
 import { Shortcuts } from "state.slint";
 
 export component ShortcutsPage inherits FocusScope {
+    // 1 in a window that opens at its usual size. Gentler than "Tổng quan": what a wide
+    // screen is for here is seeing more rows and longer passages.
+    private property <float> scale: clamp(min(root.width / 930px, root.height / 640px), 1, 1.3);
+
     init => { Shortcuts.shown(); }
 
     capture-key-pressed(event) => {
@@ -32,24 +36,39 @@ export component ShortcutsPage inherits FocusScope {
         return reject;
     }
 
-    VerticalLayout {
-        padding-top: 6px;
-        padding-left: 4px;
-        padding-right: 26px;
-        padding-bottom: 20px;
-        spacing: 12px;
+    // Drawn at its usual size and enlarged as a whole, text and pointer included.
+    sheet := Rectangle {
+        // Room for two columns of a readable width next to the list.
+        private property <bool> wide: self.width >= 1600px;
+        x: 0px;
+        y: 0px;
+        width: root.width / root.scale;
+        height: root.height / root.scale;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale: root.scale;
 
-        ShortcutsHeader {
-            compact: root.width < 840px;
-        }
-        HorizontalLayout {
-            vertical-stretch: 1;
-            spacing: 18px;
-            list := ShortcutList {
-                width: clamp(root.width * 0.41, 300px, 560px);
+        VerticalLayout {
+            padding-top: 6px;
+            padding-left: 4px;
+            padding-right: 26px;
+            padding-bottom: 20px;
+            spacing: 12px;
+
+            ShortcutsHeader {
+                compact: sheet.width < 840px;
+                scale: root.scale;
             }
-            ShortcutEditor {
-                horizontal-stretch: 1;
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 18px;
+                list := ShortcutList {
+                    width: sheet.wide ? sheet.width * 0.32 : clamp(sheet.width * 0.41, 300px, 500px);
+                }
+                ShortcutEditor {
+                    horizontal-stretch: 1;
+                    side-by-side: sheet.wide;
+                    trial-room: sheet.height - 540px;
+                }
             }
         }
     }

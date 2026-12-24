@@ -6,24 +6,36 @@ import { Look } from "look.slint";
 /// closes; `gutter` is the room its shadow needs around it.
 export component Popover inherits Rectangle {
     out property <length> gutter: 18px;
+    // For a page that is enlarged: a popup is not, though it opens where the page says.
+    // The size it is given counts it in.
+    in property <float> scale: 1;
 
-    Rectangle {
-        x: root.gutter;
-        y: root.gutter / 2;
-        width: root.width - 2 * root.gutter;
-        height: root.height - 1.5 * root.gutter;
-        border-radius: 18px;
-        border-width: 1px;
-        border-color: Look.edge;
-        background: Look.sheet;
-        drop-shadow-offset-y: 6px;
-        drop-shadow-blur: 18px;
-        drop-shadow-color: Look.drop;
+    sheet := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width / root.scale;
+        height: root.height / root.scale;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale: root.scale;
 
-        VerticalLayout {
-            padding: 9px;
-            spacing: 2px;
-            @children
+        Rectangle {
+            x: root.gutter;
+            y: root.gutter / 2;
+            width: sheet.width - 2 * root.gutter;
+            height: sheet.height - 1.5 * root.gutter;
+            border-radius: 18px;
+            border-width: 1px;
+            border-color: Look.edge;
+            background: Look.sheet;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-blur: 18px;
+            drop-shadow-color: Look.drop;
+
+            VerticalLayout {
+                padding: 9px;
+                spacing: 2px;
+                @children
+            }
         }
     }
 }

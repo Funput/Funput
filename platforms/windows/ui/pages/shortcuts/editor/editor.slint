@@ -51,6 +51,11 @@ component Note inherits Rectangle {
 }
 
 export component ShortcutEditor inherits VerticalLayout {
+    // The trial stands next to the content, as tall, instead of under it.
+    in property <bool> side-by-side;
+    // Under it, how tall the trial may grow for a long passage.
+    in property <length> trial-room;
+    private property <length> foot-h: root.draft ? 42px : 22px;
     private property <bool> draft:
         Shortcuts.editor == EditorState.draft || Shortcuts.editor == EditorState.draft-ready;
 
@@ -76,34 +81,55 @@ export component ShortcutEditor inherits VerticalLayout {
         }
     }
     if Shortcuts.note != "": Note { }
-    content := ContentField {
-        vertical-stretch: 1;
-    }
     HorizontalLayout {
-        height: draft ? 42px : 22px;
-        padding-left: 4px;
-        Text {
-            text: Shortcuts.size;
-            vertical-alignment: center;
+        vertical-stretch: 1;
+        spacing: 18px;
+        VerticalLayout {
             horizontal-stretch: 1;
-            font-size: 13px;
-            color: Look.muted;
+            min-width: 0px;
+            preferred-width: 0px;
+            spacing: root.spacing;
+            content := ContentField {
+                vertical-stretch: 1;
+            }
+            HorizontalLayout {
+                height: root.foot-h;
+                padding-left: 4px;
+                Text {
+                    text: Shortcuts.size;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    font-size: 13px;
+                    color: Look.muted;
+                }
+                if draft: KeyButton {
+                    label: "Lưu";
+                    lit: true;
+                    enabled: Shortcuts.editor == EditorState.draft-ready;
+                    clicked => { Shortcuts.save(); }
+                }
+                if !draft: Text {
+                    text: Shortcuts.editor == EditorState.saved ? "Đã lưu"
+                        : Shortcuts.editor == EditorState.saving ? "Đang lưu"
+                        : "Chưa lưu";
+                    vertical-alignment: center;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Shortcuts.editor == EditorState.blocked ? Look.warning : Look.muted;
+                }
+            }
         }
-        if draft: KeyButton {
-            label: "Lưu";
-            lit: true;
-            enabled: Shortcuts.editor == EditorState.draft-ready;
-            clicked => { Shortcuts.save(); }
-        }
-        if !draft: Text {
-            text: Shortcuts.editor == EditorState.saved ? "Đã lưu"
-                : Shortcuts.editor == EditorState.saving ? "Đang lưu"
-                : "Chưa lưu";
-            vertical-alignment: center;
-            font-size: 13px;
-            font-weight: 600;
-            color: Shortcuts.editor == EditorState.blocked ? Look.warning : Look.muted;
+        if root.side-by-side: VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            preferred-width: 0px;
+            padding-bottom: root.foot-h + root.spacing;
+            TrialField {
+                tall: true;
+            }
         }
     }
-    TrialField { }
+    if !root.side-by-side: TrialField {
+        room: root.trial-room;
+    }
 }

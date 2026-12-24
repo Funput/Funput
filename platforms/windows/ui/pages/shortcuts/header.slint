@@ -23,6 +23,8 @@ component FileLine inherits PopoverLine {
 export component ShortcutsHeader inherits HorizontalLayout {
     // Too narrow for every button to have its name.
     in property <bool> compact;
+    // How much the page is enlarged.
+    in property <float> scale: 1;
 
     height: 52px;
     spacing: 9px;
@@ -72,13 +74,14 @@ export component ShortcutsHeader inherits HorizontalLayout {
             clicked => { how.show(); }
         }
         how := PopupWindow {
-            x: how-button.x + how-button.width - self.width + 18px;
+            x: how-button.x + how-button.width - self.width / root.scale + 18px;
             y: how-button.y + how-button.height;
-            width: 356px;
+            width: 356px * root.scale;
             height: how-panel.height;
             close-policy: close-on-click-outside;
             how-panel := Popover {
-                height: Shortcuts.how.length * 58px + 45px;
+                scale: root.scale;
+                height: (Shortcuts.how.length * 58px + 45px) * self.scale;
                 for key[i] in Shortcuts.how: PopoverLine {
                     height: 56px;
                     label: key.label + ", " + key.detail;
@@ -107,14 +110,15 @@ export component ShortcutsHeader inherits HorizontalLayout {
             clicked => { files.show(); }
         }
         files := PopupWindow {
-            x: file-button.x + file-button.width - self.width + 18px;
+            x: file-button.x + file-button.width - self.width / root.scale + 18px;
             y: file-button.y + file-button.height;
-            width: 272px;
+            width: 272px * root.scale;
             height: file-panel.height;
             // Pressing a line opens a dialog of Windows, so the popup makes way for it.
             close-policy: close-on-click;
             file-panel := Popover {
-                height: 3 * 46px + 43px;
+                scale: root.scale;
+                height: (3 * 46px + 43px) * self.scale;
                 FileLine {
                     label: "Nhập từ UniKey";
                     clicked => { DataActions.import-unikey(); }

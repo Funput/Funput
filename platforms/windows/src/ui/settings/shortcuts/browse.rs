@@ -49,7 +49,7 @@ pub(super) fn step(window: &SettingsWindow, by: i32) {
         let here = page.open.and_then(|index| page.list.position(index));
         match here {
             Some(line) => page.list.near((line as i32).saturating_add(by), by),
-            None => page.list.first(),
+            None => page.list.near(by - 1, by),
         }
     });
     if next.is_some() {
