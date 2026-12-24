@@ -11,16 +11,23 @@
 
 mod events;
 mod lead;
+mod line_break;
 mod modifiers;
 mod trigger;
 
 use funput_desktop::InjectPlan;
 
-pub use lead::note_foreground;
 pub use modifiers::send_plan_unmodified;
 pub use trigger::send_key;
 
-use events::{deletions, raw_send, text};
+use events::{deletions, raw_send};
+use line_break::{after_breaks, typed};
+
+/// Record the app that just took focus: its window class and lowercased exe file name.
+pub fn note_foreground(window_class: &str, app_id: &str) {
+    lead::note_foreground(window_class, app_id);
+    line_break::note_foreground(app_id);
+}
 
 /// The leading UTF-16 units of `units`' first character — both halves of a surrogate
 /// pair, or the single unit of a BMP character. `None` for an empty plan.
@@ -107,11 +114,11 @@ pub fn send_plan(plan: &InjectPlan) {
         return;
     }
     let lead = (plan.backspaces > 0 && lead::wanted())
-        .then(|| leading_char(&plan.units))
+        .then(|| leading_char(after_breaks(&plan.units)))
         .flatten();
     let mut inputs = Vec::new();
     if let Some(lead) = lead {
-        inputs.extend(text(lead));
+        inputs.extend(typed(lead));
         inputs.extend(deletions(plan.backspaces + 1));
     } else {
         inputs.extend(deletions(plan.backspaces));
@@ -125,10 +132,10 @@ pub fn send_plan(plan: &InjectPlan) {
     {
         raw_send(&inputs);
         std::thread::sleep(pause);
-        raw_send(&text(&plan.units));
+        raw_send(&typed(&plan.units));
         return;
     }
-    inputs.extend(text(&plan.units));
+    inputs.extend(typed(&plan.units));
     raw_send(&inputs);
 }
 
@@ -136,7 +143,7 @@ pub fn send_plan(plan: &InjectPlan) {
 mod tests {
     use windows::Win32::UI::Input::KeyboardAndMouse::{KEYEVENTF_KEYUP, VK_BACK, VK_DELETE};
 
-    use super::events::VK_BACK_SCAN;
+    use super::events::{VK_BACK_SCAN, text};
     use super::*;
 
     /// The batch [`send_plan`] would emit, as `(wVk, wScan, keyup)` per event.
