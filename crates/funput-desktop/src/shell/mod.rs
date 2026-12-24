@@ -19,7 +19,7 @@
 //! - `options` — the individual setting writes the Settings UI drives.
 //! - `apps` — the focused app, the per-app VI/EN memory, and the auto-switch.
 //! - `layout` — stepping aside on a keyboard Vietnamese cannot be typed on.
-//! - `shortcuts` — the gõ tắt table, whole rows only.
+//! - `shortcuts`: the gõ tắt table, whole rows only.
 //! - `compose` — what the keyboard hook calls on every keystroke.
 
 mod apps;

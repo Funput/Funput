@@ -53,7 +53,7 @@ Global `Compose` đổi chữ ký cho phù hợp, ví dụ `key(text, cursor, an
 
 ### Về sau
 
-Trang Gõ tắt mới thay `ComposingInput` bằng `ComposingText`, dùng chung cho ô tìm, ô nội dung nhiều dòng và ô gõ thử. Hoàn tác trong ô (Ctrl+Z, Ctrl+Y) do `FieldUndo` ([field/undo.rs](../../crates/funput-desktop/src/field/undo.rs)) lo: hoàn tác của `TextInput` phát lại theo vị trí và có thể panic sau khi bộ ghép đổi chữ.
+Trang Gõ tắt mới thay `ComposingInput` bằng `ComposingText`, dùng chung cho ô tìm, ô chữ tắt và ô nội dung nhiều dòng. Hoàn tác trong ô (Ctrl+Z, Ctrl+Y) do `FieldUndo` ([field/undo.rs](../../crates/funput-desktop/src/field/undo.rs)) lo: hoàn tác của `TextInput` phát lại theo vị trí và có thể panic sau khi bộ ghép đổi chữ.
 
 ### Không chọn
 
