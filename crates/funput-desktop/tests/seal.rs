@@ -2,6 +2,7 @@
 //! the next key starts a new word behind it, and Backspace can still re-open it.
 //! Driven through the real `ShellState`, the way the Windows hook drives it.
 
+use funput_config::Shortcut;
 use funput_core::InputMethod;
 use funput_desktop::{Mods, ShellState, TriggerKey};
 use funput_engine::{Action, KeySource};
@@ -32,9 +33,13 @@ impl Typist {
     /// One row, `ct` → `cơm tấm`.
     fn with_shortcut() -> Self {
         let mut typist = Self::new();
-        typist.state.add_shortcut();
-        typist.state.set_shortcut_trigger(0, "ct".into());
-        typist.state.set_shortcut_expansion(0, "cơm tấm".into());
+        typist.state.insert_shortcut(
+            0,
+            Shortcut {
+                trigger: "ct".into(),
+                expansion: "cơm tấm".into(),
+            },
+        );
         typist
     }
 

@@ -25,6 +25,9 @@
 //! the shadow, the settings, and which app is focused — as a plain struct the
 //! platform owns and can unit-test.
 //!
+//! `shortcut_book` is the gõ tắt table as a window lists, searches and edits it, and
+//! `trial` types into a piece of text the way the hook types into an app.
+//!
 //! `field` composes Vietnamese inside one of Funput's own text fields, which the
 //! hook cannot reach — see [`FieldComposer`].
 //!
@@ -39,7 +42,9 @@ mod key;
 mod layout;
 mod retone;
 mod shell;
+mod shortcut_book;
 mod shortcut_undo;
+mod trial;
 
 pub use access_keys::AccessKeys;
 pub use caret::Caret;
@@ -50,5 +55,7 @@ pub use key::{KeyEvent, KeyKind, Mods, TriggerKey, classify};
 pub use layout::is_foreign_layout;
 pub use retone::{CommittedTail, Removed};
 pub use shell::ShellState;
-pub use shell::shortcuts::{ListedShortcut, ShortcutNote, shortcut_notes};
+pub use shell::shortcuts::{ShortcutNote, shortcut_notes};
+pub use shortcut_book::{History, Line, Shelf, ShortcutBook, Step, fold, locate};
 pub use shortcut_undo::{track_expansion, undo_shortcut};
+pub use trial::Trial;

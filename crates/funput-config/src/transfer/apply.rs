@@ -6,16 +6,11 @@
 //! "no opinion", not "clear it". That rule is what makes importing a partial or
 //! foreign file safe, so each branch below is a plain `if let Some(..)`.
 
-use funput_core::shortcut::check_trigger;
+use crate::settings::{ExtraOnsetLetters, FlipHotkey, Hotkey, Method, Settings, ToneStyle};
 
-use crate::settings::{
-    ExtraOnsetLetters, FlipHotkey, Hotkey, Method, Settings, Shortcut, ToneStyle,
-};
-
-use super::document::{
-    CURRENT_VERSION, ConfigDocument, PortableShortcut, Preferences, WindowsBlock,
-};
+use super::document::{CURRENT_VERSION, ConfigDocument, Preferences, WindowsBlock};
 use super::error::ImportSummary;
+use super::shortcuts::merge_shortcuts;
 
 /// Merge `doc` into `s`, reporting what changed.
 pub fn apply(s: &mut Settings, doc: &ConfigDocument) -> ImportSummary {
@@ -82,30 +77,6 @@ fn apply_preferences(s: &mut Settings, prefs: &Preferences) {
     }
     if let Some(v) = prefs.bracket_vowels {
         s.bracket_vowels = v;
-    }
-}
-
-/// Merge by `trigger`: a matching trigger takes the incoming expansion, a new one
-/// is appended. Existing triggers absent from the file survive. A row whose
-/// trigger can never fire is left out and counted, rather than stored dead.
-fn merge_shortcuts(s: &mut Settings, incoming: &[PortableShortcut], summary: &mut ImportSummary) {
-    for item in incoming {
-        if check_trigger(&item.trigger).is_err() {
-            summary.shortcuts_skipped += 1;
-            continue;
-        }
-        if let Some(existing) = s.shortcuts.iter_mut().find(|sc| sc.trigger == item.trigger) {
-            if existing.expansion != item.expansion {
-                existing.expansion = item.expansion.clone();
-                summary.shortcuts_updated += 1;
-            }
-        } else {
-            s.shortcuts.push(Shortcut {
-                trigger: item.trigger.clone(),
-                expansion: item.expansion.clone(),
-            });
-            summary.shortcuts_added += 1;
-        }
     }
 }
 

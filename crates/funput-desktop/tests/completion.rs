@@ -3,6 +3,7 @@
 //! same for an entry chosen with Up or Down first, and for `#`, `:` and `~`. Driven
 //! through the real `ShellState`, the way the Windows hook drives it.
 
+use funput_config::Shortcut;
 use funput_desktop::{Caret, ShellState, TriggerKey};
 use funput_engine::{Action, KeySource};
 
@@ -25,9 +26,13 @@ impl Chat {
     /// One row, `ct` → `cơm tấm`, expanding on Enter.
     fn with_shortcut_on_enter() -> Self {
         let mut chat = Self::new();
-        chat.state.add_shortcut();
-        chat.state.set_shortcut_trigger(0, "ct".into());
-        chat.state.set_shortcut_expansion(0, "cơm tấm".into());
+        chat.state.insert_shortcut(
+            0,
+            Shortcut {
+                trigger: "ct".into(),
+                expansion: "cơm tấm".into(),
+            },
+        );
         chat.state.set_shortcut_on_enter(true);
         chat
     }

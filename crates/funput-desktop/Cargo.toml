@@ -17,3 +17,10 @@ funput-config = { path = "../funput-config" }
 # `textcase` for bỏ dấu, which the gõ tắt listing sorts by. It is off by default to
 # keep it out of the mobile keyboards; this crate only ships in desktop shells.
 funput-core = { path = "../funput-core", features = ["textcase"] }
+
+[dev-dependencies]
+criterion = { version = "0.8.2", features = ["html_reports"] }
+
+[[bench]]
+name = "shortcuts"
+harness = false

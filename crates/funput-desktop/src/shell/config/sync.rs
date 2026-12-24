@@ -61,7 +61,7 @@ impl ShellState {
     /// Without it, Settings left open saved the VI/EN state and app pins from when
     /// it opened with every option the user changed, so an app pinned to English by
     /// the hotkey came back as Vietnamese. Nothing else is taken: the rest is the
-    /// UI's to edit, including gõ tắt drafts that are deliberately kept off disk.
+    /// UI's to edit.
     pub fn refresh_hook_state(&mut self) {
         if !self.has_settings_on_disk() {
             return;
@@ -79,8 +79,14 @@ impl ShellState {
         if self.settings == loaded {
             return false;
         }
+        let same_rows = self.settings.shortcuts == loaded.shortcuts;
         self.settings = loaded;
-        self.apply_settings();
+        // On the hook's thread, so a flip or an option does not pay for a big table.
+        if same_rows {
+            self.apply_options();
+        } else {
+            self.apply_settings();
+        }
         // The foreign-layout switch may have been the thing that changed, and the
         // layout it applies to has not moved — re-judge it rather than waiting.
         self.redecide_layout();
