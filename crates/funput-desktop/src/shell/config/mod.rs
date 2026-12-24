@@ -21,7 +21,7 @@ impl ShellState {
         self.apply_options();
     }
 
-    /// [`Self::apply_settings`] when the gõ tắt rows are the ones the engine has.
+    /// [`Self::apply_settings`] without the gõ tắt rows.
     fn apply_options(&mut self) {
         self.sync_engine_config();
         self.engine.set_enabled(self.effective_enabled());

@@ -13,6 +13,7 @@
 
 use funput_config::Settings;
 
+use super::push_shortcuts;
 use crate::shell::ShellState;
 
 impl ShellState {
@@ -75,22 +76,28 @@ impl ShellState {
 
     /// Take `loaded` as the settings, pushing it to the engine if it differs.
     /// Returns whether it did.
-    fn adopt(&mut self, loaded: Settings) -> bool {
-        if self.settings == loaded {
-            return false;
-        }
-        let same_rows = self.settings.shortcuts == loaded.shortcuts;
+    ///
+    /// The gõ tắt rows are weighed apart from the rest. A flip should not pay for a big
+    /// table on the hook's thread, and the Settings window saves rows while the user may
+    /// be typing in another app: new rows leave the word at the caret alone, where a new
+    /// option means it was composed under other rules.
+    fn adopt(&mut self, mut loaded: Settings) -> bool {
+        let rows = std::mem::take(&mut loaded.shortcuts);
+        let old_rows = std::mem::take(&mut self.settings.shortcuts);
+        let same_rows = rows == old_rows;
+        let same_options = self.settings == loaded;
         self.settings = loaded;
-        // On the hook's thread, so a flip or an option does not pay for a big table.
-        if same_rows {
-            self.apply_options();
-        } else {
-            self.apply_settings();
+        self.settings.shortcuts = rows;
+        if !same_rows {
+            push_shortcuts(&mut self.engine, &self.settings.shortcuts);
         }
-        // The foreign-layout switch may have been the thing that changed, and the
-        // layout it applies to has not moved — re-judge it rather than waiting.
-        self.redecide_layout();
-        true
+        if !same_options {
+            self.apply_options();
+            // The foreign-layout switch may have been the thing that changed, and the
+            // layout it applies to has not moved, so it is judged again now.
+            self.redecide_layout();
+        }
+        !(same_rows && same_options)
     }
 
     /// Whether there is a file another process may have written. Without one, a

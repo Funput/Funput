@@ -391,6 +391,41 @@ fn refreshing_a_settings_window_takes_only_what_the_hook_writes() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Saving a row in the Settings window reaches the hook while the user may be in the
+/// middle of a word elsewhere. The word goes on, and meets the new table.
+#[test]
+fn a_new_row_arriving_mid_word_leaves_the_word_alone() {
+    let (dir, path) = shared_file("mid-word");
+    let mut settings_window = ShellState::new(Some(path.clone()));
+    settings_window.insert_shortcut(0, row("ct", "cơm tấm"));
+    let mut background = ShellState::new(Some(path.clone()));
+    let mut app = String::new();
+
+    type_into(&mut background, &mut app, "c");
+    settings_window.insert_shortcut(1, row("cta", "chúng ta"));
+    assert!(background.reload_settings());
+    type_into(&mut background, &mut app, "ta ");
+    assert_eq!(app, "chúng ta ");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// An option is another matter: the word was composed under the old one.
+#[test]
+fn a_new_option_arriving_mid_word_ends_the_word() {
+    let (dir, path) = shared_file("mid-word-option");
+    let mut settings_window = ShellState::new(Some(path.clone()));
+    settings_window.insert_shortcut(0, row("ct", "cơm tấm"));
+    let mut background = ShellState::new(Some(path.clone()));
+    let mut app = String::new();
+
+    type_into(&mut background, &mut app, "c");
+    settings_window.set_spell_check(!settings_window.settings().spell_check);
+    assert!(background.reload_settings());
+    type_into(&mut background, &mut app, "t ");
+    assert_eq!(app, "ct ");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 // --- the per-app memory switch ---------------------------------------------
 
 /// Off, the map is history: every app follows the global switch, even one the
