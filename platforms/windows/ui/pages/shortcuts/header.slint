@@ -1,0 +1,143 @@
+// The top of the page: whether gõ tắt is on, and what is done to the table as a whole.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../../kit/look.slint";
+import { KeyButton } from "../../kit/button.slint";
+import { Popover, PopoverLine } from "../../kit/popover.slint";
+import { KeyFace } from "../../kit/keys/face.slint";
+import { KeySlider } from "../../kit/keys/slider.slint";
+import { DataActions } from "../data/state.slint";
+import { Shortcuts } from "state.slint";
+
+component FileLine inherits PopoverLine {
+    Text {
+        accessible-role: none;
+        x: 14px;
+        text: root.label;
+        font-size: 14px;
+        font-weight: 600;
+        color: Look.ink;
+    }
+}
+
+export component ShortcutsHeader inherits HorizontalLayout {
+    // Too narrow for every button to have its name.
+    in property <bool> compact;
+
+    height: 52px;
+    spacing: 9px;
+
+    Text {
+        text: "Gõ tắt";
+        vertical-alignment: center;
+        font-family: "Be Vietnam Pro";
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: Look.ink;
+        accessible-role: text;
+    }
+    Rectangle { width: 5px; }
+    VerticalLayout {
+        alignment: center;
+        KeySlider {
+            width: 116px;
+            height: 44px;
+            radius: 14px;
+            inset: 4px;
+            font-size: 14px;
+            label: "Gõ tắt";
+            options: ["Tắt", "Bật"];
+            flips: true;
+            current: Shortcuts.enabled ? 1 : 0;
+            picked(i) => { Shortcuts.set-enabled(i == 1); }
+        }
+    }
+    Rectangle { horizontal-stretch: 1; }
+    if Shortcuts.can-undo: VerticalLayout {
+        alignment: center;
+        KeyButton {
+            icon: @image-url("../../kit/keys/icons/undo.svg");
+            label: "Hoàn tác";
+            compact: root.compact;
+            clicked => { Shortcuts.undo(); }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        how-button := KeyButton {
+            icon: @image-url("../../kit/keys/icons/tune.svg");
+            label: "Cách bung";
+            compact: root.compact;
+            clicked => { how.show(); }
+        }
+        how := PopupWindow {
+            x: how-button.x + how-button.width - self.width + 18px;
+            y: how-button.y + how-button.height;
+            width: 356px;
+            height: how-panel.height;
+            close-policy: close-on-click-outside;
+            how-panel := Popover {
+                height: Shortcuts.how.length * 58px + 45px;
+                for key[i] in Shortcuts.how: PopoverLine {
+                    height: 56px;
+                    label: key.label + ", " + key.detail;
+                    accessible-checkable: true;
+                    accessible-checked: key.on;
+                    clicked => { Shortcuts.press-how(i); }
+                    KeyFace {
+                        scale: 1.08;
+                        face: key.face;
+                        tint: key.tint;
+                        lit: key.on;
+                        name: key.label;
+                        detail: key.detail;
+                    }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        file-button := KeyButton {
+            icon: @image-url("../../kit/keys/icons/file.svg");
+            label: "Nhập, xuất";
+            compact: root.compact;
+            enabled: !Shortcuts.busy;
+            clicked => { files.show(); }
+        }
+        files := PopupWindow {
+            x: file-button.x + file-button.width - self.width + 18px;
+            y: file-button.y + file-button.height;
+            width: 272px;
+            height: file-panel.height;
+            // Pressing a line opens a dialog of Windows, so the popup makes way for it.
+            close-policy: close-on-click;
+            file-panel := Popover {
+                height: 3 * 46px + 43px;
+                FileLine {
+                    label: "Nhập từ UniKey";
+                    clicked => { DataActions.import-unikey(); }
+                }
+                FileLine {
+                    label: "Nhập cấu hình Funput";
+                    clicked => { DataActions.import-config(); }
+                }
+                FileLine {
+                    label: "Xuất cấu hình Funput";
+                    clicked => { DataActions.export-config(); }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        KeyButton {
+            icon: @image-url("../../kit/keys/icons/plus.svg");
+            label: "Thêm";
+            lit: true;
+            enabled: !Shortcuts.busy;
+            clicked => { Shortcuts.add(); }
+        }
+    }
+}

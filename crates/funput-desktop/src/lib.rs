@@ -48,7 +48,7 @@ mod trial;
 
 pub use access_keys::AccessKeys;
 pub use caret::Caret;
-pub use field::{FieldComposer, FieldEdit, FieldView};
+pub use field::{Change, FieldComposer, FieldEdit, FieldUndo, FieldView};
 pub use funput_engine::{ImeResult, KeySource};
 pub use inject::{InjectPlan, plan_inject};
 pub use key::{KeyEvent, KeyKind, Mods, TriggerKey, classify};

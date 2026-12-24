@@ -12,11 +12,13 @@
 //! expect, and the model is rebuilt from what the field really holds.
 
 mod sync;
+mod undo;
 mod view;
 
 use funput_config::Settings;
 use funput_engine::Engine;
 
+pub use undo::{Change, FieldUndo};
 pub use view::FieldView;
 use view::is_text;
 

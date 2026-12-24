@@ -1,133 +1,56 @@
-// Settings → "Gõ tắt": manage text-expansion shortcuts.
+// Settings → "Gõ tắt": the table on the left, the row being read or edited on the right.
+// It takes the whole page and grows with the window.
 
-import { Theme, PageHeader, Section, Row, AccentSwitch, PrimaryButton, ShortcutEntry } from "../../theme/mod.slint";
-import { ShortcutRow } from "row.slint";
+import { ShortcutsHeader } from "header.slint";
+import { ShortcutList } from "list/list.slint";
+import { ShortcutEditor } from "editor/editor.slint";
+import { Shortcuts } from "state.slint";
 
-export component ShortcutsPage inherits VerticalLayout {
-    in property <[ShortcutEntry]> shortcuts;
-    in property <bool> can-add: true;
-    in-out property <bool> shortcuts-enabled;
-    in-out property <bool> shortcut-smart-case;
-    in-out property <bool> shortcuts-in-english;
-    in-out property <bool> shortcut-on-enter;
-    in-out property <bool> shortcut-on-tab;
-    callback add-shortcut();
-    callback remove-shortcut(int);
-    callback edit-trigger(int, string);
-    callback edit-expansion(int, string);
-    callback set-shortcuts-enabled(bool);
-    callback set-shortcut-smart-case(bool);
-    callback set-shortcuts-in-english(bool);
-    callback set-shortcut-on-enter(bool);
-    callback set-shortcut-on-tab(bool);
+export component ShortcutsPage inherits FocusScope {
+    init => { Shortcuts.shown(); }
 
-    spacing: Theme.sp-lg;
-    width: 100%;
-    alignment: start;
-
-    PageHeader {
-        title: "Gõ tắt";
-        // The example only holds while smart case is on; with it off the page
-        // would otherwise promise matching that no longer happens.
-        subtitle: root.shortcut-smart-case
-            ? "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu, tự nhận diện hoa/thường: vn → việt nam, Vn → Việt nam, VN → VIỆT NAM."
-            : "Bung chữ tắt khi gõ khoảng trắng hoặc dấu câu. Đang tắt nhận diện hoa/thường: chỉ đúng chữ tắt đã lưu mới bung và nội dung giữ nguyên.";
+    capture-key-pressed(event) => {
+        if !event.modifiers.control || event.modifiers.alt || event.modifiers.shift {
+            return reject;
+        }
+        if event.text == "f" || event.text == "\u{6}" {
+            list.find();
+            return accept;
+        }
+        if event.text == "n" || event.text == "\u{e}" {
+            Shortcuts.add();
+            return accept;
+        }
+        return reject;
+    }
+    // Only reached when no text field took it to undo its own text.
+    key-pressed(event) => {
+        if event.modifiers.control && (event.text == "z" || event.text == "\u{1a}") {
+            Shortcuts.undo();
+            return accept;
+        }
+        return reject;
     }
 
-    Section {
-        Row {
-            // The page's own mark in the dock, so the switch reads as governing the
-            // whole feature rather than one option among several.
-            icon: @image-url("../../icons/nav/primary/shortcut.svg");
-            title: "Bật gõ tắt";
-            subtitle: "Tắt để tạm gõ nguyên chữ tắt, bảng bên dưới vẫn giữ nguyên.";
-            AccentSwitch {
-                checked <=> root.shortcuts-enabled;
-                toggled => { root.set-shortcuts-enabled(root.shortcuts-enabled); }
-            }
-        }
-        Rectangle { height: 1px; background: Theme.divider; }
-        Row {
-            icon: @image-url("../../icons/row/case.svg");
-            title: "Tự nhận diện hoa/thường";
-            subtitle: "Gõ vn, Vn hay VN đều bung và nội dung tự viết hoa theo. Tắt thì chỉ khớp đúng chuỗi tắt đã lưu.";
-            // Deliberately not gated on shortcuts-enabled: macOS leaves it live,
-            // and the two platforms must read the same.
-            AccentSwitch {
-                checked <=> root.shortcut-smart-case;
-                toggled => { root.set-shortcut-smart-case(root.shortcut-smart-case); }
-            }
-        }
-        Rectangle { height: 1px; background: Theme.divider; }
-        Row {
-            // The VI/EN mark: this row is about the other mode, not about gõ tắt.
-            icon: @image-url("../../icons/nav/primary/switch.svg");
-            title: "Gõ tắt cả khi ở chế độ tiếng Anh";
-            subtitle: "Chữ tắt vẫn bung khi đang tắt tiếng Việt: chỉ bung chữ tắt, không bỏ dấu. Không áp dụng khi tiếng Việt bị tạm tắt vì bàn phím ngoại.";
-            AccentSwitch {
-                checked <=> root.shortcuts-in-english;
-                toggled => { root.set-shortcuts-in-english(root.shortcuts-in-english); }
-            }
-        }
-        Rectangle { height: 1px; background: Theme.divider; }
-        Row {
-            icon: @image-url("../../icons/row/enter.svg");
-            title: "Bung gõ tắt khi bấm Enter";
-            subtitle: "Bung xong, Enter vẫn xuống dòng hoặc gửi tin như thường. Không hoàn tác được bằng Backspace, vì tin có thể đã gửi.";
-            AccentSwitch {
-                checked <=> root.shortcut-on-enter;
-                toggled => { root.set-shortcut-on-enter(root.shortcut-on-enter); }
-            }
-        }
-        Rectangle { height: 1px; background: Theme.divider; }
-        Row {
-            icon: @image-url("../../icons/row/tab.svg");
-            title: "Bung gõ tắt khi bấm Tab";
-            subtitle: "Bung xong, Tab vẫn chuyển ô hoặc thụt dòng như thường. Shift+Tab không bung.";
-            AccentSwitch {
-                checked <=> root.shortcut-on-tab;
-                toggled => { root.set-shortcut-on-tab(root.shortcut-on-tab); }
-            }
-        }
-    }
+    VerticalLayout {
+        padding-top: 6px;
+        padding-left: 4px;
+        padding-right: 26px;
+        padding-bottom: 20px;
+        spacing: 12px;
 
-    Section {
+        ShortcutsHeader {
+            compact: root.width < 840px;
+        }
         HorizontalLayout {
-            spacing: Theme.sp-md;
-            VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 18px;
+            list := ShortcutList {
+                width: clamp(root.width * 0.41, 300px, 560px);
+            }
+            ShortcutEditor {
                 horizontal-stretch: 1;
-                alignment: center;
-                Text {
-                    text: root.shortcuts.length == 0
-                        ? "Chưa có mục nào"
-                        : "\{root.shortcuts.length} mục";
-                    font-size: 13px;
-                    font-weight: 600;
-                    color: Theme.subtle;
-                }
             }
-            PrimaryButton {
-                text: "Thêm";
-                enabled: root.can-add;
-                clicked => { root.add-shortcut(); }
-            }
-        }
-
-        if root.shortcuts.length == 0: Text {
-            text: "Chưa có gõ tắt. Bấm Thêm để tạo.";
-            font-size: 13px;
-            color: Theme.subtle;
-            wrap: word-wrap;
-        }
-
-        for entry in root.shortcuts: ShortcutRow {
-            trigger: entry.trigger;
-            expansion: entry.expansion;
-            error: entry.error;
-            warning: entry.warning;
-            edit-trigger(t) => { root.edit-trigger(entry.index, t); }
-            edit-expansion(t) => { root.edit-expansion(entry.index, t); }
-            remove => { root.remove-shortcut(entry.index); }
         }
     }
 }

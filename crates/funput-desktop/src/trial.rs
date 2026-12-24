@@ -7,7 +7,7 @@
 use funput_config::Settings;
 use funput_engine::KeySource;
 
-use crate::{ShellState, plan_inject};
+use crate::{ShellState, TriggerKey, plan_inject};
 
 /// A text typed only at its end, starting empty.
 pub struct Trial {
@@ -48,6 +48,14 @@ impl Trial {
         }
     }
 
+    /// Enter: a line break, after whatever it expands.
+    pub fn enter(&mut self) {
+        if let Some(expansion) = self.shell.trigger_key(TriggerKey::Enter) {
+            self.replace_end(expansion.backspace, &expansion.output);
+        }
+        self.text.push('\n');
+    }
+
     pub fn text(&self) -> &str {
         &self.text
     }
@@ -84,6 +92,17 @@ mod tests {
         assert_eq!(trial.text(), "Chuyển khoản\nngân hàng ");
         trial.backspace();
         assert_eq!(trial.text(), "Ck ");
+    }
+
+    #[test]
+    fn enter_breaks_the_line_and_expands_when_it_is_told_to() {
+        for (on, text) in [(false, "ck\n"), (true, "chuyển khoản\nngân hàng\n")] {
+            let mut trial = trial();
+            trial.shell.set_shortcut_on_enter(on);
+            "ck".chars().for_each(|c| trial.key(c));
+            trial.enter();
+            assert_eq!(trial.text(), text);
+        }
     }
 
     #[test]

@@ -1,0 +1,112 @@
+// A bare text field that composes Vietnamese via the Compose global, at the caret. The
+// frame around it, and how many lines it has, are up to whoever uses it.
+//
+// The caret and anchor offsets are TextInput properties Slint marks internal; they
+// exist in the pinned 1.17.1. Re-check them when upgrading Slint. So is its own undo,
+// which must never run: it replays edits by position, and composing moves them.
+
+import { Compose, FieldEdit } from "compose.slint";
+
+export component ComposingText inherits TextInput {
+    // The user changed the text; `text` says to what.
+    callback changed-text();
+    // A key that types nothing (an arrow, Enter, Escape), before the field has its go.
+    callback other-key(KeyEvent) -> EventResult;
+    callback left-field();
+    out property <bool> has-selection: self.cursor-position-byte-offset != self.anchor-position-byte-offset;
+
+    public function cut-text() {
+        Compose.changing(self.text, self.cursor-position-byte-offset);
+        self.cut();
+        root.changed-text();
+    }
+    public function paste-text() {
+        Compose.changing(self.text, self.cursor-position-byte-offset);
+        self.paste();
+        let clean = Compose.pasted(self.text, self.cursor-position-byte-offset);
+        if clean.accepted {
+            root.show(clean);
+        } else {
+            root.changed-text();
+        }
+    }
+    // Put `edit` in the field, caret where it says.
+    function show(edit: FieldEdit) {
+        if !edit.accepted {
+            return;
+        }
+        self.text = edit.text;
+        self.set-selection-offsets(edit.cursor, edit.cursor);
+        root.changed-text();
+    }
+
+    changed has-focus => {
+        if self.has-focus {
+            Compose.focused();
+        } else {
+            root.left-field();
+        }
+    }
+    edited => { root.changed-text(); }
+    key-pressed(event) => {
+        if event.modifiers.control && !event.modifiers.alt {
+            if event.text == "a" || event.text == "\u{1}" {
+                self.select-all();
+                return accept;
+            }
+            if event.text == "c" || event.text == "\u{3}" {
+                self.copy();
+                return accept;
+            }
+            if event.text == "x" || event.text == "\u{18}" {
+                self.cut-text();
+                return accept;
+            }
+            if event.text == "v" || event.text == "\u{16}" {
+                self.paste-text();
+                return accept;
+            }
+            if event.text == "y" || event.text == "\u{19}" || event.text == "Z"
+                || (event.modifiers.shift && (event.text == "z" || event.text == "\u{1a}")) {
+                self.show(Compose.redo(self.text, self.cursor-position-byte-offset));
+                return accept;
+            }
+            if event.text == "z" || event.text == "\u{1a}" {
+                self.show(Compose.undo(self.text, self.cursor-position-byte-offset));
+                return accept;
+            }
+            // Ctrl+Backspace and Ctrl+Delete take a word away.
+            if event.text == Key.Backspace || event.text == Key.Delete {
+                Compose.changing(self.text, self.cursor-position-byte-offset);
+            } else {
+                Compose.moved();
+            }
+            return root.other-key(event);
+        }
+        if event.modifiers.alt || event.modifiers.meta {
+            return reject;
+        }
+        if event.text == Key.Backspace {
+            self.show(Compose.backspace(self.text, self.cursor-position-byte-offset, self.anchor-position-byte-offset));
+            return accept;
+        }
+        if event.text == Key.Delete || event.text == Key.Return {
+            Compose.changing(self.text, self.cursor-position-byte-offset);
+            return root.other-key(event);
+        }
+        if event.text == Key.LeftArrow || event.text == Key.RightArrow
+            || event.text == Key.UpArrow || event.text == Key.DownArrow
+            || event.text == Key.Home || event.text == Key.End
+            || event.text == Key.PageUp || event.text == Key.PageDown
+            || event.text == Key.Tab || event.text == Key.Backtab || event.text == Key.Escape {
+            Compose.moved();
+            return root.other-key(event);
+        }
+        let edit = Compose.key(self.text, self.cursor-position-byte-offset, self.anchor-position-byte-offset, event.text);
+        if !edit.accepted {
+            return reject;
+        }
+        self.show(edit);
+        return accept;
+    }
+}

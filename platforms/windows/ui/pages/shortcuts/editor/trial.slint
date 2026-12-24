@@ -1,0 +1,76 @@
+// Trying the trigger out without leaving the page. Rust runs the engine the keyboard
+// uses, and hands back what an app would show.
+
+import { Look } from "../../../kit/look.slint";
+import { Well } from "../well.slint";
+import { Shortcuts } from "../state.slint";
+
+export component TrialField inherits Well {
+    // Four lines at most; a longer passage shows its end, where typing goes on.
+    height: min(shown.preferred-height, 4 * 21px) + 28px;
+    focused: keys.has-focus;
+    animate height { duration: Look.quick; }
+
+    label := HorizontalLayout {
+        x: 14px;
+        y: 0px;
+        width: 84px;
+        height: 48px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                accessible-role: none;
+                width: 16px;
+                height: 15px;
+                source: @image-url("../../../kit/keys/icons/try.svg");
+                colorize: Look.muted;
+            }
+        }
+        Text {
+            accessible-role: none;
+            text: "Gõ thử";
+            vertical-alignment: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: Look.muted;
+        }
+    }
+    keys := FocusScope {
+        x: 104px;
+        y: 14px;
+        width: parent.width - 118px;
+        height: parent.height - 28px;
+        accessible-role: text-input;
+        accessible-label: "Gõ thử";
+        accessible-value: Shortcuts.trial;
+        key-pressed(event) => {
+            if event.modifiers.control || event.modifiers.alt || event.modifiers.meta
+                || event.text == Key.Tab || event.text == Key.Escape {
+                return reject;
+            }
+            Shortcuts.try-key(event.text);
+            return accept;
+        }
+        Rectangle {
+            clip: true;
+            shown := Text {
+                accessible-role: none;
+                y: parent.height - self.height;
+                width: parent.width;
+                height: self.preferred-height;
+                // The bar is the caret; nothing is typed anywhere but at the end.
+                text: Shortcuts.trial == "" && !keys.has-focus
+                    ? (Shortcuts.trigger == "" ? "Gõ chữ tắt rồi bấm phím cách" : "Gõ " + Shortcuts.trigger + " rồi bấm phím cách")
+                    : Shortcuts.trial + (keys.has-focus ? "|" : "");
+                wrap: word-wrap;
+                font-size: 15px;
+                color: Shortcuts.trial == "" && !keys.has-focus ? Look.muted : Look.ink;
+            }
+        }
+    }
+    TouchArea {
+        mouse-cursor: text;
+        clicked => { keys.focus(); }
+    }
+}

@@ -1,0 +1,46 @@
+// The list while a file is being read: blank keys with a light passing over them. Most
+// files are read before it shows, so that a quick one does not flicker.
+
+import { Look } from "../../../kit/look.slint";
+
+export component LoadingLines inherits Rectangle {
+    in property <length> line-h;
+    private property <bool> late;
+
+    Timer {
+        interval: 150ms;
+        running: !root.late;
+        triggered => { root.late = true; }
+    }
+    background: Look.base;
+    opacity: root.late ? 1 : 0;
+    accessible-role: progress-indicator;
+    accessible-label: "Đang đọc tệp";
+    clip: true;
+
+    for width-of-text[i] in [0.8, 0.5, 0.65, 0.9, 0.45, 0.7, 0.85, 0.55, 0.75, 0.6, 0.8, 0.5]: Rectangle {
+        y: i * root.line-h;
+        height: root.line-h;
+        Rectangle {
+            x: 12px;
+            y: 8px;
+            width: 44px + mod(i, 3) * 23px;
+            height: 24px;
+            border-radius: 7px;
+            background: Look.unlit;
+        }
+        Rectangle {
+            x: 126px;
+            y: 13px;
+            width: (parent.width - 150px) * width-of-text;
+            height: 14px;
+            border-radius: 7px;
+            background: Look.unlit;
+        }
+    }
+    if Look.motion && root.late: Rectangle {
+        width: parent.width * 0.5;
+        x: -self.width + (parent.width + self.width) * mod(animation-tick(), 1.4s) / 1.4s;
+        background: @linear-gradient(90deg, transparent, Look.found, transparent);
+    }
+}

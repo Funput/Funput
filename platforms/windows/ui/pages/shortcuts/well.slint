@@ -1,0 +1,29 @@
+// The groove a text field sits in, the same one the sliders run in.
+
+import { Look } from "../../kit/look.slint";
+
+export component Well inherits Rectangle {
+    in property <bool> focused;
+    in property <length> radius: 16px;
+
+    Rectangle {
+        y: 1px;
+        border-radius: root.radius;
+        background: Look.shine;
+        opacity: 0.6;
+    }
+    Rectangle {
+        border-radius: root.radius;
+        background: Look.panel;
+    }
+    Rectangle {
+        border-radius: root.radius;
+        border-width: root.focused ? 2px : 0px;
+        border-color: Look.accent;
+        background: Look.well;
+        inner-shadow-offset-y: 2px;
+        inner-shadow-blur: 5px;
+        inner-shadow-color: Look.well-shade;
+    }
+    @children
+}

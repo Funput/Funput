@@ -28,7 +28,11 @@ pub fn locate(text: &str, query: &str) -> Option<Range<usize>> {
     let mut origin = Vec::with_capacity(text.len());
     let mut buffer = [0; 4];
     for (at, c) in text.char_indices() {
-        folded.push_str(&fold(c.encode_utf8(&mut buffer)));
+        if c.is_ascii() {
+            folded.extend(fold_char(c)); // most of any text, and nothing to look up
+        } else {
+            folded.push_str(&fold(c.encode_utf8(&mut buffer)));
+        }
         origin.resize(folded.len(), at);
     }
     let start = folded.find(query)?;

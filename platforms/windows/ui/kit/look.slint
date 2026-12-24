@@ -21,6 +21,16 @@ export global Look {
     out property <color> hover: #8f8ea030;
     // A quick setting that is off, behind its icon.
     out property <color> unlit: #8f8ea024;
+    // On something filled with a tint: letters and line pictures.
+    out property <color> on-tint: Theme.dark ? #1d1126 : #ffffff;
+    // The one colour that asks to be looked at.
+    out property <color> warning: Theme.dark ? #ffb36b : #b4500a;
+    // What a search found, marked in the text.
+    out property <color> found: Theme.dark ? #b487ff52 : #7a22f02e;
+    // A name of ours on the background: headings, and the text caret.
+    out property <color> accent: Theme.dark ? #d3b4ff : #7a22f0;
+    // A panel lying over the page.
+    out property <color> sheet: Theme.dark ? #1a1922 : #ffffff;
 
     // Keycap: a lit face standing on two darker steps.
     out property <brush> face: Theme.dark

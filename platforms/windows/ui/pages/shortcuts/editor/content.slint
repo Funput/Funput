@@ -1,0 +1,92 @@
+// What the trigger expands to: as many lines as it takes.
+
+import { ScrollView } from "std-widgets.slint";
+import { Look } from "../../../kit/look.slint";
+import { ComposingText } from "../../../overlays/composing_text.slint";
+import { Well } from "../well.slint";
+import { Shortcuts } from "../state.slint";
+
+export component ContentField inherits Well {
+    private property <length> line-h: 24px;
+    private property <int> open: Shortcuts.open;
+    // A row starts at its first line, wherever the one before was scrolled to.
+    changed open => { view.viewport-y = 0px; }
+
+    public function take-focus() {
+        field.focus();
+    }
+
+    min-height: 80px;
+    focused: field.has-focus;
+
+    ContextMenuArea {
+        Menu {
+            MenuItem {
+                title: "Cắt";
+                enabled: field.has-selection;
+                activated => { field.cut-text(); }
+            }
+            MenuItem {
+                title: "Sao chép";
+                enabled: field.has-selection;
+                activated => { field.copy(); }
+            }
+            MenuItem {
+                title: "Dán";
+                activated => { field.paste-text(); }
+            }
+            MenuItem {
+                title: "Chọn tất cả";
+                activated => { field.select-all(); }
+            }
+        }
+        view := ScrollView {
+            x: 18px;
+            y: 14px;
+            width: parent.width - 24px;
+            height: parent.height - 28px;
+            viewport-width: self.visible-width - 14px;
+            viewport-height: max(self.visible-height, field.preferred-height);
+
+            field := ComposingText {
+                width: view.viewport-width;
+                height: view.viewport-height;
+                single-line: false;
+                wrap: word-wrap;
+                font-size: 15.5px;
+                color: Look.ink;
+                page-height: view.visible-height;
+                text <=> Shortcuts.content;
+                accessible-role: text-input;
+                accessible-label: "Nội dung";
+                changed-text => { Shortcuts.edited(); }
+                left-field => { Shortcuts.settle(); }
+                other-key(event) => {
+                    if event.modifiers.control && event.text == Key.Return {
+                        Shortcuts.save();
+                        return accept;
+                    }
+                    return reject;
+                }
+                // Keep the caret in view.
+                cursor-position-changed(at) => {
+                    if at.y + view.viewport-y < 0px {
+                        view.viewport-y = -at.y;
+                    } else if at.y + root.line-h + view.viewport-y > view.visible-height {
+                        view.viewport-y = view.visible-height - at.y - root.line-h;
+                    }
+                }
+            }
+        }
+    }
+    if Shortcuts.content == "": Text {
+        accessible-role: none;
+        x: view.x;
+        y: view.y;
+        width: view.width - 14px;
+        text: "Nội dung sẽ bung ra, xuống dòng thoải mái";
+        wrap: word-wrap;
+        font-size: 15.5px;
+        color: Look.muted;
+    }
+}

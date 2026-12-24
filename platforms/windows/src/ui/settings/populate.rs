@@ -4,7 +4,7 @@ use slint::ComponentHandle;
 
 use super::{callbacks, overview};
 use crate::shared::packaged::{self, STORE_UPDATE_MESSAGE};
-use crate::shared::{commands, shell};
+use crate::shared::shell;
 use crate::ui::{models, recorder};
 use crate::{About, SettingsWindow};
 use funput_config::Settings;
@@ -17,13 +17,6 @@ pub(super) fn populate(window: &SettingsWindow) {
     show_hotkeys(window, &settings);
     window.set_ctrl_seals_word(settings.ctrl_seals_word);
     callbacks::show_extra_onsets(window, settings.extra_onsets);
-    window.set_shortcuts(models::shortcuts(shell::listed_shortcuts()));
-    window.set_shortcuts_enabled(settings.shortcuts_enabled);
-    window.set_shortcut_smart_case(settings.shortcut_smart_case);
-    window.set_shortcuts_in_english(settings.shortcuts_in_english);
-    window.set_shortcut_on_enter(settings.shortcut_on_enter);
-    window.set_shortcut_on_tab(settings.shortcut_on_tab);
-    window.set_can_add_shortcut(commands::can_add_shortcut());
     window
         .global::<About>()
         .set_version(env!("CARGO_PKG_VERSION").into());

@@ -1,0 +1,109 @@
+// The right half of the page: one row, with room for a long passage.
+
+import { Look } from "../../../kit/look.slint";
+import { IconButton, KeyButton } from "../../../kit/button.slint";
+import { TriggerField } from "trigger.slint";
+import { ContentField } from "content.slint";
+import { TrialField } from "trial.slint";
+import { EditorState, Shortcuts } from "../state.slint";
+
+/// Why the row is not saved, or what is worth knowing about it.
+component Note inherits Rectangle {
+    height: words.preferred-height + 20px;
+    border-radius: 12px;
+    background: Look.warning.with-alpha(15%);
+    accessible-role: text;
+    accessible-label: Shortcuts.note;
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                accessible-role: none;
+                width: 20px;
+                height: 18.75px;
+                source: @image-url("../../../kit/keys/icons/warning.svg");
+                colorize: Look.warning;
+            }
+        }
+        words := Text {
+            accessible-role: none;
+            horizontal-stretch: 1;
+            text: Shortcuts.note;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: Look.warning;
+        }
+        if Shortcuts.twin >= 0: VerticalLayout {
+            alignment: center;
+            KeyButton {
+                height: 32px;
+                label: "Mở mục đó";
+                clicked => { Shortcuts.open-row(Shortcuts.twin); }
+            }
+        }
+    }
+}
+
+export component ShortcutEditor inherits VerticalLayout {
+    private property <bool> draft:
+        Shortcuts.editor == EditorState.draft || Shortcuts.editor == EditorState.draft-ready;
+
+    spacing: 12px;
+    HorizontalLayout {
+        height: 58px;
+        spacing: 10px;
+        TriggerField {
+            horizontal-stretch: 1;
+            done => { content.take-focus(); }
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                width: 40px;
+                height: 40px;
+                icon: draft ? @image-url("../../../kit/keys/icons/close.svg") : @image-url("../../../kit/keys/icons/trash.svg");
+                icon-width: 20px;
+                icon-height: 18.75px;
+                label: draft ? "Bỏ mục mới" : "Xóa mục này";
+                clicked => { Shortcuts.remove(); }
+            }
+        }
+    }
+    if Shortcuts.note != "": Note { }
+    content := ContentField {
+        vertical-stretch: 1;
+    }
+    HorizontalLayout {
+        height: draft ? 42px : 22px;
+        padding-left: 4px;
+        Text {
+            text: Shortcuts.size;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            font-size: 13px;
+            color: Look.muted;
+        }
+        if draft: KeyButton {
+            label: "Lưu";
+            lit: true;
+            enabled: Shortcuts.editor == EditorState.draft-ready;
+            clicked => { Shortcuts.save(); }
+        }
+        if !draft: Text {
+            text: Shortcuts.editor == EditorState.saved ? "Đã lưu"
+                : Shortcuts.editor == EditorState.saving ? "Đang lưu"
+                : "Chưa lưu";
+            vertical-alignment: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: Shortcuts.editor == EditorState.blocked ? Look.warning : Look.muted;
+        }
+    }
+    TrialField { }
+}

@@ -3,10 +3,11 @@
 mod callbacks;
 mod overview;
 mod populate;
+mod shortcuts;
 
 use std::cell::RefCell;
 
-use slint::{ComponentHandle, Weak};
+use slint::{CloseRequestResponse, ComponentHandle, Weak};
 
 use crate::shared::commands;
 use crate::shared::packaged;
@@ -32,6 +33,13 @@ pub(super) fn open() {
     window.global::<Look>().set_motion(common::look::motion());
     populate(&window);
     callbacks::wire(&window);
+    let weak = window.as_weak();
+    window.window().on_close_requested(move || {
+        if let Some(window) = weak.upgrade() {
+            shortcuts::settle(&window);
+        }
+        CloseRequestResponse::HideWindow
+    });
     let _ = window.show();
     common::look::tint_caption(&window);
     common::center_on_open(&window);

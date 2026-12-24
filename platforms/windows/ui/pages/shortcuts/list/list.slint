@@ -1,0 +1,97 @@
+// The left half of the page: every row of the table, a letter at a time. Only the lines
+// on screen exist, however many rows there are.
+
+import { ListView } from "std-widgets.slint";
+import { Look } from "../../../kit/look.slint";
+import { ShortcutListLine } from "row.slint";
+import { LetterRail } from "rail.slint";
+import { FindField, ShelfPicker } from "find.slint";
+import { LoadingLines } from "loading.slint";
+import { Shortcuts } from "../state.slint";
+
+export component ShortcutList inherits VerticalLayout {
+    public function find() {
+        find-field.take-focus();
+    }
+    private property <length> line-h: 40px;
+
+    spacing: 10px;
+    find-field := FindField { }
+    ShelfPicker { }
+    HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 4px;
+
+        keys := FocusScope {
+            horizontal-stretch: 1;
+            key-pressed(event) => {
+                let page = max(1, floor(view.visible-height / root.line-h) - 1);
+                let step = event.text == Key.DownArrow ? 1
+                    : event.text == Key.UpArrow ? -1
+                    : event.text == Key.PageDown ? page
+                    : event.text == Key.PageUp ? -page
+                    : event.text == Key.Home ? -Shortcuts.lines.length
+                    : event.text == Key.End ? Shortcuts.lines.length
+                    : 0;
+                if step == 0 {
+                    return reject;
+                }
+                Shortcuts.move(step);
+                return accept;
+            }
+
+            view := ListView {
+                // A line further down than the end would show nothing below it.
+                private property <length> lowest: min(0px, self.visible-height - Shortcuts.lines.length * root.line-h);
+                private property <int> reveal: Shortcuts.reveal;
+                function show-from(line: int) {
+                    self.viewport-y = clamp(-line * root.line-h, self.lowest, 0px);
+                }
+                public function go-to(line: int) {
+                    self.show-from(line);
+                }
+                changed reveal => {
+                    let top = Shortcuts.reveal-line * root.line-h;
+                    if top + self.viewport-y < root.line-h {
+                        self.show-from(Shortcuts.reveal-line - 1);
+                    } else if top + root.line-h + self.viewport-y > self.visible-height {
+                        self.viewport-y = max(self.lowest, self.visible-height - top - 2 * root.line-h);
+                    }
+                }
+                width: 100%;
+                height: 100%;
+                for line in Shortcuts.lines: ShortcutListLine {
+                    width: view.visible-width - 14px;
+                    height: root.line-h;
+                    line: line;
+                    open: line.index == Shortcuts.open;
+                    clicked => {
+                        keys.focus();
+                        Shortcuts.open-row(line.index);
+                    }
+                }
+            }
+            if Shortcuts.lines.length == 0 && !Shortcuts.busy: Text {
+                x: 12px;
+                y: 14px;
+                width: parent.width - 24px;
+                text: Shortcuts.query != "" ? "Không có mục nào khớp."
+                    : Shortcuts.shelf == 1 ? "Chưa có đoạn nào dài."
+                    : Shortcuts.shelf == 2 ? "Mọi mục đều bung được."
+                    : "Chưa có mục nào. Gõ chữ tắt và nội dung ở bên phải rồi bấm Lưu.";
+                wrap: word-wrap;
+                font-size: 14px;
+                color: Look.muted;
+            }
+            if Shortcuts.busy: LoadingLines {
+                line-h: root.line-h;
+            }
+        }
+        if Shortcuts.letters.length > 1: LetterRail {
+            width: 24px;
+            letters: Shortcuts.letters;
+            top-line: round(-view.viewport-y / root.line-h);
+            go-to(line) => { view.go-to(line); }
+        }
+    }
+}

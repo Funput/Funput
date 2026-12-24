@@ -15,7 +15,7 @@ use funput_config::transfer;
 
 use message::{import_body, shown_path, unikey_body};
 
-use super::super::populate;
+use super::super::{populate, shortcuts};
 
 pub(super) fn wire(window: &SettingsWindow) {
     let page = window.global::<DataActions>();
@@ -32,6 +32,7 @@ pub(super) fn wire(window: &SettingsWindow) {
         let Some(window) = weak.upgrade() else {
             return;
         };
+        shortcuts::settle(&window);
         match commands::export_config(&path) {
             Ok(()) => notice(&window, "Đã xuất cấu hình", &shown_path(&path), false),
             Err(err) => notice(&window, "Không xuất được cấu hình", &err.to_string(), true),
@@ -46,17 +47,17 @@ pub(super) fn wire(window: &SettingsWindow) {
         else {
             return;
         };
-        let result = commands::import_config(&path);
         let Some(window) = weak.upgrade() else {
             return;
         };
-        match result {
-            Ok(summary) => {
-                populate(&window);
-                notice(&window, "Đã nhập cấu hình", &import_body(&summary), false);
-            }
-            Err(err) => notice(&window, "Không nhập được cấu hình", &err.to_string(), true),
-        }
+        import(
+            &window,
+            move || commands::import_config(&path),
+            |window, result| match result {
+                Ok(summary) => notice(window, "Đã nhập cấu hình", &import_body(&summary), false),
+                Err(err) => notice(window, "Không nhập được cấu hình", &err.to_string(), true),
+            },
+        );
     });
 
     // Opening the tool closes this window: one UI child at a time, which is the rule
@@ -76,27 +77,46 @@ pub(super) fn wire(window: &SettingsWindow) {
         else {
             return;
         };
-        let result = commands::import_unikey_macros(&path);
         let Some(window) = weak.upgrade() else {
             return;
         };
-        match result {
-            Ok((summary, charset)) => {
-                populate(&window);
-                notice(
-                    &window,
-                    "Đã nhập từ UniKey",
-                    &unikey_body(&summary, charset),
-                    false,
-                );
-            }
-            Err(err) => notice(
-                &window,
-                "Không nhập được bảng gõ tắt",
-                &err.to_string(),
-                true,
-            ),
-        }
+        import(
+            &window,
+            move || commands::import_unikey_macros(&path),
+            |window, result| match result {
+                Ok((summary, charset)) => {
+                    let body = unikey_body(&summary, charset);
+                    notice(window, "Đã nhập từ UniKey", &body, false);
+                }
+                Err(err) => {
+                    notice(
+                        window,
+                        "Không nhập được bảng gõ tắt",
+                        &err.to_string(),
+                        true,
+                    );
+                }
+            },
+        );
+    });
+}
+
+/// Run `read`, which merges a file into the settings, off the thread that draws: a big
+/// table takes a while. `tell` reports what came of it.
+fn import<T: Send + 'static>(
+    window: &SettingsWindow,
+    read: impl FnOnce() -> T + Send + 'static,
+    tell: impl FnOnce(&SettingsWindow, T) + Send + 'static,
+) {
+    let before = shortcuts::importing(window);
+    let weak = window.as_weak();
+    std::thread::spawn(move || {
+        let result = read();
+        let _ = weak.upgrade_in_event_loop(move |window| {
+            populate(&window);
+            shortcuts::imported(&window, before);
+            tell(&window, result);
+        });
     });
 }
 
