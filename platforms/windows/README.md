@@ -38,6 +38,15 @@
   <sub>Cửa sổ Cài đặt, trang Tổng quan: EN / VI, Telex / Telex+ / VNI và các phím bật tắt nhanh. Phóng to được.</sub>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-shortcuts.png">
+    <img src="../../assets/screenshot/windows-shortcuts-light.png" width="640" alt="Trang Gõ tắt của Funput trên Windows">
+  </picture>
+  <br>
+  <sub>Trang Gõ tắt: tìm và nhảy theo chữ cái ở bên trái, soạn và gõ thử ở bên phải.</sub>
+</p>
+
 ## Tính năng
 
 | | |
