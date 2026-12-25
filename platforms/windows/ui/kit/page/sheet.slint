@@ -1,18 +1,25 @@
 // A panel over the whole window, for something to be read before going on.
 
+import { ScrollView } from "std-widgets.slint";
 import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../look.slint";
 import { PushKey } from "../parts/art_key.slint";
 
 /// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
 /// The caller puts it last in the window and shows it with an `if`. Its children go
-/// between the title and the button.
+/// between the title and the button, one under another. In a window too low for them,
+/// those that can shrink do; what still does not fit scrolls, by wheel and by keys.
 export component Sheet inherits Rectangle {
     in property <string> title;
     in property <color> title-color: Look.ink;
     in property <string> close-label: "Đóng";
     in property <length> panel-width: 400px;
     callback closed();
+    /// Any other key, for a child that scrolls by itself.
+    callback key-typed(string);
+
+    // The scroll bar runs in the panel's right padding, clear of the text.
+    private property <length> bar-w: 14px;
 
     background: Look.scrim;
     accessible-role: groupbox;
@@ -28,8 +35,18 @@ export component Sheet inherits Rectangle {
         key-pressed(event) => {
             if event.text == Key.Escape || event.text == Key.Return {
                 root.closed();
+                return accept;
             }
-            // The page under it is not to be typed in.
+            let page = view.visible-height - 40px;
+            view.scroll(event.text == Key.DownArrow ? 40px
+                : event.text == Key.UpArrow ? -40px
+                : event.text == Key.PageDown || event.text == Key.Space ? page
+                : event.text == Key.PageUp ? -page
+                : event.text == Key.Home ? -view.viewport-height
+                : event.text == Key.End ? view.viewport-height
+                : 0px);
+            root.key-typed(event.text);
+            // Tab included: the page under it is not to be reached.
             accept
         }
     }
@@ -48,18 +65,40 @@ export component Sheet inherits Rectangle {
         TouchArea { }
         panel := VerticalLayout {
             padding: 22px;
+            padding-right: 22px - root.bar-w;
             spacing: 14px;
-            Text {
-                text: root.title;
-                wrap: word-wrap;
-                font-family: "Be Vietnam Pro";
-                font-size: 18px;
-                font-weight: 700;
-                color: root.title-color;
+            HorizontalLayout {
+                padding-right: root.bar-w;
+                Text {
+                    accessible-role: none;
+                    text: root.title;
+                    wrap: word-wrap;
+                    font-family: "Be Vietnam Pro";
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: root.title-color;
+                }
             }
-            @children
+            view := ScrollView {
+                function scroll(by: length) {
+                    self.viewport-y = clamp(self.viewport-y - by, min(0px, self.visible-height - self.viewport-height), 0px);
+                }
+                min-height: min(content.min-height, 60px);
+                preferred-height: content.preferred-height;
+                viewport-width: self.visible-width;
+                viewport-height: content.height;
+                content := VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: view.visible-width - root.bar-w;
+                    height: max(self.min-height, view.visible-height);
+                    spacing: 14px;
+                    @children
+                }
+            }
             HorizontalLayout {
                 alignment: end;
+                padding-right: root.bar-w;
                 PushKey {
                     min-width: 96px;
                     label: root.close-label;
