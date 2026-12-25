@@ -1,7 +1,7 @@
 // "Chuyển mã": text from before Unicode, made readable.
 
-import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
 import { Card } from "../../../kit/page/card.slint";
 import { PushKey } from "../../../kit/parts/art_key.slint";
 import { DataActions } from "../state.slint";
@@ -28,13 +28,9 @@ export component ConvertCard inherits Card {
             Becomes {
                 tint: root.tint;
             }
-            Text {
-                accessible-role: none;
+            BrandText {
                 text: "Tiếng Việt";
-                vertical-alignment: center;
-                font-family: "Be Vietnam Pro";
                 font-size: 18px;
-                font-weight: 700;
                 color: Look.tint(root.tint);
             }
         }

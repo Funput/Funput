@@ -2,8 +2,9 @@
 // of its own, a name, and a line of detail if it needs one. New kinds of quick setting
 // use this too, so that they all look alike.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { BrandText } from "../text.slint";
 
 export struct QuickFace {
     // The picture on the cap…
@@ -38,19 +39,14 @@ component Tile inherits Rectangle {
         opacity: root.lit ? 1 : 0;
         animate opacity { duration: Look.slide; }
     }
-    if root.face.glyph == "": Image {
-        accessible-role: none;
-        width: 20px * root.scale;
-        height: 18.75px * root.scale;
+    if root.face.glyph == "": Icon {
+        size: 20px * root.scale;
         source: root.face.icon;
-        colorize: root.ink;
+        ink: root.ink;
     }
-    if root.face.glyph != "": Text {
-        accessible-role: none;
+    if root.face.glyph != "": BrandText {
         text: root.face.glyph;
-        font-family: "Be Vietnam Pro";
         font-size: 16px * root.scale;
-        font-weight: 700;
         color: root.ink;
     }
 }

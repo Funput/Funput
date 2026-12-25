@@ -1,8 +1,8 @@
 // The picture beside the main setting of a page: words being typed over the bay of
 // funput.app, and the keys that type them.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { Picture } from "../picture.slint";
 import { KeyBar } from "key_bar.slint";
 import { Halo } from "../parts/halo.slint";
@@ -18,13 +18,10 @@ component Words inherits Rectangle {
 
     width: letters.preferred-width + (root.caret ? 7px : 0px);
 
-    letters := Text {
-        accessible-role: none;
+    letters := BrandText {
         x: 0px;
         text: root.text;
-        font-family: "Be Vietnam Pro";
         font-size: 37px;
-        font-weight: 700;
         letter-spacing: -1px;
         color: white;
     }

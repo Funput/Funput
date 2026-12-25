@@ -1,6 +1,7 @@
 // The right half of the page: one row, with room for a long passage.
 
 import { Look } from "../../../kit/look.slint";
+import { Icon } from "../../../kit/picture.slint";
 import { IconButton, KeyButton } from "../../../kit/button.slint";
 import { TriggerField } from "trigger.slint";
 import { ContentField } from "content.slint";
@@ -21,12 +22,9 @@ component Note inherits Rectangle {
         spacing: 10px;
         VerticalLayout {
             alignment: center;
-            Image {
-                accessible-role: none;
-                width: 20px;
-                height: 18.75px;
+            Icon {
                 source: @image-url("../../../kit/keys/icons/warning.svg");
-                colorize: Look.warning;
+                ink: Look.warning;
             }
         }
         words := Text {
@@ -74,7 +72,6 @@ export component ShortcutEditor inherits VerticalLayout {
                 height: 40px;
                 icon: draft ? @image-url("../../../kit/keys/icons/close.svg") : @image-url("../../../kit/keys/icons/trash.svg");
                 icon-width: 20px;
-                icon-height: 18.75px;
                 label: draft ? "Bỏ mục mới" : "Xóa mục này";
                 clicked => { Shortcuts.remove(); }
             }

@@ -1,7 +1,7 @@
 // The top of the page: whether gõ tắt is on, and what is done to the table as a whole.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { KeyButton } from "../../kit/button.slint";
 import { Popover, PopoverLine } from "../../kit/popover.slint";
 import { KeyFace } from "../../kit/keys/face.slint";
@@ -29,14 +29,10 @@ export component ShortcutsHeader inherits HorizontalLayout {
     height: 52px;
     spacing: 9px;
 
-    Text {
+    BrandText {
         text: "Gõ tắt";
-        vertical-alignment: center;
-        font-family: "Be Vietnam Pro";
         font-size: 25px;
-        font-weight: 700;
         letter-spacing: -0.5px;
-        color: Look.ink;
         accessible-role: text;
     }
     Rectangle { width: 5px; }

@@ -1,7 +1,7 @@
 // "Phím ngoặc vuông": what the two bracket keys type in Telex+.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { Card } from "../../kit/page/card.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
 import { Vietnamese } from "state.slint";
@@ -35,14 +35,10 @@ component Typed inherits HorizontalLayout {
             background: root.ink;
         }
     }
-    Text {
-        accessible-role: none;
+    BrandText {
         width: 30px;
         text: Vietnamese.brackets ? root.vowel : root.key;
-        vertical-alignment: center;
-        font-family: "Be Vietnam Pro";
         font-size: 30px;
-        font-weight: 700;
         color: root.ink;
     }
 }

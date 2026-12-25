@@ -1,8 +1,8 @@
 // A panel over the whole window, for something to be read before going on.
 
 import { ScrollView } from "std-widgets.slint";
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { PushKey } from "../parts/art_key.slint";
 
 /// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
@@ -66,13 +66,10 @@ export component Sheet inherits Rectangle {
             spacing: 14px;
             HorizontalLayout {
                 padding-right: root.bar-w;
-                Text {
-                    accessible-role: none;
+                BrandText {
                     text: root.title;
                     wrap: word-wrap;
-                    font-family: "Be Vietnam Pro";
                     font-size: 18px;
-                    font-weight: 700;
                     color: root.title-color;
                 }
             }

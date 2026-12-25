@@ -1,13 +1,13 @@
 // What is pressed to do something, rather than to turn it on.
 
 import { Look, QuickTint } from "look.slint";
+import { Icon } from "picture.slint";
 import { Keycap } from "keys/keycap.slint";
 
 /// A picture that stays out of the way until it is hovered.
 export component IconButton inherits Rectangle {
     in property <image> icon;
     in property <length> icon-width: 14px;
-    in property <length> icon-height: root.icon-width;
     in property <string> label;
     callback clicked;
 
@@ -17,12 +17,10 @@ export component IconButton inherits Rectangle {
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
 
-    Image {
-        accessible-role: none;
-        width: root.icon-width;
-        height: root.icon-height;
+    Icon {
+        size: root.icon-width;
         source: root.icon;
-        colorize: touch.has-hover ? Look.ink : Look.muted;
+        ink: touch.has-hover ? Look.ink : Look.muted;
     }
     touch := TouchArea {
         mouse-cursor: pointer;
@@ -73,12 +71,9 @@ export component KeyButton inherits Rectangle {
         spacing: 8px;
         if root.icon.width > 0: VerticalLayout {
             alignment: center;
-            Image {
-                accessible-role: none;
-                width: 20px;
-                height: 18.75px;
+            Icon {
                 source: root.icon;
-                colorize: root.ink;
+                ink: root.ink;
             }
         }
         if !root.compact: Text {

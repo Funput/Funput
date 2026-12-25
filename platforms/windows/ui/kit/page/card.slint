@@ -1,8 +1,8 @@
 // A setting on a card of its own: its name, a switch if it is on or off, and a picture of
 // what it does.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { KeySlider } from "../keys/slider.slint";
 import { Halo } from "../parts/halo.slint";
 
@@ -81,16 +81,11 @@ export component Card inherits Rectangle {
         padding-bottom: root.foot;
         HorizontalLayout {
             height: 38px;
-            Text {
-                accessible-role: none;
+            BrandText {
                 horizontal-stretch: 1;
                 text: root.title;
-                vertical-alignment: center;
                 overflow: elide;
-                font-family: "Be Vietnam Pro";
                 font-size: root.title-size;
-                font-weight: 700;
-                color: Look.ink;
             }
             if root.switchable: SmallSwitch {
                 label: root.title;

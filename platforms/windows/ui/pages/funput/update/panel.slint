@@ -1,8 +1,8 @@
 // The updater, on one line: where it is, and what can be done about it.
 
-import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { IconButton } from "../../../kit/button.slint";
 import { Look, QuickTint } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
 import { PushKey } from "../../../kit/parts/art_key.slint";
 import { Well } from "../../../kit/parts/well.slint";
 import { About, UpdateState } from "../state.slint";
@@ -74,13 +74,11 @@ export component UpdatePanel inherits Well {
             horizontal-stretch: 1;
             alignment: center;
             spacing: 2px;
-            Text {
+            BrandText {
                 text: root.face.title;
+                accessible-role: text;
                 overflow: elide;
-                font-family: "Be Vietnam Pro";
                 font-size: 16px;
-                font-weight: 700;
-                color: Look.ink;
             }
             Text {
                 text: root.face.detail;

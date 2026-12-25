@@ -1,7 +1,7 @@
 // The keys that type what a picture shows, on a bar of their own.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { Picture } from "../picture.slint";
 import { Keycap } from "../keys/keycap.slint";
 import { ArtKey } from "../parts/art_key.slint";
@@ -31,14 +31,9 @@ export component KeyBar inherits Rectangle {
                 source: @image-url("../art/logo.svg");
             }
         }
-        if root.method != "": Text {
-            accessible-role: none;
+        if root.method != "": BrandText {
             text: root.method;
-            vertical-alignment: center;
-            font-family: "Be Vietnam Pro";
             font-size: 13px;
-            font-weight: 700;
-            color: Look.ink;
         }
         VerticalLayout {
             alignment: center;

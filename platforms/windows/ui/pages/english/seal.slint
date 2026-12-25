@@ -1,7 +1,7 @@
 // "Giữ nguyên từ": a word stays as it is when Ctrl is pressed halfway through it.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { Card } from "../../kit/page/card.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
 import { Well } from "../../kit/parts/well.slint";
@@ -55,13 +55,10 @@ export component SealCard inherits Card {
             accessible-role: image;
             accessible-label: "Nhấn Ctrl khi gõ dở, " + root.word;
 
-            typed := Text {
-                accessible-role: none;
+            typed := BrandText {
                 x: 12px;
                 text: root.word;
-                font-family: "Be Vietnam Pro";
                 font-size: 16px;
-                font-weight: 700;
                 color: root.on ? Look.tint(root.tint) : Look.ink;
             }
             Rectangle {

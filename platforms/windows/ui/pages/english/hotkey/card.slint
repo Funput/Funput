@@ -1,19 +1,15 @@
 // A card that sets a shortcut: what it does to a word, and the keys, which are changed
 // where they are shown.
 
-import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
 import { Card } from "../../../kit/page/card.slint";
 import { ArtKey } from "../../../kit/parts/art_key.slint";
 import { HotkeyPick } from "../state.slint";
 import { HotkeyButton } from "button.slint";
 
-component Word inherits Text {
-    accessible-role: none;
-    vertical-alignment: center;
-    font-family: "Be Vietnam Pro";
+component Word inherits BrandText {
     font-size: 27px;
-    font-weight: 700;
     letter-spacing: -0.5px;
 }
 

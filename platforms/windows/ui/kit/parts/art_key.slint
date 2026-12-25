@@ -1,8 +1,9 @@
 // A single key, larger than those in a combination: to be pressed, or drawn as part of a
 // picture. It carries a letter, a word or a line drawing, and is full of light when lit.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { BrandText } from "../text.slint";
 import { KeyGlow, Keycap } from "../keys/keycap.slint";
 
 /// Says nothing to a screen reader: whoever places it knows what it is.
@@ -34,19 +35,14 @@ export component ArtKey inherits Rectangle {
         pressed: root.pressed;
         face: root.lit ? Look.tint(root.tint) : Look.face;
         edge: root.lit ? #ffffff55 : Look.edge;
-        if root.icon.width > 0: Image {
-            accessible-role: none;
-            width: root.icon-width;
-            height: self.width * 15 / 16;
+        if root.icon.width > 0: Icon {
+            size: root.icon-width;
             source: root.icon;
-            colorize: root.ink;
+            ink: root.ink;
         }
-        if root.icon.width == 0: Text {
-            accessible-role: none;
+        if root.icon.width == 0: BrandText {
             text: root.text;
-            font-family: "Be Vietnam Pro";
             font-size: root.font-size;
-            font-weight: 700;
             color: root.ink;
         }
     }
@@ -90,21 +86,15 @@ export component PushKey inherits Rectangle {
         spacing: 8px;
         if root.icon.width > 0: VerticalLayout {
             alignment: center;
-            Image {
-                accessible-role: none;
-                width: 19px;
-                height: self.width * 15 / 16;
+            Icon {
+                size: 19px;
                 source: root.icon;
-                colorize: root.ink;
+                ink: root.ink;
             }
         }
-        Text {
-            accessible-role: none;
+        BrandText {
             text: root.label;
-            vertical-alignment: center;
-            font-family: "Be Vietnam Pro";
             font-size: root.font-size;
-            font-weight: 700;
             color: root.ink;
         }
     }
