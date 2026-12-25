@@ -4,30 +4,32 @@
 //! next to the `.exe` on the GitHub Release, signed with the **same Ed25519 key
 //! Sparkle uses for macOS**. We fetch the manifest from a fixed
 //! `releases/latest/download/…` URL (a redirect to the asset, not the REST API,
-//! so there is no rate limit), compare versions, then — if newer — download the
+//! so there is no rate limit), compare versions, then, if newer, download the
 //! new `.exe`, verify its signature against the embedded public key, swap the
 //! running executable in place, and relaunch.
 //!
 //! Checks are manual-only (parity with macOS `SUEnableAutomaticChecks=false`):
-//! nothing here runs unless the user clicks "Kiểm tra cập nhật…".
+//! nothing here runs unless the user clicks "Kiểm tra".
 //!
 //! Because Funput on Windows is just a tray process (not a system-loaded input
-//! method like on macOS), the relaunch needs no log-out — we spawn the new
+//! method like on macOS), the relaunch needs no log-out: we spawn the new
 //! binary and exit. And since our own process writes the new file, it carries no
 //! Mark-of-the-Web, so the relaunch does not trip SmartScreen.
 //!
 //! # Layout
 //!
-//! - `feed` — fetching the manifest and the new `.exe` over the network.
-//! - `install` — verifying the signature, swapping the binary, relaunching.
-//! - `leftovers` — the new build deleting the old one once nothing runs from it.
+//! - `feed`: fetching the manifest and the new `.exe` over the network.
+//! - `install`: verifying the signature, swapping the binary, relaunching.
+//! - `leftovers`: the new build deleting the old one once nothing runs from it.
+//! - `progress`: telling how far a download has come.
 //!
 //! The version comparison and the shared types stay here, since both halves and
-//! the About pane need them.
+//! the Funput page need them.
 
 mod feed;
 mod install;
 mod leftovers;
+mod progress;
 
 use serde::Deserialize;
 
@@ -36,7 +38,7 @@ pub use install::{relaunch, stage_and_replace, verify};
 pub use leftovers::remove_leftovers;
 
 /// Ed25519 public key used to verify update signatures. This MUST stay identical
-/// to `SUPublicEDKey` in the macOS `Info.plist` — both platforms are signed with
+/// to `SUPublicEDKey` in the macOS `Info.plist`: both platforms are signed with
 /// the one `SPARKLE_ED_PRIVATE_KEY` secret in CI.
 const PUBLIC_ED_KEY: &str = "wDWk569Lmn9WmjPn1ZwHMTp/KW+nfaaNIvtrYSV9nHU=";
 
@@ -45,7 +47,7 @@ const PUBLIC_ED_KEY: &str = "wDWk569Lmn9WmjPn1ZwHMTp/KW+nfaaNIvtrYSV9nHU=";
 const FEED_URL: &str =
     "https://github.com/Funput/Funput/releases/latest/download/funput-windows.json";
 
-/// The version this build reports — the single source of truth stamped from the
+/// The version this build reports: the single source of truth stamped from the
 /// release tag into `Cargo.toml`.
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -70,26 +72,32 @@ pub struct Manifest {
     pub notes_url: Option<String>,
 }
 
-/// Errors surfaced to the About pane. `Display` is the user-facing Vietnamese
-/// text — the whole UI is Vietnamese.
+/// What can go wrong, with the details for a developer. `Display` is what the user reads
+/// instead: one short line on the Funput page, under "Chưa cập nhật được", that says what
+/// to do about it.
 #[derive(Debug)]
 pub enum Error {
     Network(String),
+    /// Reached, but it answered with this status instead of the file.
+    Server(u16),
     BadManifest(String),
-    SizeMismatch { expected: u64, actual: u64 },
+    SizeMismatch {
+        expected: u64,
+        actual: u64,
+    },
     BadSignature,
     Replace(String),
 }
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Error::Network(_) => write!(f, "Không kết nối được máy chủ cập nhật."),
-            Error::BadManifest(_) => write!(f, "Dữ liệu cập nhật không hợp lệ."),
-            Error::SizeMismatch { .. } => write!(f, "Tải bản cập nhật bị lỗi, vui lòng thử lại."),
-            Error::BadSignature => write!(f, "Chữ ký bản cập nhật không hợp lệ, đã huỷ."),
-            Error::Replace(_) => write!(f, "Không thay được tệp chương trình. Hãy tải thủ công."),
-        }
+        f.write_str(match self {
+            Error::Network(_) => "Hãy kiểm tra mạng rồi thử lại",
+            Error::Server(_) | Error::BadManifest(_) => "Máy chủ lỗi, hãy thử lại sau",
+            Error::SizeMismatch { .. } => "Tệp tải thiếu, hãy thử lại",
+            Error::BadSignature => "Tệp sai chữ ký, hãy thử lại sau",
+            Error::Replace(_) => "Hãy tải bản mới từ GitHub",
+        })
     }
 }
 
@@ -108,7 +116,7 @@ pub fn current_version() -> &'static str {
 }
 
 /// Pure version comparison, split out so it can be unit-tested without a build.
-/// Treats unparseable versions as "not newer" (fail safe — never offers junk).
+/// Treats unparseable versions as "not newer" (fail safe: never offers junk).
 fn version_is_newer(candidate: &str, current: &str) -> bool {
     match (
         semver::Version::parse(candidate),
@@ -139,6 +147,28 @@ mod tests {
     fn unparseable_version_is_not_newer() {
         assert!(!version_is_newer("not-a-version", "1.2026.1"));
         assert!(!version_is_newer("1.2026.2", "garbage"));
+    }
+
+    /// The page has one line for it, about 34 characters wide.
+    #[test]
+    fn an_error_says_what_to_do_and_keeps_the_details_to_itself() {
+        let detail = || "io: connection refused".to_string();
+        for error in [
+            Error::Network(detail()),
+            Error::Server(404),
+            Error::BadManifest(detail()),
+            Error::SizeMismatch {
+                expected: 404,
+                actual: 1,
+            },
+            Error::BadSignature,
+            Error::Replace(detail()),
+        ] {
+            let text = error.to_string();
+            assert!(text.to_lowercase().contains("hãy"), "{text}");
+            assert!(text.chars().count() <= 34, "{text}");
+            assert!(!text.contains("refused") && !text.contains("404"), "{text}");
+        }
     }
 
     #[test]

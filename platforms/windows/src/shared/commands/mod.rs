@@ -13,4 +13,4 @@ mod updates;
 pub use config::{export_config, import_config, import_unikey_macros};
 pub use settings::*;
 pub use system::{open_url, set_launch_at_login, sync_autostart};
-pub use updates::{check_for_updates, install_update, relaunch_after_update};
+pub use updates::{UpdateStep, check_for_updates, install_update, relaunch_after_update};

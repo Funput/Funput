@@ -1,4 +1,4 @@
-//! What each notice on the Dữ liệu page says.
+//! What the notice after an export or an import says.
 //!
 //! Split from the callbacks next door because building a sentence and wiring a
 //! Slint handler are different jobs, and only one of them is worth reading when

@@ -1,0 +1,47 @@
+// "Chuyển mã": text from before Unicode, made readable.
+
+import "../../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { Card } from "../../../kit/page/card.slint";
+import { PushKey } from "../../../kit/parts/art_key.slint";
+import { DataActions } from "../state.slint";
+import { Becomes } from "parts.slint";
+
+export component ConvertCard inherits Card {
+    title: "Chuyển mã";
+    tint: QuickTint.warm;
+
+    VerticalLayout {
+        HorizontalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 8px;
+            Text {
+                accessible-role: none;
+                // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
+                text: "TiÕng ViÖt";
+                vertical-alignment: center;
+                font-size: 17px;
+                font-weight: 600;
+                color: Look.muted;
+            }
+            Becomes {
+                tint: root.tint;
+            }
+            Text {
+                accessible-role: none;
+                text: "Tiếng Việt";
+                vertical-alignment: center;
+                font-family: "Be Vietnam Pro";
+                font-size: 18px;
+                font-weight: 700;
+                color: Look.tint(root.tint);
+            }
+        }
+        PushKey {
+            height: 46px;
+            label: "Mở bảng chuyển mã";
+            clicked => { DataActions.open-convert(); }
+        }
+    }
+}

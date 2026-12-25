@@ -1,0 +1,66 @@
+// "Sao lưu": the settings and the gõ tắt table, to a file and back.
+
+import { QuickTint } from "../../../kit/look.slint";
+import { Card } from "../../../kit/page/card.slint";
+import { ArtKey, PushKey } from "../../../kit/parts/art_key.slint";
+import { Shortcuts } from "../../shortcuts/state.slint";
+import { DataActions } from "../state.slint";
+import { Becomes } from "parts.slint";
+
+export component BackupCard inherits Card {
+    title: "Sao lưu";
+    tint: QuickTint.violet;
+
+    VerticalLayout {
+        HorizontalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 9px;
+            for icon in [@image-url("../../../kit/keys/icons/tune.svg"), @image-url("../../../kit/keys/icons/shortcuts.svg")]: VerticalLayout {
+                alignment: center;
+                ArtKey {
+                    width: 46px;
+                    height: 46px;
+                    icon: icon;
+                }
+            }
+            Becomes {
+                tint: root.tint;
+            }
+            VerticalLayout {
+                alignment: center;
+                ArtKey {
+                    width: 50px;
+                    height: 60px;
+                    icon: @image-url("../../../kit/keys/icons/file.svg");
+                    icon-width: 28px;
+                    tint: root.tint;
+                    lit: true;
+                }
+            }
+        }
+        // Placed by hand, to be as wide as each other whatever they say.
+        buttons := Rectangle {
+            private property <length> each: (self.width - 10px) / 2;
+            height: 46px;
+            PushKey {
+                x: 0px;
+                width: buttons.each;
+                height: 46px;
+                icon: @image-url("../../../kit/keys/icons/export.svg");
+                label: "Xuất";
+                enabled: !Shortcuts.busy;
+                clicked => { DataActions.export-config(); }
+            }
+            PushKey {
+                x: buttons.width - self.width;
+                width: buttons.each;
+                height: 46px;
+                icon: @image-url("../../../kit/keys/icons/data.svg");
+                label: "Nhập";
+                enabled: !Shortcuts.busy;
+                clicked => { DataActions.import-config(); }
+            }
+        }
+    }
+}

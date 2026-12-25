@@ -40,7 +40,7 @@ fn verify_with_key(bytes: &[u8], ed_signature: &str, public_key_b64: &str) -> Re
 
 /// Swap the verified bytes in for the running executable. After this returns,
 /// `current_exe()` points at the new build, and the old one waits beside it for
-/// the new build to delete — see [`super::leftovers`].
+/// the new build to delete, see [`super::leftovers`].
 ///
 /// Nothing is deleted here, and nothing is left to a helper process: the old file
 /// is mapped by the background process as well as by this Settings window, and

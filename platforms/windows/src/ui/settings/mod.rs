@@ -12,7 +12,7 @@ use slint::{CloseRequestResponse, ComponentHandle, Weak};
 use crate::shared::commands;
 use crate::shared::packaged;
 use crate::ui::common;
-use crate::{Look, SettingsWindow, UpdateState};
+use crate::{Look, SettingsWindow};
 
 use populate::populate;
 
@@ -71,10 +71,10 @@ fn current() -> Option<SettingsWindow> {
     WINDOW.with(|cell| cell.borrow().as_ref().and_then(Weak::upgrade))
 }
 
-/// Reflect an asynchronous updater step if Settings is still open.
-pub(crate) fn set_update_state(state: UpdateState, version: &str, error: &str) {
+/// Show where the updater is, if Settings is still open.
+pub(crate) fn set_update_state(step: commands::UpdateStep) {
     if let Some(window) = current() {
-        callbacks::show_update(&window, state, version, error);
+        callbacks::show_update(&window, step);
     }
 }
 

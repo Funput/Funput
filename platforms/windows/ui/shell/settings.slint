@@ -11,6 +11,8 @@ import { EnglishPage } from "../pages/english/page.slint";
 import { ShortcutsPage } from "../pages/shortcuts/page.slint";
 import { Shortcuts } from "../pages/shortcuts/state.slint";
 import { FunputPage } from "../pages/funput/page.slint";
+import { LicenseSheet } from "../pages/funput/licenses.slint";
+import { About } from "../pages/funput/state.slint";
 import { Notice } from "notice.slint";
 
 export component SettingsWindow inherits Window {
@@ -78,7 +80,8 @@ export component SettingsWindow inherits Window {
         if root.active == "funput": FunputPage { }
     }
 
-    // Last child, so it draws over the dock as well as the page.
+    // Last, so that they draw over the dock as well as the page.
+    if About.reading-licenses: LicenseSheet { }
     if root.notice-open: Notice {
         title: root.notice-title;
         body: root.notice-body;

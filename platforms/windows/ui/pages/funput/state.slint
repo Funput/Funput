@@ -9,9 +9,11 @@ export global About {
     in property <string> update-version;
     // 0 to 100, while downloading.
     in property <int> update-percent;
+    // What went wrong, as one short line that says what to do.
     in property <string> update-error;
-    // The licences of what ships inside the app.
+    // The licences of what ships inside the app, and whether they lie open over the window.
     in property <string> licenses;
+    in-out property <bool> reading-licenses;
 
     callback open-link(string);
     callback check-update();

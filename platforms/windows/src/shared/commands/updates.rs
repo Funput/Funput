@@ -1,43 +1,60 @@
-//! The three-step update flow, as the Funput page drives it.
+//! The three steps of an update, as the Funput page drives them.
 //!
-//! All three steps run off the main thread — network and file I/O must not block
-//! the Slint loop or the keyboard hook — and report progress back by marshalling
-//! onto the event loop. The found update is stashed between "check" and "install"
-//! so the UI callback can stay argument-free.
+//! All of them run off the main thread, since network and file I/O must not block the
+//! Slint loop or the keyboard hook, and report back by marshalling onto the event loop.
+//! The found update is stashed between "check" and "install" so the UI callback can stay
+//! argument-free.
 
 use std::sync::Mutex;
 
 use crate::shared::packaged;
 use crate::shared::update::{self, Manifest};
-use crate::{UpdateState, ui};
+use crate::ui;
 
-/// The update found by the last check, awaiting the user's "Tải và cài đặt".
+/// How far the updater has come, with what there is to say about it.
+#[derive(Debug)]
+pub enum UpdateStep {
+    /// Microsoft Store updates this build; there is nothing for us to do.
+    Store,
+    Checking,
+    Latest,
+    /// This version can be had.
+    Available(String),
+    /// So many percent of it are here.
+    Downloading(u8),
+    /// In place, and used from the next start.
+    Ready,
+    Failed(update::Error),
+}
+
+/// The update found by the last check, waiting for the user's "Cập nhật".
 static PENDING_UPDATE: Mutex<Option<Manifest>> = Mutex::new(None);
 
-/// Check the GitHub Release feed for a newer build. Drives the Funput page through
-/// `checking` → `available`/`latest`/`failed`.
+/// Ask the GitHub Release feed for a newer build.
 pub fn check_for_updates() {
     if packaged::is_packaged() {
-        set_update_ui(UpdateState::Store, "", "");
+        report(UpdateStep::Store);
         return;
     }
-    set_update_ui(UpdateState::Checking, "", "");
-    std::thread::spawn(|| match update::fetch_manifest() {
-        Ok(manifest) if update::is_newer(&manifest.version) => {
-            let version = manifest.version.clone();
-            *PENDING_UPDATE.lock().unwrap() = Some(manifest);
-            set_update_ui(UpdateState::Available, &version, "");
-        }
-        Ok(_) => {
-            *PENDING_UPDATE.lock().unwrap() = None;
-            set_update_ui(UpdateState::Latest, "", "");
-        }
-        Err(e) => set_update_ui(UpdateState::Failed, "", &e.to_string()),
+    report(UpdateStep::Checking);
+    std::thread::spawn(|| {
+        let found = update::fetch_manifest()
+            .map(|manifest| Some(manifest).filter(|m| update::is_newer(&m.version)));
+        report(match found {
+            Ok(newer) => {
+                let step = newer.as_ref().map_or(UpdateStep::Latest, |m| {
+                    UpdateStep::Available(m.version.clone())
+                });
+                *PENDING_UPDATE.lock().unwrap() = newer;
+                step
+            }
+            Err(error) => UpdateStep::Failed(error),
+        });
     });
 }
 
-/// Download, verify, and swap in the pending update. Drives the Funput page through
-/// `downloading` → `ready`/`failed`. The relaunch waits for the user's confirmation.
+/// Download, verify, and swap in the update that was found. Starting it waits for the
+/// user's "Khởi động lại".
 pub fn install_update() {
     if packaged::is_packaged() {
         return;
@@ -45,30 +62,26 @@ pub fn install_update() {
     let Some(manifest) = PENDING_UPDATE.lock().unwrap().clone() else {
         return;
     };
-    set_update_ui(UpdateState::Downloading, &manifest.version, "");
+    report(UpdateStep::Downloading(0));
     std::thread::spawn(move || {
-        let outcome = update::download(&manifest.url, manifest.length).and_then(|bytes| {
-            update::verify(&bytes, &manifest.ed_signature)?;
-            update::stage_and_replace(&bytes)
-        });
-        match outcome {
-            Ok(()) => set_update_ui(UpdateState::Ready, &manifest.version, ""),
-            Err(e) => set_update_ui(UpdateState::Failed, "", &e.to_string()),
-        }
+        let on_percent = |percent| report(UpdateStep::Downloading(percent));
+        let outcome =
+            update::download(&manifest.url, manifest.length, on_percent).and_then(|bytes| {
+                update::verify(&bytes, &manifest.ed_signature)?;
+                update::stage_and_replace(&bytes)
+            });
+        report(outcome.map_or_else(UpdateStep::Failed, |()| UpdateStep::Ready));
     });
 }
 
-/// Relaunch into the freshly installed build (no log-out needed — it is a plain
-/// tray process). Never returns.
+/// Relaunch into the freshly installed build (no log-out needed: it is a plain tray
+/// process). Never returns.
 pub fn relaunch_after_update() {
     ui::terminate_parent_for_update();
     update::relaunch();
 }
 
-/// Push an update state onto the Settings window from any thread.
-fn set_update_ui(state: UpdateState, version: &str, message: &str) {
-    let (version, message) = (version.to_owned(), message.to_owned());
-    let _ = slint::invoke_from_event_loop(move || {
-        ui::set_update_state(state, &version, &message);
-    });
+/// Show a step in the Settings window, from any thread.
+fn report(step: UpdateStep) {
+    let _ = slint::invoke_from_event_loop(move || ui::set_update_state(step));
 }

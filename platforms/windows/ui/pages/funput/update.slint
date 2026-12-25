@@ -1,0 +1,173 @@
+// The updater, on one line: where it is, and what can be done about it.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { IconButton } from "../../kit/button.slint";
+import { Look, QuickTint } from "../../kit/look.slint";
+import { KeyGlow, Keycap } from "../../kit/keys/keycap.slint";
+import { PushKey } from "../../kit/parts/art_key.slint";
+import { Well } from "../../kit/parts/well.slint";
+import { About, UpdateState } from "state.slint";
+
+struct UpdateFace {
+    title: string,
+    detail: string,
+    icon: image,
+    // What the button says. Without a word there is no button.
+    action: string,
+}
+
+/// The picture of a state, on a key full of light when there is good news.
+component StateKey inherits Rectangle {
+    in property <image> icon;
+    in property <bool> lit;
+    in property <bool> failed;
+    in property <bool> turning;
+
+    width: 52px;
+    height: 52px;
+    if root.lit: KeyGlow {
+        y: root.height * 0.2;
+        width: root.width + 8px;
+        height: root.height;
+        light: Look.halo(QuickTint.violet);
+    }
+    Keycap {
+        rise: 2px;
+        face: root.lit ? Look.tint(QuickTint.violet) : Look.face;
+        edge: root.lit ? #ffffff55 : Look.edge;
+        Image {
+            accessible-role: none;
+            width: 26px;
+            height: self.width * 15 / 16;
+            source: root.icon;
+            colorize: root.failed ? Look.warning : root.lit ? Look.on-tint : Look.ink;
+            // Read only while it turns, or the page would never stop being redrawn.
+            transform-rotation: root.turning && Look.motion ? 360deg * mod(animation-tick(), 1.1s) / 1.1s : 0deg;
+        }
+    }
+}
+
+export component UpdatePanel inherits Well {
+    private property <string> ours: "Funput " + About.version;
+    private property <string> newer: "Funput " + About.update-version;
+    private property <image> again: @image-url("../../kit/keys/icons/refresh.svg");
+    private property <image> get: @image-url("../../kit/keys/icons/data.svg");
+    private property <image> done: @image-url("../../kit/keys/icons/check.svg");
+    private property <UpdateFace> face: root.face-of(About.update);
+    // Waiting for the user to go on with a new version.
+    private property <bool> offers: About.update == UpdateState.available || About.update == UpdateState.ready;
+
+    pure function face-of(state: UpdateState) -> UpdateFace {
+        if state == UpdateState.checking {
+            return { title: "Đang kiểm tra", detail: root.ours, icon: root.again, action: "" };
+        }
+        if state == UpdateState.latest {
+            return { title: "Bản mới nhất", detail: root.ours, icon: root.done, action: "Kiểm tra" };
+        }
+        if state == UpdateState.available {
+            return { title: "Có bản mới", detail: root.newer, icon: root.get, action: "Cập nhật" };
+        }
+        if state == UpdateState.downloading {
+            return { title: "Đang tải", detail: About.update-percent + "%", icon: root.get, action: "" };
+        }
+        if state == UpdateState.ready {
+            return { title: "Đã tải xong", detail: root.newer, icon: root.done, action: "Khởi động lại" };
+        }
+        if state == UpdateState.failed {
+            return { title: "Chưa cập nhật được", detail: About.update-error, icon: @image-url("../../kit/keys/icons/warning.svg"), action: "Thử lại" };
+        }
+        if state == UpdateState.store {
+            return { title: root.ours, detail: "Cập nhật qua Microsoft Store", icon: root.done, action: "" };
+        }
+        return { title: root.ours, detail: "Đang dùng trên máy này", icon: root.again, action: "Kiểm tra" };
+    }
+
+    height: 86px;
+    radius: 22px;
+    accessible-role: groupbox;
+    accessible-label: "Cập nhật";
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-bottom: 4px;
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            StateKey {
+                icon: root.face.icon;
+                lit: root.offers || About.update == UpdateState.latest || About.update == UpdateState.downloading;
+                failed: About.update == UpdateState.failed;
+                turning: About.update == UpdateState.checking;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.face.title;
+                overflow: elide;
+                font-family: "Be Vietnam Pro";
+                font-size: 16px;
+                font-weight: 700;
+                color: Look.ink;
+            }
+            Text {
+                text: root.face.detail;
+                overflow: elide;
+                font-size: 13px;
+                font-weight: 600;
+                color: Look.muted;
+            }
+        }
+        if About.update == UpdateState.available: VerticalLayout {
+            alignment: center;
+            IconButton {
+                width: 34px;
+                height: 34px;
+                icon: @image-url("../../kit/keys/icons/open.svg");
+                label: "Xem thay đổi";
+                clicked => { About.open-link("https://github.com/Funput/Funput/releases/latest"); }
+            }
+        }
+        if root.face.action != "": VerticalLayout {
+            alignment: center;
+            PushKey {
+                horizontal-stretch: 0;
+                height: 44px;
+                label: root.face.action;
+                tint: QuickTint.violet;
+                lit: root.offers;
+                clicked => {
+                    if About.update == UpdateState.available {
+                        About.install-update();
+                    } else if About.update == UpdateState.ready {
+                        About.relaunch-now();
+                    } else {
+                        About.check-update();
+                    }
+                }
+            }
+        }
+    }
+    if About.update == UpdateState.downloading: Rectangle {
+        border-radius: root.radius;
+        clip: true;
+        Rectangle {
+            accessible-role: progress-indicator;
+            accessible-label: "Đang tải";
+            accessible-value: About.update-percent;
+            accessible-value-minimum: 0;
+            accessible-value-maximum: 100;
+            x: 0px;
+            y: parent.height - self.height;
+            width: parent.width * About.update-percent / 100;
+            height: 4px;
+            border-top-right-radius: 2px;
+            border-bottom-right-radius: 2px;
+            background: Look.rainbow;
+            animate width { duration: Look.quick; }
+        }
+    }
+}
