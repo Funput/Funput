@@ -1,6 +1,6 @@
 // The updater, on one line: where it is, and what can be done about it.
 
-import { IconButton } from "../../kit/buttons/icon.slint";
+import { LinkButton } from "../../kit/buttons/link.slint";
 import { Look, QuickTint } from "../../kit/look.slint";
 import { BrandText } from "../../kit/text.slint";
 import { PushKey } from "../../kit/buttons/push.slint";
@@ -86,22 +86,23 @@ export component UpdatePanel inherits Well {
                 overflow: elide;
                 font-size: 16px;
             }
-            Text {
-                text: root.face.detail;
-                // Not the percent, which changes all the time.
-                accessible-live-region: About.update == UpdateState.downloading ? off : polite;
-                overflow: elide;
-                font-size: 13px;
-                font-weight: 600;
-                color: Look.muted;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 9px;
+                Text {
+                    text: root.face.detail;
+                    // Not the percent, which changes all the time.
+                    accessible-live-region: About.update == UpdateState.downloading ? off : polite;
+                    overflow: elide;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Look.muted;
+                }
+                if About.update == UpdateState.available: LinkButton {
+                    label: "Xem thay đổi";
+                    clicked => { About.open-link("https://github.com/Funput/Funput/releases/latest"); }
+                }
             }
-        }
-        if About.update == UpdateState.available: IconButton {
-            width: 34px;
-            height: 34px;
-            icon: @image-url("../../kit/keys/icons/open.svg");
-            label: "Xem thay đổi";
-            clicked => { About.open-link("https://github.com/Funput/Funput/releases/latest"); }
         }
         if root.face.action != "": PushKey {
             width: self.natural-width;
