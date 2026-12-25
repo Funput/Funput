@@ -9,9 +9,20 @@ export struct Onset {
     on: bool,
 }
 
+/// What one rule for the tones makes of the words on the page.
+export struct ToneSample {
+    word: string, // in the picture
+    pair: string, // on the slider
+}
+
 export global Vietnamese {
     // Tones where the newer rules put them: hoà, not hòa.
     in property <bool> modern-tones;
+    // The older rules first, as on the slider.
+    in property <[ToneSample]> tones;
+    // What types the word in the picture, in Telex and in VNI.
+    in property <[string]> tone-keys;
+    in property <[string]> tone-keys-vni;
     in property <[Onset]> onsets;
     // Whether any of them is on.
     in property <bool> any-onset;

@@ -27,7 +27,7 @@ export component VietnamesePage inherits PageFrame {
                 detail-size: 13px;
                 label: "Kiểu đặt dấu";
                 options: ["Truyền thống", "Hiện đại"];
-                details: ["hòa, thúy", "hoà, thuý"];
+                details: [Vietnamese.tones[0].pair, Vietnamese.tones[1].pair];
                 current: Vietnamese.modern-tones ? 1 : 0;
                 picked(i) => { Vietnamese.set-modern-tones(i == 1); }
             }
@@ -35,10 +35,10 @@ export component VietnamesePage inherits PageFrame {
         Scene {
             room: root.lead-h;
             sky: Sky.blue;
-            word: Vietnamese.modern-tones ? "Hoà" : "Hòa";
+            word: Vietnamese.tones[Vietnamese.modern-tones ? 1 : 0].word;
             after: "Bình";
             method: Typing.name;
-            keys: ["H", "O", "A", Typing.method == TypingMethod.vni ? "2" : "F"];
+            keys: Typing.method == TypingMethod.vni ? Vietnamese.tone-keys-vni : Vietnamese.tone-keys;
         }
     }
     CardRow {

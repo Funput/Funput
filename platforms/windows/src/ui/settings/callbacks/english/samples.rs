@@ -1,7 +1,7 @@
 //! What the pictures of the page show. The tests type every one of them.
 
 use crate::EnglishSamples;
-use crate::ui::models::keycaps;
+use crate::ui::models::{keycaps, letter_caps};
 
 pub(super) struct Samples {
     before: &'static str,
@@ -48,18 +48,14 @@ pub(super) const VNI: Samples = Samples {
 
 impl Samples {
     pub fn show(&self) -> EnglishSamples {
-        let caps = |typed: &str| {
-            let caps: Vec<String> = typed.to_uppercase().chars().map(String::from).collect();
-            keycaps(&caps)
-        };
         EnglishSamples {
             before: self.before.into(),
             words: keycaps(&self.words.map(String::from)),
-            keys: caps(self.words[3]),
+            keys: letter_caps(self.words[3]),
             accented: self.accented.into(),
             flipped: self.flipped.into(),
-            head: caps(self.split.0),
-            tail: caps(self.split.1),
+            head: letter_caps(self.split.0),
+            tail: letter_caps(self.split.1),
             kept: self.kept.into(),
             unkept: self.unkept.into(),
         }
@@ -70,57 +66,7 @@ impl Samples {
 mod tests {
     use super::*;
     use funput_config::{EnglishLevel, Method, Settings};
-    use funput_desktop::{ImeResult, KeySource, Mods, ShellState, plan_inject};
-
-    /// Types into a text of its own the way the hook types into an app.
-    struct Typist {
-        shell: ShellState,
-        text: String,
-    }
-
-    impl Typist {
-        fn new(settings: Settings) -> Self {
-            let mut shell = ShellState::new(None);
-            shell.replace_settings(settings);
-            let text = String::new();
-            Self { shell, text }
-        }
-
-        fn apply(&mut self, result: &ImeResult) -> bool {
-            let Some(plan) = plan_inject(result) else {
-                return false;
-            };
-            for _ in 0..plan.backspaces {
-                self.text.pop();
-            }
-            self.text.push_str(&result.output);
-            true
-        }
-
-        fn keys(&mut self, keys: &str) -> &mut Self {
-            for key in keys.chars() {
-                let result = self.shell.process_key(key, KeySource::Standard);
-                if !self.apply(&result) {
-                    self.text.push(key);
-                }
-            }
-            self
-        }
-
-        fn flip(&mut self) -> &mut Self {
-            let result = self.shell.flip_composing();
-            self.apply(&result);
-            self
-        }
-
-        fn ctrl(&mut self) -> &mut Self {
-            self.shell.seal_word(Mods {
-                ctrl: true,
-                ..Mods::default()
-            });
-            self
-        }
-    }
+    use funput_desktop::Trial;
 
     const PAGES: [(Method, Samples); 3] = [
         (Method::Telex, TELEX),
@@ -128,28 +74,33 @@ mod tests {
         (Method::Vni, VNI),
     ];
 
-    fn typist(method: Method, change: impl FnOnce(&mut Settings)) -> Typist {
+    fn trial(method: Method, change: impl FnOnce(&mut Settings)) -> Trial {
         let mut settings = Settings {
             method,
-            enabled: true,
             auto_capitalize: false,
             ..Settings::default()
         };
         change(&mut settings);
-        Typist::new(settings)
+        Trial::new(settings)
+    }
+
+    /// The text after typing `keys` too.
+    fn typed<'a>(trial: &'a mut Trial, keys: &str) -> &'a str {
+        keys.chars().for_each(|key| trial.key(key));
+        trial.text()
     }
 
     #[test]
     fn the_word_comes_out_as_each_level_shows_it() {
         for (method, samples) in PAGES {
             for (level, shown) in EnglishLevel::ALL.into_iter().zip(samples.words) {
-                let mut typist = typist(method, |settings| level.apply(settings));
-                typist.keys(samples.words[3]);
+                let mut trial = trial(method, |settings| level.apply(settings));
+                let word = typed(&mut trial, samples.words[3]);
                 if level == EnglishLevel::FixedAfterWord {
-                    assert_eq!(typist.text, samples.words[0], "{method:?} did not wait");
-                    typist.keys(" ");
+                    assert_eq!(word, samples.words[0], "{method:?} did not wait");
+                    trial.key(' ');
                 }
-                assert_eq!(typist.text.trim_end(), shown, "{method:?} {level:?}");
+                assert_eq!(trial.text().trim_end(), shown, "{method:?} {level:?}");
             }
         }
     }
@@ -161,8 +112,8 @@ mod tests {
             (Method::Vni, VNI.before, "Va2o "),
         ] {
             for level in EnglishLevel::ALL {
-                let mut typist = typist(method, |settings| level.apply(settings));
-                assert_eq!(typist.keys(keys).text.trim_end(), before, "{level:?}");
+                let mut trial = trial(method, |settings| level.apply(settings));
+                assert_eq!(typed(&mut trial, keys).trim_end(), before, "{level:?}");
             }
         }
     }
@@ -170,9 +121,10 @@ mod tests {
     #[test]
     fn the_word_just_typed_flips_to_what_the_card_shows() {
         for (method, samples) in PAGES {
-            let mut typist = typist(method, |_| ());
-            assert_eq!(typist.keys(samples.flipped).text, samples.accented);
-            assert_eq!(typist.flip().text, samples.flipped);
+            let mut trial = trial(method, |_| ());
+            assert_eq!(typed(&mut trial, samples.flipped), samples.accented);
+            trial.flip();
+            assert_eq!(trial.text(), samples.flipped);
         }
     }
 
@@ -180,9 +132,11 @@ mod tests {
     fn ctrl_halfway_keeps_the_word_only_while_it_is_on() {
         for (method, samples) in PAGES {
             for (on, shown) in [(true, samples.kept), (false, samples.unkept)] {
-                let mut typist = typist(method, |settings| settings.ctrl_seals_word = on);
-                typist.keys(samples.split.0).ctrl().keys(samples.split.1);
-                assert_eq!(typist.text, shown, "{method:?} {on}");
+                let mut trial = trial(method, |settings| settings.ctrl_seals_word = on);
+                typed(&mut trial, samples.split.0);
+                trial.ctrl();
+                let word = typed(&mut trial, samples.split.1);
+                assert_eq!(word, shown, "{method:?} {on}");
             }
         }
     }

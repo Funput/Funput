@@ -6,10 +6,26 @@
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 use crate::shared::{commands, shell};
-use crate::{Onset, SettingsWindow, Vietnamese};
+use crate::ui::models;
+use crate::{Onset, SettingsWindow, ToneSample, Vietnamese};
 use funput_config::{ExtraOnsetLetters, OnsetLetter, Settings, ToneStyle};
 
+/// The words in the picture and on the slider, by the older rules and the newer.
+const TONES: [(&str, &str); 2] = [("Hòa", "hòa, thúy"), ("Hoà", "hoà, thuý")];
+/// What types the word in the picture.
+const TONE_KEYS: &str = "Hoaf";
+const TONE_KEYS_VNI: &str = "Hoa2";
+
 pub(super) fn wire(window: &SettingsWindow) {
+    let page = window.global::<Vietnamese>();
+    let sample = |(word, pair): (&str, &str)| ToneSample {
+        word: word.into(),
+        pair: pair.into(),
+    };
+    page.set_tones(ModelRc::new(VecModel::from_iter(TONES.map(sample))));
+    page.set_tone_keys(models::letter_caps(TONE_KEYS));
+    page.set_tone_keys_vni(models::letter_caps(TONE_KEYS_VNI));
+
     on!(Vietnamese::on_set_modern_tones, show, |window, on| {
         commands::set_tone_style(match on {
             true => ToneStyle::Modern,
@@ -72,7 +88,8 @@ fn example(letter: OnsetLetter) -> &'static str {
     letter.examples().split(',').next().unwrap_or_default()
 }
 
-/// The page draws what the keys type; here the engine types them.
+/// Here the engine types the examples of the page. The brackets and the sentence it shows
+/// are drawn in Slint, so for those two the words below are copies.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -97,26 +114,18 @@ mod tests {
     #[test]
     fn tones_go_where_the_slider_says() {
         for method in METHODS {
-            let hoa = if method == Method::Vni {
-                "Hoa2"
-            } else {
-                "Hoaf"
+            let (word_keys, pair_keys) = match method {
+                Method::Vni => (TONE_KEYS_VNI, "hoa2, thuy1"),
+                _ => (TONE_KEYS, "hoaf, thuys"),
             };
-            let thuy = if method == Method::Vni {
-                "thuy1"
-            } else {
-                "thuys"
-            };
-            for (tone_style, expected) in [
-                (ToneStyle::Modern, ["Hoà", "thuý"]),
-                (ToneStyle::Traditional, ["Hòa", "thúy"]),
-            ] {
+            let styles = [ToneStyle::Traditional, ToneStyle::Modern];
+            for (tone_style, (word, pair)) in styles.into_iter().zip(TONES) {
                 let settings = Settings {
                     tone_style,
                     ..with(method)
                 };
-                assert_eq!(typed(hoa, settings.clone()), expected[0], "{method:?}");
-                assert_eq!(typed(thuy, settings), expected[1], "{method:?}");
+                assert_eq!(typed(word_keys, settings.clone()), word, "{method:?}");
+                assert_eq!(typed(pair_keys, settings), pair, "{method:?}");
             }
         }
     }

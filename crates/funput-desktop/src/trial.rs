@@ -1,13 +1,14 @@
-//! Trying a gõ tắt trigger inside the window that edits it.
+//! Typing in Funput's own windows: a gõ tắt trigger tried out beside the table, and the
+//! examples in Settings, which their tests type.
 //!
-//! The hook does not reach Funput's own windows, so the field runs a shell of its own,
-//! typing into a piece of text the way the hook types into an app. What the user sees
-//! there is the engine's answer, not an imitation of it.
+//! The hook does not reach those windows, so a trial runs a shell of its own, typing
+//! into a piece of text the way the hook types into an app. What the user sees there is
+//! the engine's answer, not an imitation of it.
 
 use funput_config::Settings;
-use funput_engine::KeySource;
+use funput_engine::{ImeResult, KeySource};
 
-use crate::{ShellState, TriggerKey, plan_inject};
+use crate::{Mods, ShellState, TriggerKey, plan_inject};
 
 /// A text typed only at its end, starting empty.
 pub struct Trial {
@@ -32,10 +33,23 @@ impl Trial {
 
     pub fn key(&mut self, c: char) {
         let result = self.shell.process_key(c, KeySource::Standard);
-        match plan_inject(&result) {
-            Some(plan) => self.replace_end(plan.backspaces, &result.output),
-            None => self.text.push(c),
+        if !self.inject(&result) {
+            self.text.push(c);
         }
+    }
+
+    /// The flip shortcut, whatever its keys are.
+    pub fn flip(&mut self) {
+        let result = self.shell.flip_composing();
+        self.inject(&result);
+    }
+
+    /// Ctrl pressed and let go of alone, which ends the word if the settings say so.
+    pub fn ctrl(&mut self) {
+        self.shell.seal_word(Mods {
+            ctrl: true,
+            ..Mods::default()
+        });
     }
 
     /// Backspace, which right after an expansion gives the trigger back.
@@ -58,6 +72,15 @@ impl Trial {
 
     pub fn text(&self) -> &str {
         &self.text
+    }
+
+    /// Whether there was anything to do. If not, the key itself goes to the text.
+    fn inject(&mut self, result: &ImeResult) -> bool {
+        let plan = plan_inject(result);
+        if let Some(plan) = &plan {
+            self.replace_end(plan.backspaces, &result.output);
+        }
+        plan.is_some()
     }
 
     fn replace_end(&mut self, characters: usize, with: &str) {
@@ -101,6 +124,30 @@ mod tests {
             trial.shell.set_shortcut_on_enter(on);
             "ck".chars().for_each(|c| trial.key(c));
             trial.enter();
+            assert_eq!(trial.text(), text);
+        }
+    }
+
+    #[test]
+    fn the_word_flips_and_flips_back() {
+        let mut trial = trial();
+        "test".chars().for_each(|c| trial.key(c));
+        let accented = trial.text().to_owned();
+        assert_ne!(accented, "test");
+        trial.flip();
+        assert_eq!(trial.text(), "test");
+        trial.flip();
+        assert_eq!(trial.text(), accented);
+    }
+
+    #[test]
+    fn ctrl_ends_the_word_when_it_is_told_to() {
+        for (on, text) in [(true, "dungx"), (false, "dũng")] {
+            let mut trial = trial();
+            trial.shell.set_ctrl_seals_word(on);
+            "dung".chars().for_each(|c| trial.key(c));
+            trial.ctrl();
+            trial.key('x');
             assert_eq!(trial.text(), text);
         }
     }

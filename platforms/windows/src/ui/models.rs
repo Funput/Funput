@@ -36,6 +36,12 @@ pub(super) fn method_name(method: Method) -> &'static str {
     }
 }
 
+/// What is typed, a cap for each letter as the keyboard shows it.
+pub(super) fn letter_caps(typed: &str) -> ModelRc<SharedString> {
+    let caps: Vec<String> = typed.to_uppercase().chars().map(String::from).collect();
+    keycaps(&caps)
+}
+
 /// A key combination, a cap for each key.
 pub(super) fn keycaps(caps: &[String]) -> ModelRc<SharedString> {
     ModelRc::new(VecModel::from_iter(caps.iter().map(SharedString::from)))
