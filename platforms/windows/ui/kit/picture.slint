@@ -64,6 +64,8 @@ export component Icon inherits Image {
     in property <brush> ink: Look.muted;
 
     accessible-role: none;
+    // Leaves it out for a screen reader; see BrandText.
+    visible: true;
     width: root.size;
     height: root.size * 15 / 16;
     colorize: root.ink;
