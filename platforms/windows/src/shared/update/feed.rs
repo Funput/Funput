@@ -12,6 +12,10 @@ use ureq::tls::TlsConfig;
 use super::progress::Progress;
 use super::{Error, FEED_URL, MAX_DOWNLOAD_BYTES, Manifest, Result};
 
+/// How long the server may send nothing. The whole download has no limit: on a slow
+/// line it takes as long as it takes, and only silence says that it is over.
+const SILENCE: Duration = Duration::from_secs(30);
+
 /// The feed URL, allowing a debug-build override (`FUNPUT_UPDATE_FEED`) so the
 /// end-to-end flow can be tested against a local manifest before tagging.
 fn feed_url() -> String {
@@ -27,7 +31,7 @@ fn feed_url() -> String {
 ///
 /// TLS runs on ring, named here because ureq is built without a default crypto
 /// provider (see Cargo.toml); without it the first request would panic.
-fn agent() -> ureq::Agent {
+fn agent(silence: Duration) -> ureq::Agent {
     // rustls 0.23.48 deprecates ring's provider for lacking post-quantum key
     // exchange. That matters little here: the downloaded .exe is trusted through
     // its Ed25519 signature, not through TLS. Revisit when rustls 0.24 drops it.
@@ -39,13 +43,14 @@ fn agent() -> ureq::Agent {
         .tls_config(tls)
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_recv_response(Some(Duration::from_secs(60)))
+        .timeout_per_read(Some(silence))
         .build()
         .into()
 }
 
 /// Fetch and parse the update manifest from the GitHub Release feed.
 pub fn fetch_manifest() -> Result<Manifest> {
-    let mut resp = agent().get(&feed_url()).call().map_err(refused)?;
+    let mut resp = agent(SILENCE).get(&feed_url()).call().map_err(refused)?;
     // `read_to_string` caps the body at ureq's default 10MB: ample for a small
     // JSON manifest and a guard against a runaway feed.
     let body = resp
@@ -58,7 +63,16 @@ pub fn fetch_manifest() -> Result<Manifest> {
 /// Download the `.exe` bytes, enforcing the manifest's expected length. `on_percent`
 /// hears of every whole percent on the way.
 pub fn download(url: &str, expected_len: u64, on_percent: impl FnMut(u8)) -> Result<Vec<u8>> {
-    let resp = agent().get(url).call().map_err(refused)?;
+    download_within(SILENCE, url, expected_len, on_percent)
+}
+
+fn download_within(
+    silence: Duration,
+    url: &str,
+    expected_len: u64,
+    on_percent: impl FnMut(u8),
+) -> Result<Vec<u8>> {
+    let resp = agent(silence).get(url).call().map_err(refused)?;
     receive(resp.into_body().into_reader(), expected_len, on_percent)
 }
 
@@ -90,7 +104,49 @@ fn receive(body: impl Read, expected_len: u64, on_percent: impl FnMut(u8)) -> Re
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+    use std::net::TcpListener;
+    use std::thread;
+
     use super::*;
+
+    /// Downloads 500 bytes from a server on this machine that sends `parts` of 100 with
+    /// a pause of `gap` before each, and then holds the line open without a word.
+    fn from_slow_server(parts: usize, gap: Duration, silence: Duration) -> (Result<Vec<u8>>, u8) {
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/Funput.exe", server.local_addr().unwrap());
+        let (done, wait) = std::sync::mpsc::channel::<()>();
+        let sending = thread::spawn(move || {
+            let (mut line, _) = server.accept().unwrap();
+            let _ = line.read(&mut [0; 2048]);
+            line.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 500\r\n\r\n")
+                .unwrap();
+            for _ in 0..parts {
+                thread::sleep(gap);
+                line.write_all(&[1; 100]).unwrap();
+            }
+            let _ = wait.recv();
+        });
+        let mut percent = 0;
+        let got = download_within(silence, &url, 500, |p| percent = p);
+        drop(done);
+        sending.join().unwrap();
+        (got, percent)
+    }
+
+    #[test]
+    fn a_server_that_goes_silent_is_given_up() {
+        let (got, percent) = from_slow_server(2, Duration::ZERO, Duration::from_millis(300));
+        assert!(matches!(got, Err(Error::Network(_))), "{got:?}");
+        assert_eq!(percent, 40);
+    }
+
+    /// The five pauses together are longer than the silence allowed.
+    #[test]
+    fn a_slow_download_is_not_given_up() {
+        let (got, _) = from_slow_server(5, Duration::from_millis(250), Duration::from_secs(1));
+        assert_eq!(got.unwrap().len(), 500);
+    }
 
     #[test]
     fn a_download_of_another_length_is_refused() {
