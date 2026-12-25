@@ -1,5 +1,6 @@
 //! Wires every page to the settings, and shows them there. "Tổng quan" and "Gõ tắt" have
-//! modules of their own beside this one; the other pages are in here, one each.
+//! modules of their own beside this one; the other pages are in here, one each, with
+//! what more than one page does.
 
 use slint::ComponentHandle;
 
@@ -12,11 +13,12 @@ use super::{overview, shortcuts};
 mod composer;
 mod english;
 mod funput;
+mod transfer;
 mod vietnamese;
 
 pub(super) use composer::start_over;
 pub(super) use english::show as show_english;
-pub(super) use funput::{notice, show_update};
+pub(super) use funput::show_update;
 pub(super) use vietnamese::show as show_vietnamese;
 
 /// Show the typing method everywhere the window has it: picked on "Tổng quan", and in the
@@ -36,5 +38,6 @@ pub(super) fn wire(window: &SettingsWindow) {
     english::wire(window);
     shortcuts::wire(window);
     funput::wire(window);
+    transfer::wire(window);
     composer::wire(window);
 }

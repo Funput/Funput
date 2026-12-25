@@ -1,15 +1,10 @@
-//! "Funput": updates, links, the licences of what ships inside the app, and what is done
-//! with files, in [`transfer`].
-
-mod transfer;
+//! "Funput": updates, links, and the licences of what ships inside the app.
 
 use slint::ComponentHandle;
 
 use crate::shared::commands::{self, UpdateStep};
 use crate::shared::packaged;
 use crate::{About, SettingsWindow, UpdateState};
-
-pub(in crate::ui::settings) use transfer::notice;
 
 const BE_VIETNAM_PRO: &str = include_str!("../../../../ui/fonts/be-vietnam-pro-OFL.txt");
 
@@ -25,8 +20,6 @@ pub(super) fn wire(window: &SettingsWindow) {
     if packaged::is_packaged() {
         show_update(window, UpdateStep::Store);
     }
-
-    transfer::wire(window);
 }
 
 /// Show where the updater is. The version found stays for the steps that follow.

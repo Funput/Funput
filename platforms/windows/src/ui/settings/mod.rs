@@ -57,6 +57,15 @@ fn current() -> Option<SettingsWindow> {
     WINDOW.with(|cell| cell.borrow().as_ref().and_then(Weak::upgrade))
 }
 
+/// Say something inside the window. `danger` is for a failure the user has to read, not a
+/// summary they can wave away.
+fn notice(window: &SettingsWindow, title: &str, body: &str, danger: bool) {
+    window.set_notice_title(title.into());
+    window.set_notice_body(body.into());
+    window.set_notice_danger(danger);
+    window.set_notice_open(true);
+}
+
 /// Show where the updater is, if Settings is still open.
 pub(crate) fn set_update_state(step: commands::UpdateStep) {
     if let Some(window) = current() {

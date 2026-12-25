@@ -1,9 +1,8 @@
-//! Files: export, import, and bringing a UniKey table over.
+//! Files, for "Funput" and "Gõ tắt": export, import, and bringing a UniKey table over.
 //!
 //! The file pickers stay native (that is the one dialog Windows should own), but
-//! results are reported through the window's own [`Notice`](../../../../ui/shell/notice.slint)
-//! overlay rather than `rfd::MessageDialog`, a system message box that would look
-//! nothing like this window.
+//! results are reported through the window's own [`notice`] rather than
+//! `rfd::MessageDialog`, a system message box that would look nothing like this window.
 
 mod message;
 
@@ -15,7 +14,7 @@ use funput_config::transfer;
 
 use message::{import_body, shown_path, unikey_body};
 
-use super::super::super::{populate, shortcuts};
+use super::super::{notice, populate, shortcuts};
 
 pub(super) fn wire(window: &SettingsWindow) {
     let page = window.global::<DataActions>();
@@ -118,18 +117,4 @@ fn import<T: Send + 'static>(
             tell(&window, result);
         });
     });
-}
-
-/// Raise the in-window notice. `danger` is for a failure the user has to read, not
-/// a summary they can wave away.
-pub(in crate::ui::settings) fn notice(
-    window: &SettingsWindow,
-    title: &str,
-    body: &str,
-    danger: bool,
-) {
-    window.set_notice_title(title.into());
-    window.set_notice_body(body.into());
-    window.set_notice_danger(danger);
-    window.set_notice_open(true);
 }

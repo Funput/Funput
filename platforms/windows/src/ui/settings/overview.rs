@@ -118,7 +118,7 @@ fn press(window: &SettingsWindow, index: usize) {
     // organization, the only setting here that can refuse. Say where to change it.
     let wanted = !shell::snapshot().launch_at_login;
     let (title, body) = startup_task::refusal(wanted);
-    callbacks::notice(window, title, body, false);
+    super::notice(window, title, body, false);
 }
 
 #[cfg(test)]
