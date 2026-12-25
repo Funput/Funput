@@ -13,26 +13,29 @@ export component BackupCard inherits Card {
     tint: QuickTint.violet;
 
     VerticalLayout {
-        HorizontalLayout {
+        VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            cross-axis-alignment: center;
-            spacing: 9px;
-            for icon in [@image-url("../../../kit/keys/icons/tune.svg"), @image-url("../../../kit/keys/icons/shortcuts.svg")]: ArtKey {
-                width: 46px;
-                height: 46px;
-                icon: icon;
-            }
-            Becomes {
-                ink: Look.line(root.tint);
-            }
-            ArtKey {
-                width: 50px;
-                height: 60px;
-                icon: @image-url("../../../kit/keys/icons/file.svg");
-                icon-width: 28px;
-                tint: root.tint;
-                lit: true;
+            HorizontalLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 9px;
+                for icon in [@image-url("../../../kit/keys/icons/tune.svg"), @image-url("../../../kit/keys/icons/shortcuts.svg")]: ArtKey {
+                    width: 46px;
+                    height: 46px;
+                    icon: icon;
+                }
+                Becomes {
+                    ink: Look.line(root.tint);
+                }
+                ArtKey {
+                    width: 50px;
+                    height: 60px;
+                    icon: @image-url("../../../kit/keys/icons/file.svg");
+                    icon-width: 28px;
+                    tint: root.tint;
+                    lit: true;
+                }
             }
         }
         HorizontalLayout {

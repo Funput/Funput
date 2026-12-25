@@ -20,41 +20,36 @@ export component KeyBar inherits Rectangle {
         rise: 2px;
     }
     row := HorizontalLayout {
+        cross-axis-alignment: center;
         padding-left: 16px;
         padding-right: 12px;
         spacing: 11px;
-        VerticalLayout {
-            alignment: center;
-            Picture {
-                width: 14px;
-                height: 17.5px;
-                source: @image-url("../art/logo.svg");
-            }
+        Picture {
+            width: 14px;
+            height: 17.5px;
+            source: @image-url("../art/logo.svg");
         }
         if root.method != "": BrandText {
             text: root.method;
             font-size: 13px;
         }
-        VerticalLayout {
-            alignment: center;
-            HorizontalLayout {
-                spacing: 4px;
-                for key in root.keys: ArtKey {
-                    width: 28px;
-                    height: 28px;
-                    radius: 8px;
-                    font-size: 12.5px;
-                    text: key;
-                }
-                if root.space: ArtKey {
-                    width: 44px;
-                    height: 28px;
-                    radius: 8px;
-                    icon: @image-url("../keys/icons/space.svg");
-                    icon-width: 18px;
-                    tint: QuickTint.warm;
-                    lit: true;
-                }
+        HorizontalLayout {
+            spacing: 4px;
+            for key in root.keys: ArtKey {
+                width: 28px;
+                height: 28px;
+                radius: 8px;
+                font-size: 12.5px;
+                text: key;
+            }
+            if root.space: ArtKey {
+                width: 44px;
+                height: 28px;
+                radius: 8px;
+                icon: @image-url("../keys/icons/space.svg");
+                icon-width: 18px;
+                tint: QuickTint.warm;
+                lit: true;
             }
         }
     }

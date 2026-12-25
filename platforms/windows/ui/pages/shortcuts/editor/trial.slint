@@ -25,18 +25,15 @@ export component TrialField inherits Well {
         y: root.tall ? 2px : 0px;
         width: 84px;
         height: 48px;
+        cross-axis-alignment: center;
         spacing: 7px;
-        VerticalLayout {
-            alignment: center;
-            Icon {
-                size: 16px;
-                source: @image-url("../../../kit/keys/icons/try.svg");
-            }
+        Icon {
+            size: 16px;
+            source: @image-url("../../../kit/keys/icons/try.svg");
         }
         Text {
             accessible-role: none;
             text: "Gõ thử";
-            vertical-alignment: center;
             font-size: 13.5px;
             font-weight: 600;
             color: Look.muted;

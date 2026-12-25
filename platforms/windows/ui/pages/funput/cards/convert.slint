@@ -12,26 +12,29 @@ export component ConvertCard inherits Card {
     tint: QuickTint.warm;
 
     VerticalLayout {
-        HorizontalLayout {
+        VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            cross-axis-alignment: center;
-            spacing: 8px;
-            Text {
-                accessible-role: none;
-                // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
-                text: "TiÕng ViÖt";
-                font-size: 17px;
-                font-weight: 600;
-                color: Look.muted;
-            }
-            Becomes {
-                ink: Look.line(root.tint);
-            }
-            BrandText {
-                text: "Tiếng Việt";
-                font-size: 18px;
-                color: Look.tint(root.tint);
+            HorizontalLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 8px;
+                Text {
+                    accessible-role: none;
+                    // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
+                    text: "TiÕng ViÖt";
+                    font-size: 17px;
+                    font-weight: 600;
+                    color: Look.muted;
+                }
+                Becomes {
+                    ink: Look.line(root.tint);
+                }
+                BrandText {
+                    text: "Tiếng Việt";
+                    font-size: 18px;
+                    color: Look.tint(root.tint);
+                }
             }
         }
         PushKey {

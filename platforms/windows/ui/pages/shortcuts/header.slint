@@ -27,114 +27,102 @@ export component ShortcutsHeader inherits HorizontalLayout {
     in property <float> scale: 1;
 
     height: 52px;
+    cross-axis-alignment: center;
     spacing: 9px;
 
     BrandText {
         text: "Gõ tắt";
+        height: 100%;
+        vertical-alignment: center;
         font-size: 25px;
         letter-spacing: -0.5px;
         accessible-role: text;
     }
     Rectangle { width: 5px; }
-    VerticalLayout {
-        alignment: center;
-        SmallSwitch {
-            width: 116px;
-            height: 44px;
-            radius: 14px;
-            font-size: 14px;
-            label: "Gõ tắt";
-            on: Shortcuts.enabled;
-            switched(on) => { Shortcuts.set-enabled(on); }
-        }
+    SmallSwitch {
+        width: 116px;
+        height: 44px;
+        radius: 14px;
+        font-size: 14px;
+        label: "Gõ tắt";
+        on: Shortcuts.enabled;
+        switched(on) => { Shortcuts.set-enabled(on); }
     }
     Rectangle { horizontal-stretch: 1; }
-    if Shortcuts.can-undo: VerticalLayout {
-        alignment: center;
-        KeyButton {
-            icon: @image-url("../../kit/keys/icons/undo.svg");
-            label: "Hoàn tác";
-            compact: root.compact;
-            clicked => { Shortcuts.undo(); }
-        }
+    if Shortcuts.can-undo: KeyButton {
+        icon: @image-url("../../kit/keys/icons/undo.svg");
+        label: "Hoàn tác";
+        compact: root.compact;
+        clicked => { Shortcuts.undo(); }
     }
-    VerticalLayout {
-        alignment: center;
-        how-button := KeyButton {
-            icon: @image-url("../../kit/keys/icons/tune.svg");
-            label: "Cách bung";
-            compact: root.compact;
-            clicked => { how.show(); }
-        }
-        how := PopupWindow {
-            x: how-button.x + how-button.width - how-panel.panel-width - how-panel.gutter;
-            y: how-button.y + how-button.height;
-            width: how-panel.width;
-            height: how-panel.height;
-            close-policy: close-on-click-outside;
-            how-panel := Popover {
-                scale: root.scale;
-                panel-width: 320px;
-                for key[i] in Shortcuts.how: PopoverLine {
-                    height: 56px;
-                    label: key.label + ", " + key.detail;
-                    accessible-checkable: true;
-                    accessible-checked: key.on;
-                    clicked => { Shortcuts.press-how(i); }
-                    KeyFace {
-                        scale: 1.08;
-                        face: key.face;
-                        tint: key.tint;
-                        lit: key.on;
-                        name: key.label;
-                        detail: key.detail;
-                    }
+    how-button := KeyButton {
+        icon: @image-url("../../kit/keys/icons/tune.svg");
+        label: "Cách bung";
+        compact: root.compact;
+        clicked => { how.show(); }
+    }
+    how := PopupWindow {
+        x: how-button.x + how-button.width - how-panel.panel-width - how-panel.gutter;
+        y: how-button.y + how-button.height;
+        width: how-panel.width;
+        height: how-panel.height;
+        close-policy: close-on-click-outside;
+        how-panel := Popover {
+            scale: root.scale;
+            panel-width: 320px;
+            for key[i] in Shortcuts.how: PopoverLine {
+                height: 56px;
+                label: key.label + ", " + key.detail;
+                accessible-checkable: true;
+                accessible-checked: key.on;
+                clicked => { Shortcuts.press-how(i); }
+                KeyFace {
+                    scale: 1.08;
+                    face: key.face;
+                    tint: key.tint;
+                    lit: key.on;
+                    name: key.label;
+                    detail: key.detail;
                 }
             }
         }
     }
-    VerticalLayout {
-        alignment: center;
-        file-button := KeyButton {
-            icon: @image-url("../../kit/keys/icons/file.svg");
-            label: "Nhập, xuất";
-            compact: root.compact;
-            enabled: !Shortcuts.busy;
-            clicked => { files.show(); }
-        }
-        files := PopupWindow {
-            x: file-button.x + file-button.width - file-panel.panel-width - file-panel.gutter;
-            y: file-button.y + file-button.height;
-            width: file-panel.width;
-            height: file-panel.height;
-            // Pressing a line opens a dialog of Windows, so the popup makes way for it.
-            close-policy: close-on-click;
-            file-panel := Popover {
-                scale: root.scale;
-                panel-width: 236px;
-                FileLine {
-                    label: "Nhập từ UniKey";
-                    clicked => { DataActions.import-unikey(); }
-                }
-                FileLine {
-                    label: "Nhập cấu hình Funput";
-                    clicked => { DataActions.import-config(); }
-                }
-                FileLine {
-                    label: "Xuất cấu hình Funput";
-                    clicked => { DataActions.export-config(); }
-                }
+    file-button := KeyButton {
+        icon: @image-url("../../kit/keys/icons/file.svg");
+        label: "Nhập, xuất";
+        compact: root.compact;
+        enabled: !Shortcuts.busy;
+        clicked => { files.show(); }
+    }
+    files := PopupWindow {
+        x: file-button.x + file-button.width - file-panel.panel-width - file-panel.gutter;
+        y: file-button.y + file-button.height;
+        width: file-panel.width;
+        height: file-panel.height;
+        // Pressing a line opens a dialog of Windows, so the popup makes way for it.
+        close-policy: close-on-click;
+        file-panel := Popover {
+            scale: root.scale;
+            panel-width: 236px;
+            FileLine {
+                label: "Nhập từ UniKey";
+                clicked => { DataActions.import-unikey(); }
+            }
+            FileLine {
+                label: "Nhập cấu hình Funput";
+                clicked => { DataActions.import-config(); }
+            }
+            FileLine {
+                label: "Xuất cấu hình Funput";
+                clicked => { DataActions.export-config(); }
             }
         }
     }
-    VerticalLayout {
-        alignment: center;
-        KeyButton {
-            icon: @image-url("../../kit/keys/icons/plus.svg");
-            label: "Thêm";
-            lit: true;
-            enabled: !Shortcuts.busy;
-            clicked => { Shortcuts.add(); }
-        }
+    KeyButton {
+        icon: @image-url("../../kit/keys/icons/plus.svg");
+        label: "Thêm";
+        lit: true;
+        enabled: !Shortcuts.busy;
+        clicked => { Shortcuts.add(); }
     }
 }

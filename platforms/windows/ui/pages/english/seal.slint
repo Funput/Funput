@@ -23,19 +23,19 @@ export component SealCard inherits Card {
     title: "Giữ nguyên từ";
     tint: QuickTint.cool;
     switchable: true;
-    lit: root.on;
 
     VerticalLayout {
-        HorizontalLayout {
+        VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            spacing: 7px;
-            for key in root.samples.head: VerticalLayout {
+            HorizontalLayout {
                 alignment: center;
-                LetterKey { text: key; narrow: root.narrow; }
-            }
-            VerticalLayout {
-                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 7px;
+                for key in root.samples.head: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
                 LetterKey {
                     width: 56px;
                     text: "Ctrl";
@@ -43,10 +43,10 @@ export component SealCard inherits Card {
                     lit: root.on;
                     dim: true;
                 }
-            }
-            for key in root.samples.tail: VerticalLayout {
-                alignment: center;
-                LetterKey { text: key; narrow: root.narrow; }
+                for key in root.samples.tail: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
             }
         }
         Well {

@@ -18,33 +18,27 @@ component Note inherits Rectangle {
     accessible-label: Shortcuts.note;
 
     HorizontalLayout {
+        cross-axis-alignment: center;
         padding-left: 14px;
         padding-right: 10px;
         spacing: 10px;
-        VerticalLayout {
-            alignment: center;
-            Icon {
-                source: @image-url("../../../kit/keys/icons/warning.svg");
-                ink: Look.warning;
-            }
+        Icon {
+            source: @image-url("../../../kit/keys/icons/warning.svg");
+            ink: Look.warning;
         }
         words := Text {
             accessible-role: none;
             horizontal-stretch: 1;
             text: Shortcuts.note;
             wrap: word-wrap;
-            vertical-alignment: center;
             font-size: 13.5px;
             font-weight: 600;
             color: Look.warning;
         }
-        if Shortcuts.twin >= 0: VerticalLayout {
-            alignment: center;
-            KeyButton {
-                height: 32px;
-                label: "Mở mục đó";
-                clicked => { Shortcuts.open-row(Shortcuts.twin); }
-            }
+        if Shortcuts.twin >= 0: KeyButton {
+            height: 32px;
+            label: "Mở mục đó";
+            clicked => { Shortcuts.open-row(Shortcuts.twin); }
         }
     }
 }
