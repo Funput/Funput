@@ -1,16 +1,17 @@
-// The groove a text field sits in, the same one the sliders run in.
+// The groove a text field sits in, and the sliders run in.
 
 import { Look } from "../look.slint";
 
 export component Well inherits Rectangle {
     in property <bool> focused;
     in property <length> radius: 16px;
+    // The light on its lower edge.
+    in property <color> lip: Look.shine.transparentize(0.4);
 
     Rectangle {
         y: 1px;
         border-radius: root.radius;
-        background: Look.shine;
-        opacity: 0.6;
+        background: root.lip;
     }
     Rectangle {
         border-radius: root.radius;

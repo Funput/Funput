@@ -39,7 +39,6 @@ component Typed inherits HorizontalLayout {
 export component BracketsCard inherits Card {
     title: "Phím ngoặc vuông";
     tint: QuickTint.warm;
-    lit: Vietnamese.brackets;
     switchable: true;
     on: Vietnamese.brackets;
     switched(on) => { Vietnamese.set-brackets(on); }

@@ -33,11 +33,13 @@ component Field inherits Rectangle {
         alignment: start;
         BrandText {
             text: Vietnamese.auto-capitalize ? "X" : "x";
+            vertical-alignment: center;
             font-size: 15.5px;
             color: Vietnamese.auto-capitalize ? Look.tint(QuickTint.warm) : Look.ink;
         }
         BrandText {
             text: "in chào";
+            vertical-alignment: center;
             font-size: 15.5px;
         }
         Rectangle {
@@ -108,7 +110,6 @@ component Keyboard inherits Rectangle {
 export component CapitalsCard inherits Card {
     title: "Tự động viết hoa";
     tint: QuickTint.warm;
-    lit: Vietnamese.auto-capitalize;
     switchable: true;
     on: Vietnamese.auto-capitalize;
     // The keyboard stands on the border.

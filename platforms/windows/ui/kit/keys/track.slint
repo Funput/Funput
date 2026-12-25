@@ -2,6 +2,7 @@
 // the groove that pick an option.
 
 import { Look } from "../look.slint";
+import { Well } from "../parts/well.slint";
 import { KeyGlow, Keycap } from "keycap.slint";
 
 /// The groove and its keycap. The places go in as children, on top of both.
@@ -21,22 +22,9 @@ export component Track inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: root.label;
 
-    // The lit lower lip of the groove.
-    Rectangle {
-        y: 1px;
-        border-radius: root.radius;
-        background: Look.shine;
-    }
-    Rectangle {
-        border-radius: root.radius;
-        background: Look.panel;
-    }
-    Rectangle {
-        border-radius: root.radius;
-        background: Look.well;
-        inner-shadow-offset-y: 2px;
-        inner-shadow-blur: 5px;
-        inner-shadow-color: Look.well-shade;
+    Well {
+        radius: root.radius;
+        lip: Look.shine;
     }
     Rectangle {
         x: root.inset + root.current * root.place-w;
