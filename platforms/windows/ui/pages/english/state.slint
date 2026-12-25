@@ -51,6 +51,9 @@ export global English {
 
     // How far a word that is not Vietnamese is left alone: 0 not at all, 3 at once.
     in property <int> level;
+    // The spelling check, which belongs to the second level. The tray and older configs
+    // can leave it on at the third, where it then keeps accents off as well.
+    in property <bool> spell-check;
     in property <HotkeyPick> toggle;
     in property <HotkeyPick> flip;
     in property <bool> ctrl-keeps-word;

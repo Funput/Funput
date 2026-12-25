@@ -66,6 +66,7 @@ fn pick<P: Preset>(hotkey: &'static LocalKey<RefCell<HotkeyState<P>>>, index: i3
 pub(in crate::ui::settings) fn show(window: &SettingsWindow, settings: &Settings) {
     let page = window.global::<English>();
     page.set_level(level(settings));
+    page.set_spell_check(settings.spell_check);
     page.set_ctrl_keeps_word(settings.ctrl_seals_word);
     page.set_toggle(TOGGLE.with_borrow_mut(|toggle| toggle.show(settings)));
     page.set_flip(FLIP.with_borrow_mut(|flip| flip.show(settings)));

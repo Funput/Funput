@@ -13,6 +13,8 @@ import { English, EnglishSamples, HotkeyKind } from "state.slint";
 export component EnglishPage inherits PageFrame {
     // Whether the third level mends the example, once the space bar ends it.
     private property <bool> mended: root.samples.words[2] == root.samples.words[3];
+    // Whether the spelling check has seen to it that there is nothing to mend.
+    private property <bool> spared: English.level == 2 && English.spell-check;
     private property <EnglishSamples> samples: Typing.method == TypingMethod.vni ? English.vni
         : Typing.method == TypingMethod.telex-plus ? English.telex-plus
         : English.telex;
@@ -32,6 +34,7 @@ export component EnglishPage inherits PageFrame {
                     word: root.samples.words[3];
                     accented: root.samples.words[0];
                     mended: root.mended;
+                    spared: root.spared;
                     picked(i) => { English.set-level(i); }
                 }
             }
@@ -40,7 +43,7 @@ export component EnglishPage inherits PageFrame {
             room: root.lead-h;
             sky: Sky.pink;
             before: root.samples.before;
-            word: root.samples.words[English.level];
+            word: root.samples.words[root.spared ? 3 : English.level];
             method: Typing.name;
             keys: root.samples.keys;
             space: root.mended && English.level == 2;

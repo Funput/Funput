@@ -105,6 +105,21 @@ mod tests {
         }
     }
 
+    /// The page then shows it as the last level does, see `spared` in page.slint.
+    #[test]
+    fn the_spelling_check_left_on_at_the_third_level_keeps_the_word_as_typed() {
+        for (method, samples) in PAGES {
+            let mut trial = trial(method, |settings| {
+                EnglishLevel::FixedAfterWord.apply(settings);
+                settings.spell_check = true;
+                assert_eq!(EnglishLevel::of(settings), EnglishLevel::FixedAfterWord);
+            });
+            typed(&mut trial, samples.words[3]);
+            trial.key(' ');
+            assert_eq!(trial.text().trim_end(), samples.words[3], "{method:?}");
+        }
+    }
+
     #[test]
     fn the_word_before_it_is_vietnamese_at_every_level() {
         for (method, before, keys) in [

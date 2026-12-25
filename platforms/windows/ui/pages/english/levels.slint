@@ -56,8 +56,9 @@ export component LevelPicker inherits Rectangle {
     // The example of the first line: a word, and what it turns into…
     in property <string> word;
     in property <string> accented;
-    // …and whether the third level turns it back.
+    // …and whether the third level turns it back, or never got to accent it.
     in property <bool> mended;
+    in property <bool> spared;
     callback picked(int);
     /// About the level under the pointer, or else the one picked.
     out property <string> detail: root.levels[root.hovered < 0 ? root.current : root.hovered].detail;
@@ -80,6 +81,7 @@ export component LevelPicker inherits Rectangle {
         {
             name: "Sửa khi xong",
             detail: root.mended ? "Gõ xong từ, từ tiếng Anh tự hiện lại đúng"
+                : root.spared ? "Vần không phải tiếng Việt thì không thêm dấu"
                 : "Từ có số như " + root.word + " vẫn thành " + root.accented,
             icon: @image-url("../../kit/keys/icons/space.svg"),
             tint: QuickTint.violet,
