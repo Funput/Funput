@@ -54,7 +54,7 @@ pub fn check_for_updates() {
 }
 
 /// Download, verify, and swap in the update that was found. Starting it waits for the
-/// user's "Khởi động lại".
+/// user's "Mở lại Funput".
 pub fn install_update() {
     if packaged::is_packaged() {
         return;

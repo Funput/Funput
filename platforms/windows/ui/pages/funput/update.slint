@@ -40,7 +40,7 @@ export component UpdatePanel inherits Well {
             return { title: "Đang tải", detail: About.update-percent + "%", icon: root.get, action: "" };
         }
         if state == UpdateState.ready {
-            return { title: "Đã tải xong", detail: root.newer, icon: root.done, action: "Khởi động lại" };
+            return { title: "Đã tải xong", detail: root.newer, icon: root.done, action: "Mở lại Funput" };
         }
         if state == UpdateState.failed {
             return { title: "Chưa cập nhật được", detail: About.update-error, icon: @image-url("../../kit/keys/icons/warning.svg"), action: "Thử lại" };
