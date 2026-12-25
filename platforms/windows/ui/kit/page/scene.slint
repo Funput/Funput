@@ -56,7 +56,7 @@ export component Scene inherits VerticalLayout {
 
     alignment: center;
 
-    Rectangle {
+    picture := Rectangle {
         width: root.picture-h * 1.6;
         height: root.picture-h + 24px;
         accessible-role: image;
@@ -65,7 +65,8 @@ export component Scene inherits VerticalLayout {
 
         Halo {
             x: -0.35 * parent.width;
-            y: -0.4 * parent.height;
+            // Not past the top of the page, 14px over this row, which would cut it.
+            y: max(-0.4 * parent.height, -14px - (root.height - picture.height) / 2);
             width: parent.width * 1.1;
             height: parent.height * 1.2;
             light: Look.halo(QuickTint.warm);
