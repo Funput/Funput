@@ -92,7 +92,7 @@ impl std::fmt::Display for Error {
             Error::Network(_) => "Hãy kiểm tra mạng rồi thử lại",
             Error::Server(_) | Error::BadManifest(_) => "Máy chủ lỗi, hãy thử lại sau",
             Error::SizeMismatch { .. } => "Tệp tải thiếu, hãy thử lại",
-            Error::BadSignature => "Tệp sai chữ ký, hãy thử lại sau",
+            Error::BadSignature => "Tệp tải bị hỏng, hãy thử lại sau",
             Error::Replace(_) => "Hãy tải bản mới từ GitHub",
         })
     }
