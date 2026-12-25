@@ -8,7 +8,7 @@ import { Typing, TypingMethod } from "../typing.slint";
 import { HotkeyCard } from "hotkey/card.slint";
 import { LevelPicker } from "levels.slint";
 import { SealCard } from "seal.slint";
-import { English, EnglishSamples } from "state.slint";
+import { English, EnglishSamples, HotkeyKind } from "state.slint";
 
 export component EnglishPage inherits PageFrame {
     // Whether the third level mends the example, once the space bar ends it.
@@ -55,10 +55,8 @@ export component EnglishPage inherits PageFrame {
             to: "VI";
             pick: English.toggle;
             scale: root.scale;
-            picked(i) => { English.pick-toggle(i); }
-            recorded(key, ctrl, alt, shift, win) => {
-                English.record-toggle(key, ctrl, alt, shift, win)
-            }
+            picked(i) => { English.pick-hotkey(HotkeyKind.toggle, i); }
+            recorded(press) => { English.record-hotkey(HotkeyKind.toggle, press) }
         }
         HotkeyCard {
             title: "Lật từ vừa gõ";
@@ -69,10 +67,8 @@ export component EnglishPage inherits PageFrame {
             pick: English.flip;
             scale: root.scale;
             switched(on) => { English.set-flip(on); }
-            picked(i) => { English.pick-flip(i); }
-            recorded(key, ctrl, alt, shift, win) => {
-                English.record-flip(key, ctrl, alt, shift, win)
-            }
+            picked(i) => { English.pick-hotkey(HotkeyKind.flip, i); }
+            recorded(press) => { English.record-hotkey(HotkeyKind.flip, press) }
         }
         SealCard {
             samples: root.samples;

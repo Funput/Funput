@@ -3,6 +3,7 @@
 import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { SmallCap } from "../../../kit/parts/caps.slint";
+import { KeyPress } from "../state.slint";
 
 component HeldKey inherits SmallCap {
     font-size: 13px;
@@ -15,9 +16,8 @@ component HeldKey inherits SmallCap {
 export component KeyRecorder inherits FocusScope {
     in property <QuickTint> tint;
     out property <bool> listening;
-    // The key, empty for modifiers alone, then Ctrl, Alt, Shift and Win. False when it
-    // cannot be a shortcut: then it goes on listening.
-    callback recorded(string, bool, bool, bool, bool) -> bool;
+    // False when it cannot be a shortcut: then it goes on listening.
+    callback recorded(KeyPress) -> bool;
 
     private property <bool> refused;
     // Every modifier seen down since the first one, not those down now: letting go of
@@ -47,7 +47,7 @@ export component KeyRecorder inherits FocusScope {
         root.win = false;
     }
     function record(key: string) {
-        if root.recorded(key, root.ctrl, root.alt, root.shift, root.win) {
+        if root.recorded({ key: key, ctrl: root.ctrl, alt: root.alt, shift: root.shift, win: root.win }) {
             root.stop();
         } else {
             root.refused = true;

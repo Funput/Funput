@@ -16,6 +16,18 @@ export struct EnglishSamples {
     unkept: string,
 }
 
+/// The shortcut that changes language, and the one that flips the word just typed.
+export enum HotkeyKind { toggle, flip }
+
+/// What was pressed while recording: a key, empty for modifiers alone, and those held.
+export struct KeyPress {
+    key: string,
+    ctrl: bool,
+    alt: bool,
+    shift: bool,
+    win: bool,
+}
+
 export struct HotkeyCaps {
     keys: [string],
     // The same in one piece, for a screen reader.
@@ -44,12 +56,9 @@ export global English {
     in property <bool> ctrl-keeps-word;
 
     callback set-level(int);
-    callback pick-toggle(int);
-    callback pick-flip(int);
+    callback pick-hotkey(HotkeyKind, int);
+    // False when it cannot be a shortcut.
+    callback record-hotkey(HotkeyKind, KeyPress) -> bool;
     callback set-flip(bool);
-    // A combination pressed while recording: the key, empty for modifiers alone, then
-    // Ctrl, Alt, Shift and Win. False when it cannot be a shortcut.
-    callback record-toggle(string, bool, bool, bool, bool) -> bool;
-    callback record-flip(string, bool, bool, bool, bool) -> bool;
     callback set-ctrl-keeps-word(bool);
 }

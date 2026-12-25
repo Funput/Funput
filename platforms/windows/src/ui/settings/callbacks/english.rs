@@ -4,18 +4,19 @@ mod hotkeys;
 mod samples;
 
 use std::cell::RefCell;
+use std::thread::LocalKey;
 
 use slint::ComponentHandle;
 
 use crate::shared::commands;
-use crate::{English, SettingsWindow};
+use crate::{English, HotkeyKind, SettingsWindow};
 use funput_config::{EnglishLevel, FlipHotkey, Hotkey, Settings};
 
-use hotkeys::{Preset, Shortcut};
+use hotkeys::{HotkeyState, Preset};
 
 thread_local! {
-    static TOGGLE: RefCell<Shortcut<Hotkey>> = const { RefCell::new(Shortcut::new(Hotkey::CtrlBacktick)) };
-    static FLIP: RefCell<Shortcut<FlipHotkey>> = const { RefCell::new(Shortcut::new(FlipHotkey::CtrlShiftZ)) };
+    static TOGGLE: RefCell<HotkeyState<Hotkey>> = const { RefCell::new(HotkeyState::new(Hotkey::CtrlBacktick)) };
+    static FLIP: RefCell<HotkeyState<FlipHotkey>> = const { RefCell::new(HotkeyState::new(FlipHotkey::CtrlShiftZ)) };
 }
 
 pub(super) fn wire(window: &SettingsWindow) {
@@ -36,30 +37,26 @@ pub(super) fn wire(window: &SettingsWindow) {
         true => FLIP.with_borrow(|flip| flip.current().clone()).store(),
         false => commands::set_flip_hotkey(FlipHotkey::Off),
     });
-    on!(English::on_pick_toggle, show, |window, index| {
-        pick(&TOGGLE, index);
-    });
-    on!(English::on_pick_flip, show, |window, index| {
-        pick(&FLIP, index);
-    });
     on!(
-        English::on_record_toggle,
+        English::on_pick_hotkey,
         show,
-        |window, key, ctrl, alt, shift, win| {
-            hotkeys::record::<Hotkey>(&key, ctrl, alt, shift, win)
+        |window, kind, index| match kind {
+            HotkeyKind::Toggle => pick(&TOGGLE, index),
+            HotkeyKind::Flip => pick(&FLIP, index),
         }
     );
     on!(
-        English::on_record_flip,
+        English::on_record_hotkey,
         show,
-        |window, key, ctrl, alt, shift, win| {
-            hotkeys::record::<FlipHotkey>(&key, ctrl, alt, shift, win)
+        |window, kind, press| match kind {
+            HotkeyKind::Toggle => hotkeys::record::<Hotkey>(&press),
+            HotkeyKind::Flip => hotkeys::record::<FlipHotkey>(&press),
         }
     );
 }
 
-fn pick<P: Preset>(shortcut: &'static std::thread::LocalKey<RefCell<Shortcut<P>>>, index: i32) {
-    if let Some(choice) = shortcut.with_borrow(|shortcut| shortcut.option(index as usize)) {
+fn pick<P: Preset>(hotkey: &'static LocalKey<RefCell<HotkeyState<P>>>, index: i32) {
+    if let Some(choice) = hotkey.with_borrow(|hotkey| hotkey.option(index as usize)) {
         choice.store();
     }
 }
@@ -130,8 +127,8 @@ mod tests {
         let state = ShellState::new(Some(file.clone()));
 
         assert_eq!(level(state.settings()), 3);
-        Shortcut::new(Hotkey::CtrlBacktick).show(state.settings());
-        Shortcut::new(FlipHotkey::CtrlShiftZ).show(state.settings());
+        HotkeyState::new(Hotkey::CtrlBacktick).show(state.settings());
+        HotkeyState::new(FlipHotkey::CtrlShiftZ).show(state.settings());
 
         assert_eq!(*state.settings(), settings);
         assert_eq!(std::fs::read(&file).unwrap(), bytes);

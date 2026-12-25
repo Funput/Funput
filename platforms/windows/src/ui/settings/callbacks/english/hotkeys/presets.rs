@@ -1,10 +1,10 @@
-//! The shortcuts Funput comes with, and where the settings keep the one in use.
+//! The hotkeys Funput comes with, and where the settings keep the one in use.
 
 use super::Choice;
 use crate::shared::commands;
 use funput_config::{FlipHotkey, Hotkey, KeyCombo, Settings};
 
-/// A shortcut Funput comes with.
+/// A hotkey Funput comes with.
 pub(in super::super) trait Preset: Copy + PartialEq + 'static {
     /// In the order the menu shows them.
     const ALL: &'static [Self];

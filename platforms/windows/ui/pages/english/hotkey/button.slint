@@ -4,7 +4,7 @@
 import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { Well } from "../../../kit/parts/well.slint";
-import { HotkeyPick } from "../state.slint";
+import { HotkeyPick, KeyPress } from "../state.slint";
 import { FittedCombo } from "combo.slint";
 import { HotkeyMenu } from "menu.slint";
 import { KeyRecorder } from "recorder.slint";
@@ -16,7 +16,7 @@ export component HotkeyButton inherits Rectangle {
     // How much the page is enlarged.
     in property <float> scale: 1;
     callback picked(int);
-    callback recorded(string, bool, bool, bool, bool) -> bool;
+    callback recorded(KeyPress) -> bool;
 
     private property <bool> on: root.pick.on;
     changed on => { recorder.stop(); }
@@ -65,9 +65,7 @@ export component HotkeyButton inherits Rectangle {
         x: 12px;
         width: root.room;
         tint: root.tint;
-        recorded(key, ctrl, alt, shift, win) => {
-            root.recorded(key, ctrl, alt, shift, win)
-        }
+        recorded(press) => { root.recorded(press) }
     }
     Image {
         accessible-role: none;
