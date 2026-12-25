@@ -60,7 +60,9 @@ export component KeyRecorder inherits FocusScope {
 
     focus-on-click: false;
     focus-on-tab-navigation: false;
-    focus-lost(_) => { root.stop(); }
+    // Not `stop`: Slint panics when the focus is given up while it is being taken away,
+    // which is what another window coming to the front does.
+    focus-lost(_) => { root.listening = false; }
 
     key-pressed(event) => {
         if !root.listening {

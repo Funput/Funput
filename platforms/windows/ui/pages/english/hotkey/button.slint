@@ -20,7 +20,7 @@ export component HotkeyButton inherits Rectangle {
 
     private property <bool> on: root.pick.on;
     changed on => { recorder.stop(); }
-    private property <length> room: root.width - 48px;
+    private property <length> room: root.width - 52px;
     // No room for the warning beside the keys: it goes under them. Its width is written
     // down, as measuring it would depend on where it went.
     private property <bool> stacked: root.pick.clash
