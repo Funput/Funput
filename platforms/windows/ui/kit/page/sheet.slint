@@ -12,7 +12,6 @@ import { PushKey } from "../buttons/push.slint";
 export component Sheet inherits Rectangle {
     in property <string> title;
     in property <color> title-color: Look.ink;
-    in property <string> close-label: "Đóng";
     in property <length> panel-width: 400px;
     callback closed();
 
@@ -96,7 +95,7 @@ export component Sheet inherits Rectangle {
                 PushKey {
                     width: 96px;
                     height: 42px;
-                    label: root.close-label;
+                    label: "Đóng";
                     clicked => { root.closed(); }
                 }
             }
