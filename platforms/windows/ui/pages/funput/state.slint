@@ -3,6 +3,8 @@
 /// `store` is a build from Microsoft Store, which owns the updates.
 export enum UpdateState { idle, checking, latest, available, downloading, ready, failed, store }
 
+export struct License { name: string, text: string }
+
 export global About {
     in property <string> version;
     in property <UpdateState> update;
@@ -12,7 +14,7 @@ export global About {
     // What went wrong, as one short line that says what to do.
     in property <string> update-error;
     // The licences of what ships inside the app, and whether they lie open over the window.
-    in property <string> licenses;
+    in property <[License]> licenses;
     in-out property <bool> reading-licenses;
 
     callback open-link(string);

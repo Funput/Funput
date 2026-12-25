@@ -1,5 +1,5 @@
-// The licences of what ships inside Funput, readable in the app itself: the portable
-// build is a single .exe, with no file beside it to put them in.
+// The licences of Funput and of what ships inside it, readable in the app itself: the
+// portable build is a single .exe, with no file beside it to put them in.
 
 import { Look } from "../../kit/look.slint";
 import { Sheet } from "../../kit/page/sheet.slint";
@@ -12,17 +12,21 @@ export component LicenseSheet inherits Sheet {
     panel-width: 620px;
     closed => { About.reading-licenses = false; }
 
-    Text {
-        text: "Phông chữ Be Vietnam Pro, SIL Open Font License 1.1";
-        wrap: word-wrap;
-        font-size: 14px;
-        font-weight: 600;
-        color: Look.ink;
-    }
-    Text {
-        text: About.licenses;
-        wrap: word-wrap;
-        font-size: 13px;
-        color: Look.muted;
+    for license[i] in About.licenses: VerticalLayout {
+        padding-top: i > 0 ? 14px : 0px;
+        spacing: 14px;
+        Text {
+            text: license.name;
+            wrap: word-wrap;
+            font-size: 14px;
+            font-weight: 600;
+            color: Look.ink;
+        }
+        Text {
+            text: license.text;
+            wrap: word-wrap;
+            font-size: 13px;
+            color: Look.muted;
+        }
     }
 }
