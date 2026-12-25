@@ -5,7 +5,7 @@ import { BrandText } from "../../kit/text.slint";
 import { KeyButton } from "../../kit/buttons/key.slint";
 import { Popover, PopoverLine } from "../../kit/popover.slint";
 import { KeyFace } from "../../kit/keys/face.slint";
-import { KeySlider } from "../../kit/keys/slider.slint";
+import { SmallSwitch } from "../../kit/page/card.slint";
 import { DataActions } from "../funput/state.slint";
 import { Shortcuts } from "state.slint";
 
@@ -38,17 +38,14 @@ export component ShortcutsHeader inherits HorizontalLayout {
     Rectangle { width: 5px; }
     VerticalLayout {
         alignment: center;
-        KeySlider {
+        SmallSwitch {
             width: 116px;
             height: 44px;
             radius: 14px;
-            inset: 4px;
             font-size: 14px;
             label: "Gõ tắt";
-            options: ["Tắt", "Bật"];
-            flips: true;
-            current: Shortcuts.enabled ? 1 : 0;
-            picked(i) => { Shortcuts.set-enabled(i == 1); }
+            on: Shortcuts.enabled;
+            switched(on) => { Shortcuts.set-enabled(on); }
         }
     }
     Rectangle { horizontal-stretch: 1; }
@@ -70,14 +67,14 @@ export component ShortcutsHeader inherits HorizontalLayout {
             clicked => { how.show(); }
         }
         how := PopupWindow {
-            x: how-button.x + how-button.width - self.width / root.scale + 18px;
+            x: how-button.x + how-button.width - how-panel.panel-width - how-panel.gutter;
             y: how-button.y + how-button.height;
-            width: 356px * root.scale;
+            width: how-panel.width;
             height: how-panel.height;
             close-policy: close-on-click-outside;
             how-panel := Popover {
                 scale: root.scale;
-                height: (Shortcuts.how.length * 58px + 45px) * self.scale;
+                panel-width: 320px;
                 for key[i] in Shortcuts.how: PopoverLine {
                     height: 56px;
                     label: key.label + ", " + key.detail;
@@ -106,15 +103,15 @@ export component ShortcutsHeader inherits HorizontalLayout {
             clicked => { files.show(); }
         }
         files := PopupWindow {
-            x: file-button.x + file-button.width - self.width / root.scale + 18px;
+            x: file-button.x + file-button.width - file-panel.panel-width - file-panel.gutter;
             y: file-button.y + file-button.height;
-            width: 272px * root.scale;
+            width: file-panel.width;
             height: file-panel.height;
             // Pressing a line opens a dialog of Windows, so the popup makes way for it.
             close-policy: close-on-click;
             file-panel := Popover {
                 scale: root.scale;
-                height: (3 * 46px + 43px) * self.scale;
+                panel-width: 236px;
                 FileLine {
                     label: "Nhập từ UniKey";
                     clicked => { DataActions.import-unikey(); }

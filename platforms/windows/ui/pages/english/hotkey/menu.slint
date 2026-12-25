@@ -24,16 +24,16 @@ export component HotkeyMenu inherits Rectangle {
     height: 0px;
 
     popup := PopupWindow {
-        // A little wider than the button, plus the room for the shadow.
-        x: -24px;
-        y: 10px - self.height / root.scale;
-        width: (root.anchor-width + 45px) * root.scale;
+        // A little wider than the button, and clear of its upper edge.
+        x: -6px - panel.gutter;
+        y: panel.gutter - 8px - self.height / root.scale;
+        width: panel.width;
         height: panel.height;
         close-policy: close-on-click-outside;
 
         panel := Popover {
             scale: root.scale;
-            height: ((root.pick.options.length + 1) * 46px + 43px) * self.scale;
+            panel-width: root.anchor-width + 9px;
             for option[i] in root.pick.options: line := PopoverLine {
                 private property <bool> chosen: i == root.pick.current;
                 label: option.name;

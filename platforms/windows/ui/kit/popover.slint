@@ -3,13 +3,18 @@
 import { Look } from "look.slint";
 import { Pressable } from "buttons/pressable.slint";
 
-/// The panel. It goes inside a PopupWindow, which decides where it opens and when it
-/// closes; `gutter` is the room its shadow needs around it.
+/// The panel, as tall as its lines and with room around it for its shadow. It goes inside
+/// a PopupWindow of the same size, which decides where it opens and when it closes.
 export component Popover inherits Rectangle {
+    in property <length> panel-width;
+    // How far the panel is from the sides and the bottom, and half that from the top.
     out property <length> gutter: 18px;
     // For a page that is enlarged: a popup is not, though it opens where the page says.
-    // The size it is given counts it in.
+    // The size counts it in.
     in property <float> scale: 1;
+
+    width: (root.panel-width + 2 * root.gutter) * root.scale;
+    height: (lines.preferred-height + 1.5 * root.gutter) * root.scale;
 
     sheet := Rectangle {
         x: 0px;
@@ -22,8 +27,8 @@ export component Popover inherits Rectangle {
         Rectangle {
             x: root.gutter;
             y: root.gutter / 2;
-            width: sheet.width - 2 * root.gutter;
-            height: sheet.height - 1.5 * root.gutter;
+            width: root.panel-width;
+            height: lines.preferred-height;
             border-radius: 18px;
             border-width: 1px;
             border-color: Look.edge;
@@ -32,7 +37,7 @@ export component Popover inherits Rectangle {
             drop-shadow-blur: 18px;
             drop-shadow-color: Look.drop;
 
-            VerticalLayout {
+            lines := VerticalLayout {
                 padding: 9px;
                 spacing: 2px;
                 @children
