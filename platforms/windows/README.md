@@ -47,6 +47,23 @@
   <sub>Trang Gõ tắt: tìm và nhảy theo chữ cái ở bên trái, soạn và gõ thử ở bên phải.</sub>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-vietnamese.png">
+    <img src="../../assets/screenshot/windows-vietnamese-light.png" width="270" alt="Trang Tiếng Việt của Cài đặt Funput trên Windows">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-english.png">
+    <img src="../../assets/screenshot/windows-english-light.png" width="270" alt="Trang Anh - Việt của Cài đặt Funput trên Windows">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-funput.png">
+    <img src="../../assets/screenshot/windows-funput-light.png" width="270" alt="Trang Funput của Cài đặt Funput trên Windows">
+  </picture>
+  <br>
+  <sub>Các trang Tiếng Việt, Anh - Việt và Funput: mỗi cài đặt có một hình cho thấy nó làm gì.</sub>
+</p>
+
 ## Tính năng
 
 | | |
