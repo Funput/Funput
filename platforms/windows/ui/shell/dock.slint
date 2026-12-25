@@ -78,11 +78,10 @@ export component Dock inherits Rectangle {
 
     private property <[Tab]> tabs: [
         { id: "overview", label: "Tổng quan", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/home.svg") },
-        { id: "typing", label: "Cách gõ", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/keyboard.svg") },
-        { id: "keyboard", label: "Phím tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/swap.svg") },
+        { id: "vietnamese", label: "Tiếng Việt", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/vietnamese.svg") },
+        { id: "english", label: "Anh - Việt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/swap.svg") },
         { id: "shortcuts", label: "Gõ tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/shortcuts.svg") },
-        { id: "data", label: "Dữ liệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/data.svg") },
-        { id: "about", label: "Giới thiệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/info.svg") },
+        { id: "funput", label: "Funput", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/leaf.svg") },
     ];
     private property <length> top: 20px;
     private property <length> pitch: clamp((root.height - root.top) / root.tabs.length, 68px, 76px);

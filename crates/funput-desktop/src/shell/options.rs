@@ -1,6 +1,8 @@
 //! The individual setting writes the Settings UI drives. Each persists.
 
-use funput_config::{ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, ToneStyle};
+use funput_config::{
+    EnglishLevel, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, ToneStyle,
+};
 use funput_core::{InputMethod, ToneStyle as CoreToneStyle};
 
 use super::ShellState;
@@ -24,6 +26,11 @@ impl ShellState {
 
     pub fn set_spell_check(&mut self, on: bool) {
         self.update_config(|s| s.spell_check = on);
+    }
+
+    /// The three settings above, as the one choice some shells show them as.
+    pub fn set_english_level(&mut self, level: EnglishLevel) {
+        self.update_config(|s| level.apply(s));
     }
 
     pub fn set_auto_capitalize(&mut self, on: bool) {

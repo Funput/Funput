@@ -1,0 +1,33 @@
+// "Anh - Việt" state, owned by Rust (src/ui/settings/callbacks/english.rs).
+
+export struct HotkeyCaps {
+    keys: [string],
+}
+
+/// A shortcut of Funput's own, and what it can be changed to.
+export struct HotkeyPick {
+    options: [HotkeyCaps],
+    // The one in use. It keeps its place while the shortcut is off.
+    current: int,
+    on: bool,
+    // Windows uses the same keys.
+    clash: bool,
+}
+
+export global English {
+    // How far a word that is not Vietnamese is left alone: 0 not at all, 3 at once.
+    in property <int> level;
+    in property <HotkeyPick> toggle;
+    in property <HotkeyPick> flip;
+    in property <bool> ctrl-keeps-word;
+
+    callback set-level(int);
+    callback pick-toggle(int);
+    callback pick-flip(int);
+    callback set-flip(bool);
+    // A combination pressed while recording: the key, empty for modifiers alone, then
+    // Ctrl, Alt, Shift and Win. False when it cannot be a shortcut.
+    callback record-toggle(string, bool, bool, bool, bool) -> bool;
+    callback record-flip(string, bool, bool, bool, bool) -> bool;
+    callback set-ctrl-keeps-word(bool);
+}

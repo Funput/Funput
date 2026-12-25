@@ -1,0 +1,29 @@
+// Settings → "Tiếng Việt".
+
+import { Card, SmallSwitch } from "../../kit/page/card.slint";
+import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
+import { Scene, Sky } from "../../kit/page/scene.slint";
+import { QuickTint } from "../../kit/look.slint";
+
+export component VietnamesePage inherits PageFrame {
+    Lead {
+        height: root.lead-h;
+        LeadText {
+            title: "Kiểu đặt dấu";
+        }
+        Scene {
+            room: root.lead-h;
+            sky: Sky.blue;
+            before: "Hoà";
+            word: "Bình";
+            method: "Telex";
+            keys: ["C", "O", "F"];
+        }
+    }
+    CardRow {
+        height: root.cards-h;
+        Card { title: "Một"; tint: QuickTint.warm; }
+        Card { title: "Hai"; tint: QuickTint.violet; switchable: true; on: true; }
+        Card { title: "Ba"; tint: QuickTint.cool; switchable: true; }
+    }
+}

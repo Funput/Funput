@@ -1,0 +1,29 @@
+// Settings → "Anh - Việt".
+
+import { Card, SmallSwitch } from "../../kit/page/card.slint";
+import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
+import { Scene, Sky } from "../../kit/page/scene.slint";
+import { QuickTint } from "../../kit/look.slint";
+
+export component EnglishPage inherits PageFrame {
+    Lead {
+        height: root.lead-h;
+        LeadText {
+            title: "Từ tiếng Anh";
+        }
+        Scene {
+            room: root.lead-h;
+            sky: Sky.pink;
+            before: "Uống";
+            word: "coffee";
+            method: "Telex";
+            keys: ["C", "O", "F"];
+        }
+    }
+    CardRow {
+        height: root.cards-h;
+        Card { title: "Một"; tint: QuickTint.warm; }
+        Card { title: "Hai"; tint: QuickTint.violet; switchable: true; on: true; }
+        Card { title: "Ba"; tint: QuickTint.cool; switchable: true; }
+    }
+}

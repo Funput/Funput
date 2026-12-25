@@ -1,0 +1,28 @@
+// "Funput" state, owned by Rust (src/ui/settings/callbacks/funput.rs).
+
+/// `store` is a build from Microsoft Store, which owns the updates.
+export enum UpdateState { idle, checking, latest, available, downloading, ready, failed, store }
+
+export global About {
+    in property <string> version;
+    in property <UpdateState> update;
+    in property <string> update-version;
+    // 0 to 100, while downloading.
+    in property <int> update-percent;
+    in property <string> update-error;
+    // The licences of what ships inside the app.
+    in property <string> licenses;
+
+    callback open-link(string);
+    callback check-update();
+    callback install-update();
+    callback relaunch-now();
+}
+
+/// Also used by the header of "Gõ tắt".
+export global DataActions {
+    callback export-config();
+    callback import-config();
+    callback import-unikey();
+    callback open-convert();
+}

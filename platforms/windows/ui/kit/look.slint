@@ -31,6 +31,12 @@ export global Look {
     out property <color> accent: Theme.dark ? #d3b4ff : #7a22f0;
     // A panel lying over the page.
     out property <color> sheet: Theme.dark ? #1a1922 : #ffffff;
+    // Over the window, under a panel that has to be read first.
+    out property <color> scrim: Theme.dark ? #0000008c : #00000040;
+    // A card of the page, with the waves behind it showing through a little.
+    out property <brush> card: Theme.dark
+        ? @linear-gradient(155deg, #3d384ad9, #262331c7 60%, #302a41d9)
+        : @linear-gradient(160deg, #ffffffe8, #fffaf6d0 50%, #f1ebffe0);
 
     // Keycap: a lit face standing on two darker steps.
     out property <brush> face: Theme.dark
@@ -49,6 +55,8 @@ export global Look {
     out property <color> logo-shadow: Theme.dark ? #00000088 : #5a1f8a66;
     out property <float> waves: Theme.dark ? 0.55 : 0.75;
     out property <float> glow: Theme.dark ? 0.75 : 0.5;
+    // The same, for a pool of light behind something.
+    out property <float> haze: Theme.dark ? 0.24 : 0.17;
 
     // The four stops every rainbow runs through.
     private property <color> orange: Theme.dark ? #ffac63 : #ff832f;

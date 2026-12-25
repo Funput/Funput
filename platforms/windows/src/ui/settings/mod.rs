@@ -12,7 +12,7 @@ use slint::{CloseRequestResponse, ComponentHandle, Weak};
 use crate::shared::commands;
 use crate::shared::packaged;
 use crate::ui::{common, system_accent};
-use crate::{Look, SettingsWindow, Theme};
+use crate::{Look, SettingsWindow, Theme, UpdateState};
 
 use populate::populate;
 
@@ -55,8 +55,10 @@ pub(super) fn open() {
 /// Map legacy tab ids so tray/CC deep-links from older builds still land.
 fn remap_tab(tab: &str) -> &str {
     match tab {
-        "input" | "smart" => "typing",
         "general" | "apps" => "overview",
+        "typing" | "input" | "smart" => "vietnamese",
+        "keyboard" => "english",
+        "data" | "about" => "funput",
         other => other,
     }
 }
@@ -72,18 +74,46 @@ fn current() -> Option<SettingsWindow> {
 }
 
 /// Reflect an asynchronous updater step if Settings is still open.
-pub(crate) fn set_update_state(state: &str, version: &str, message: &str) {
+pub(crate) fn set_update_state(state: UpdateState, version: &str, error: &str) {
     if let Some(window) = current() {
-        populate::show_update(&window, state, version, message);
+        callbacks::show_update(&window, state, version, error);
     }
 }
 
 pub(super) fn open_and_check_updates() {
     open();
     if let Some(window) = current() {
-        window.set_active("about".into());
+        window.set_active("funput".into());
     }
     if !packaged::is_packaged() {
         commands::check_for_updates();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::remap_tab;
+
+    #[test]
+    fn a_page_that_moved_still_opens() {
+        let dock = include_str!("../../../ui/shell/dock.slint");
+        for old in [
+            "general",
+            "apps",
+            "typing",
+            "input",
+            "smart",
+            "keyboard",
+            "data",
+            "about",
+            "overview",
+            "shortcuts",
+        ] {
+            let tab = remap_tab(old);
+            assert!(
+                dock.contains(&format!("id: \"{tab}\"")),
+                "{old} opens {tab}"
+            );
+        }
     }
 }

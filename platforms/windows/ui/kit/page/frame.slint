@@ -1,0 +1,90 @@
+// How a settings page is laid out: the setting that matters most across the top, with a
+// picture of what it does, and a row of cards under it.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../look.slint";
+
+/// The page. It is drawn at one size and enlarged as a whole with the window, text and
+/// pointer included. Its children go one under another: a `Lead` of height `lead-h`, then
+/// a `CardRow` of height `cards-h`.
+export component PageFrame inherits Rectangle {
+    // 1 in a window that opens at its usual size.
+    out property <float> scale: clamp(min(root.width / 908px, root.height / 648px), 0.74, 1.4);
+    // Both rows at the least they can be drawn in; a lower window scrolls.
+    private property <length> floor: 580px;
+    private property <length> room: clamp(root.height / root.scale, root.floor, 760px) - 54px;
+    out property <length> lead-h: root.room * 6 / 11;
+    out property <length> cards-h: root.room * 5 / 11;
+
+    Flickable {
+        interactive: false;
+        viewport-width: root.width;
+        viewport-height: max(root.height, root.floor * root.scale);
+
+        // Its own origin has to stay in the corner, or enlarging would move it.
+        sheet := Rectangle {
+            x: 0px;
+            y: 0px;
+            width: root.width / root.scale;
+            height: parent.viewport-height / root.scale;
+            transform-origin: { x: 0px, y: 0px };
+            transform-scale: root.scale;
+
+            VerticalLayout {
+                x: 4px;
+                y: (sheet.height - self.height) / 2;
+                width: sheet.width - 30px;
+                height: root.room + 54px;
+                padding-top: 14px;
+                padding-bottom: 26px;
+                spacing: 14px;
+                @children
+            }
+        }
+    }
+}
+
+/// The top row: a `LeadText`, then a `Scene`.
+export component Lead inherits HorizontalLayout {
+    padding-left: 10px;
+    padding-right: 22px;
+    spacing: 40px;
+    alignment: space-between;
+}
+
+/// What the top row sets: its name, a line about it, and the control as children.
+export component LeadText inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+
+    alignment: center;
+    spacing: 20px;
+    max-width: 440px;
+    horizontal-stretch: 1;
+
+    VerticalLayout {
+        spacing: 5px;
+        Text {
+            text: root.title;
+            font-family: "Be Vietnam Pro";
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: Look.ink;
+            accessible-role: text;
+        }
+        if root.detail != "": Text {
+            text: root.detail;
+            font-size: 14px;
+            font-weight: 600;
+            color: Look.muted;
+            accessible-role: text;
+        }
+    }
+    @children
+}
+
+/// The cards, all as wide as each other.
+export component CardRow inherits HorizontalLayout {
+    spacing: 14px;
+}

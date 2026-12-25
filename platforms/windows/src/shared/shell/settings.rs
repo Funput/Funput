@@ -3,7 +3,7 @@
 //! `funput_desktop::ShellState`, which owns the actual rules. The gõ tắt table and
 //! its switches live in [`shortcuts`].
 
-use funput_config::{ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Settings};
+use funput_config::{EnglishLevel, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Settings};
 use funput_core::{InputMethod, ToneStyle as CoreToneStyle};
 
 use super::with;
@@ -91,6 +91,9 @@ pub fn set_eager_restore(on: bool) {
 }
 pub fn set_spell_check(on: bool) {
     write(|s| s.set_spell_check(on));
+}
+pub fn set_english_level(level: EnglishLevel) {
+    write(|s| s.set_english_level(level));
 }
 pub fn set_auto_capitalize(on: bool) {
     write(|s| s.set_auto_capitalize(on));

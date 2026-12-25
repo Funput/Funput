@@ -30,7 +30,7 @@ const SETTINGS_ACTIVE_ENV: &str = "FUNPUT_SETTINGS_ACTIVE";
 
 pub(crate) fn launch_settings(check_update: bool) {
     launch_settings_tab(
-        if check_update { "about" } else { "overview" },
+        if check_update { "funput" } else { "overview" },
         check_update,
     );
 }
@@ -46,7 +46,7 @@ pub(super) fn launch_settings_tab(tab: &str, check_update: bool) {
 }
 
 /// Open the Chuyển mã tool. Like every window here it replaces whatever is open,
-/// which is why Settings closes when this is chosen from its Dữ liệu page.
+/// which is why Settings closes when this is chosen from its Funput page.
 pub(crate) fn launch_convert() {
     terminate_children();
     spawn_child("--convert", UiKind::Convert, &[]);

@@ -1,0 +1,106 @@
+// A setting on a card of its own: its name, a switch if it is on or off, and a picture of
+// what it does.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../look.slint";
+import { KeySlider } from "../keys/slider.slint";
+import { Halo } from "../parts/halo.slint";
+
+/// Tắt | Bật, small enough for the corner of a card.
+export component SmallSwitch inherits KeySlider {
+    in property <bool> on;
+    callback switched(bool);
+
+    width: 92px;
+    height: 38px;
+    radius: 13px;
+    inset: 4px;
+    font-size: 13px;
+    options: ["Tắt", "Bật"];
+    flips: true;
+    current: root.on ? 1 : 0;
+    picked(i) => { root.switched(i == 1); }
+}
+
+/// The children fill what is left under the name.
+export component Card inherits Rectangle {
+    in property <string> title;
+    in property <length> title-size: 15px;
+    in property <QuickTint> tint;
+    // Lit from behind. Out when what the card sets is off.
+    in property <bool> lit: true;
+    // Whether it has a switch, and what it says.
+    in property <bool> switchable;
+    in property <bool> on;
+    callback switched(bool);
+    // For a card whose picture stands on its lower edge.
+    in property <length> foot: 18px;
+
+    horizontal-stretch: 1;
+    // Every card of a row starts from nothing, so they come out as wide as each other.
+    min-width: 0px;
+    preferred-width: 0px;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    Rectangle {
+        y: 5px;
+        border-radius: 22px;
+        background: Look.step-2;
+        drop-shadow-offset-y: 5px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: Look.drop;
+    }
+    Rectangle {
+        y: 2px;
+        border-radius: 22px;
+        background: Look.step-1;
+    }
+    Rectangle {
+        border-radius: 22px;
+        background: Look.base;
+    }
+    Rectangle {
+        border-radius: 22px;
+        border-width: 1px;
+        border-color: Look.edge;
+        background: Look.card;
+        clip: true;
+        Halo {
+            width: parent.width * 1.3;
+            height: parent.height * 1.2;
+            y: parent.height * 0.02;
+            light: Look.halo(root.tint);
+            on: root.lit;
+        }
+    }
+    VerticalLayout {
+        padding-top: 15px;
+        padding-left: 18px;
+        padding-right: 15px;
+        padding-bottom: root.foot;
+        HorizontalLayout {
+            height: 38px;
+            Text {
+                accessible-role: none;
+                horizontal-stretch: 1;
+                text: root.title;
+                vertical-alignment: center;
+                overflow: elide;
+                font-family: "Be Vietnam Pro";
+                font-size: root.title-size;
+                font-weight: 700;
+                color: Look.ink;
+            }
+            if root.switchable: SmallSwitch {
+                label: root.title;
+                on: root.on;
+                switched(on) => { root.switched(on); }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            @children
+        }
+    }
+}

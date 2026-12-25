@@ -1,0 +1,130 @@
+// The picture beside the main setting of a page: words being typed over the bay of
+// funput.app, and the keys that type them.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../look.slint";
+import { Picture } from "../picture.slint";
+import { KeyBar } from "key_bar.slint";
+import { Halo } from "../parts/halo.slint";
+
+export enum Sky { blue, pink, violet }
+
+/// Decoration to a screen reader, except for what it shows being typed.
+export component Scene inherits VerticalLayout {
+    in property <Sky> sky;
+    // What the text reads: words, then the one being typed.
+    in property <string> before;
+    in property <string> word;
+    in property <string> method;
+    in property <[string]> keys;
+    // The space bar, pressed after them.
+    in property <bool> space;
+    // The height of the row it is in, and the most of its width it may take.
+    in property <length> room;
+    in property <length> widest: 480px;
+    private property <length> picture-h: min(root.room * 0.84, 330px, root.widest / 1.6 + 24px) - 24px;
+
+    alignment: center;
+
+    Rectangle {
+        width: root.picture-h * 1.6;
+        height: root.picture-h + 24px;
+        accessible-role: image;
+        accessible-label: root.word == "" ? "Funput" : root.before + " " + root.word;
+
+        Halo {
+            x: -0.35 * parent.width;
+            y: -0.4 * parent.height;
+            width: parent.width * 1.1;
+            height: parent.height * 1.2;
+            light: Look.halo(QuickTint.warm);
+        }
+        Halo {
+            x: 0.25 * parent.width;
+            y: 0.15 * parent.height;
+            width: parent.width * 1.1;
+            height: parent.height * 1.2;
+            light: Look.halo(root.sky == Sky.blue ? QuickTint.cool : QuickTint.violet);
+        }
+        Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Look.drop;
+            background: Look.base;
+        }
+        bay := Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            clip: true;
+            // The drawing is 3 by 2 and stands on the lower edge; the sky is cut.
+            Picture {
+                y: parent.height - self.height;
+                width: parent.width;
+                height: self.width * 2 / 3;
+                source: root.sky == Sky.blue ? @image-url("../art/bay-blue.svg")
+                    : root.sky == Sky.pink ? @image-url("../art/bay-pink.svg")
+                    : @image-url("../art/bay-violet.svg");
+            }
+            if root.word != "": HorizontalLayout {
+                x: (parent.width - self.width) / 2;
+                y: parent.height * 0.17;
+                width: self.preferred-width;
+                height: 48px;
+                spacing: 10px;
+                Text {
+                    accessible-role: none;
+                    text: root.before;
+                    font-family: "Be Vietnam Pro";
+                    font-size: 37px;
+                    font-weight: 700;
+                    letter-spacing: -1px;
+                    color: white;
+                }
+                Rectangle {
+                    width: typed.preferred-width + 7px;
+                    typed := Text {
+                        accessible-role: none;
+                        x: 0px;
+                        text: root.word;
+                        font-family: "Be Vietnam Pro";
+                        font-size: 37px;
+                        font-weight: 700;
+                        letter-spacing: -1px;
+                        color: white;
+                    }
+                    Rectangle {
+                        x: 0px;
+                        y: parent.height;
+                        width: typed.width;
+                        height: 2px;
+                        background: #ffffffb0;
+                    }
+                    Rectangle {
+                        x: parent.width - 2px;
+                        width: 2px;
+                        height: 38px;
+                        background: white;
+                    }
+                }
+            }
+            @children
+        }
+        Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            border-width: 1px;
+            border-color: Look.edge;
+        }
+        KeyBar {
+            y: parent.height - self.height - 4px;
+            method: root.method;
+            keys: root.keys;
+            space: root.space;
+        }
+    }
+}

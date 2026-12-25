@@ -5,10 +5,12 @@
 import { Look } from "../kit/look.slint";
 import { Waves } from "../kit/brand.slint";
 import { Dock } from "dock.slint";
-import { SettingsContent } from "content.slint";
 import { OverviewPage } from "../pages/overview/page.slint";
+import { VietnamesePage } from "../pages/vietnamese/page.slint";
+import { EnglishPage } from "../pages/english/page.slint";
 import { ShortcutsPage } from "../pages/shortcuts/page.slint";
 import { Shortcuts } from "../pages/shortcuts/state.slint";
+import { FunputPage } from "../pages/funput/page.slint";
 import { Notice } from "notice.slint";
 
 export component SettingsWindow inherits Window {
@@ -25,22 +27,10 @@ export component SettingsWindow inherits Window {
     default-font-family: "Segoe UI Variable Text";
     background: Look.base;
 
-    in property <string> hotkey;
-    in property <[string]> hotkey-caps;
-    in property <bool> hotkey-conflict;
-    in property <string> flip-hotkey;
-    in property <[string]> flip-hotkey-caps;
-    in property <bool> flip-hotkey-conflict;
-    in-out property <bool> ctrl-seals-word;
     in-out property <bool> notice-open;
     in property <string> notice-title;
     in property <string> notice-body;
     in property <bool> notice-danger;
-
-    callback pick-hotkey(string);
-    callback pick-flip-hotkey(string);
-    callback set-ctrl-seals-word(bool);
-    callback record-combo(string, string, bool, bool, bool, bool) -> bool;
 
     // The title bar is painted in this window's colours, from Rust.
     callback look-changed();
@@ -57,14 +47,14 @@ export component SettingsWindow inherits Window {
         root.previous-active = root.active;
     }
 
-    // Quieter behind the pages that are mostly text.
+    // Quieter behind the page that is mostly text.
     // Drawn once and kept: the largest thing on screen, and it never changes.
     Rectangle {
         cache-rendering-hint: true;
         Waves {
             width: root.width;
             height: root.height;
-            opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
+            opacity: Look.waves * (root.active == "shortcuts" ? 0.35 : 0.75);
             animate opacity { duration: Look.slide; }
         }
     }
@@ -82,21 +72,10 @@ export component SettingsWindow inherits Window {
         height: root.height;
 
         if root.active == "overview": OverviewPage { }
+        if root.active == "vietnamese": VietnamesePage { }
+        if root.active == "english": EnglishPage { }
         if root.active == "shortcuts": ShortcutsPage { }
-        if root.active != "overview" && root.active != "shortcuts": SettingsContent {
-            active: root.active;
-            hotkey: root.hotkey;
-            hotkey-caps: root.hotkey-caps;
-            hotkey-conflict: root.hotkey-conflict;
-            flip-hotkey: root.flip-hotkey;
-            flip-hotkey-caps: root.flip-hotkey-caps;
-            flip-hotkey-conflict: root.flip-hotkey-conflict;
-            ctrl-seals-word <=> root.ctrl-seals-word;
-            pick-hotkey(v) => { root.pick-hotkey(v); }
-            pick-flip-hotkey(v) => { root.pick-flip-hotkey(v); }
-            set-ctrl-seals-word(v) => { root.set-ctrl-seals-word(v); }
-            record-combo(k, t, c, a, s, w) => { root.record-combo(k, t, c, a, s, w) }
-        }
+        if root.active == "funput": FunputPage { }
     }
 
     // Last child, so it draws over the dock as well as the page.

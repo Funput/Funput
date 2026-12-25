@@ -1,0 +1,116 @@
+// A single key, larger than those in a combination: to be pressed, or drawn as part of a
+// picture. It carries a letter, a word or a line drawing, and is full of light when lit.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../look.slint";
+import { KeyGlow, Keycap } from "../keys/keycap.slint";
+
+/// Says nothing to a screen reader: whoever places it knows what it is.
+export component ArtKey inherits Rectangle {
+    in property <string> text;
+    // Shown in place of `text`…
+    in property <image> icon;
+    in property <length> icon-width: 24px;
+    in property <length> font-size: 16px;
+    // …on a key that is this tint while it is lit.
+    in property <QuickTint> tint;
+    in property <bool> lit;
+    // A key that does nothing at the moment.
+    in property <bool> dim;
+    in property <bool> pressed;
+    in property <length> radius: 13px;
+    in property <length> rise: 2px;
+    private property <color> ink: root.lit ? Look.on-tint : root.dim ? Look.muted : Look.ink;
+
+    if root.lit: KeyGlow {
+        y: root.height * 0.2;
+        width: root.width + 8px;
+        height: root.height;
+        light: Look.halo(root.tint);
+    }
+    Keycap {
+        radius: root.radius;
+        rise: root.rise;
+        pressed: root.pressed;
+        face: root.lit ? Look.tint(root.tint) : Look.face;
+        edge: root.lit ? #ffffff55 : Look.edge;
+        if root.icon.width > 0: Image {
+            accessible-role: none;
+            width: root.icon-width;
+            height: self.width * 15 / 16;
+            source: root.icon;
+            colorize: root.ink;
+        }
+        if root.icon.width == 0: Text {
+            accessible-role: none;
+            text: root.text;
+            font-family: "Be Vietnam Pro";
+            font-size: root.font-size;
+            font-weight: 700;
+            color: root.ink;
+        }
+    }
+}
+
+/// A raised button with a name, as wide as it is given: what a card is for.
+export component PushKey inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <length> font-size: 14px;
+    in property <QuickTint> tint;
+    in property <bool> lit;
+    in property <bool> enabled: true;
+    callback clicked;
+    private property <color> ink: root.lit ? Look.on-tint : Look.ink;
+
+    height: 42px;
+    horizontal-stretch: 1;
+    min-width: content.preferred-width;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    ArtKey {
+        tint: root.tint;
+        lit: root.lit;
+        pressed: touch.pressed;
+    }
+    content := HorizontalLayout {
+        x: (root.width - self.width) / 2;
+        y: touch.pressed ? 2px : 0px;
+        width: self.preferred-width;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                accessible-role: none;
+                width: 19px;
+                height: self.width * 15 / 16;
+                source: root.icon;
+                colorize: root.ink;
+            }
+        }
+        Text {
+            accessible-role: none;
+            text: root.label;
+            vertical-alignment: center;
+            font-family: "Be Vietnam Pro";
+            font-size: root.font-size;
+            font-weight: 700;
+            color: root.ink;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}

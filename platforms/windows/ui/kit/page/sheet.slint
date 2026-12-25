@@ -1,0 +1,71 @@
+// A panel over the whole window, for something to be read before going on.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../look.slint";
+import { PushKey } from "../parts/art_key.slint";
+
+/// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
+/// The caller puts it last in the window and shows it with an `if`. Its children go
+/// between the title and the button.
+export component Sheet inherits Rectangle {
+    in property <string> title;
+    in property <color> title-color: Look.ink;
+    in property <string> close-label: "Đóng";
+    in property <length> panel-width: 400px;
+    callback closed();
+
+    background: Look.scrim;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    TouchArea {
+        clicked => { root.closed(); }
+        scroll-event(_) => { accept }
+    }
+    // Takes the focus as it appears: nothing the user aimed at would hand it over.
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape || event.text == Key.Return {
+                root.closed();
+            }
+            // The page under it is not to be typed in.
+            accept
+        }
+    }
+    Rectangle {
+        width: min(root.panel-width, root.width - 48px);
+        height: min(panel.preferred-height, root.height - 48px);
+        border-radius: 22px;
+        border-width: 1px;
+        border-color: Look.edge;
+        background: Look.sheet;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: Look.drop;
+
+        // Keeps a press on the panel from closing it.
+        TouchArea { }
+        panel := VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+            Text {
+                text: root.title;
+                wrap: word-wrap;
+                font-family: "Be Vietnam Pro";
+                font-size: 18px;
+                font-weight: 700;
+                color: root.title-color;
+            }
+            @children
+            HorizontalLayout {
+                alignment: end;
+                PushKey {
+                    min-width: 96px;
+                    label: root.close-label;
+                    clicked => { root.closed(); }
+                }
+            }
+        }
+    }
+}

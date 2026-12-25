@@ -1,0 +1,51 @@
+// Small keycaps in a row, for the keys that do something. Flat: a blurred shadow per key
+// would be felt wherever there are many.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../look.slint";
+
+export component SmallCap inherits Rectangle {
+    in property <string> text;
+    in property <length> font-size: 12.5px;
+    // The height of the key's face; it stands on a step of 2px.
+    in property <length> face-height: 24px;
+    out property <length> natural-width: max(root.face-height * 7 / 8, letter.preferred-width + root.face-height * 5 / 12);
+
+    Rectangle {
+        y: (parent.height - self.height) / 2 + 2px;
+        height: root.face-height;
+        border-radius: 7px;
+        background: Look.step-2;
+    }
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: root.face-height;
+        border-radius: 7px;
+        border-width: 1px;
+        border-color: Look.edge;
+        background: Look.face;
+    }
+    letter := Text {
+        accessible-role: none;
+        text: root.text;
+        font-family: "Be Vietnam Pro";
+        font-size: root.font-size;
+        font-weight: 700;
+        color: Look.ink;
+    }
+}
+
+/// A key combination.
+export component Combo inherits HorizontalLayout {
+    in property <[string]> keys;
+
+    spacing: 4px;
+    alignment: start;
+
+    for key in root.keys: SmallCap {
+        text: key;
+        font-size: 13px;
+        face-height: 27px;
+        width: self.natural-width;
+    }
+}

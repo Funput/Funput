@@ -2,6 +2,7 @@
 
 use slint::{ModelRc, SharedString, VecModel};
 
+use crate::TypingMethod;
 use funput_config::{FlipHotkey, Hotkey, KeyCombo, Method};
 
 /// The typing methods in the order the sliders show them.
@@ -18,8 +19,16 @@ pub(super) fn method_index(method: Method) -> i32 {
     METHODS.iter().position(|m| *m == method).unwrap_or(0) as i32
 }
 
+pub(super) fn typing_method(method: Method) -> TypingMethod {
+    match method {
+        Method::Telex => TypingMethod::Telex,
+        Method::TelexAdvanced => TypingMethod::TelexPlus,
+        Method::Vni => TypingMethod::Vni,
+    }
+}
+
 /// A new method does not compile until it is named here; it belongs in [`METHODS`] too.
-fn method_name(method: Method) -> &'static str {
+pub(super) fn method_name(method: Method) -> &'static str {
     match method {
         Method::Telex => "Telex",
         Method::TelexAdvanced => "Telex+",
