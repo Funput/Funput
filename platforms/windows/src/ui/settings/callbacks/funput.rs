@@ -57,7 +57,7 @@ mod tests {
     /// Microsoft Store updates its own build: the page may name it, never offer to.
     #[test]
     fn a_store_build_has_no_button() {
-        let panel = include_str!("../../../../ui/pages/funput/update/panel.slint");
+        let panel = include_str!("../../../../ui/pages/funput/update.slint");
         let of = |state: &str| {
             let (_, branch) = panel
                 .split_once(&format!("if state == UpdateState.{state} {{"))
