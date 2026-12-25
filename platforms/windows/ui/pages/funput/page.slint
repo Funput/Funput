@@ -7,15 +7,13 @@ import { BackupCard } from "cards/backup.slint";
 import { ConvertCard } from "cards/convert.slint";
 import { SourceCard } from "cards/source.slint";
 import { FunKey } from "fun_key.slint";
-import { UpdatePanel } from "update.slint";
+import { UpdatePanel } from "update/panel.slint";
 
 export component FunputPage inherits PageFrame {
     Lead {
         height: root.lead-h;
         LeadText {
             title: "Cập nhật";
-            // As wide whatever the updater has to say.
-            preferred-width: self.max-width;
             UpdatePanel { }
         }
         Scene {

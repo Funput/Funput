@@ -60,12 +60,15 @@ mod tests {
         }
     }
 
+    /// Read by hand: `read_to_end` picks the size of its reads itself.
     fn told(bytes: &[u8], step: usize, total: u64) -> Vec<u8> {
         let mut told = Vec::new();
         let mut read = Vec::new();
-        Progress::new(Drip(bytes, step), total, |p| told.push(p))
-            .read_to_end(&mut read)
-            .unwrap();
+        let mut progress = Progress::new(Drip(bytes, step), total, |p| told.push(p));
+        let mut buf = [0; 64];
+        while let n @ 1.. = progress.read(&mut buf).unwrap() {
+            read.extend_from_slice(&buf[..n]);
+        }
         assert_eq!(read, bytes, "every byte passes through unchanged");
         told
     }
