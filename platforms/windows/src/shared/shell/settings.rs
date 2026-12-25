@@ -86,9 +86,6 @@ pub fn set_tone_style(style: CoreToneStyle) {
 pub fn set_smart_restore(on: bool) {
     write(|s| s.set_smart_restore(on));
 }
-pub fn set_eager_restore(on: bool) {
-    write(|s| s.set_eager_restore(on));
-}
 pub fn set_spell_check(on: bool) {
     write(|s| s.set_spell_check(on));
 }

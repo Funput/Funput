@@ -62,7 +62,7 @@ fn shortcut_count(settings: &Settings) -> String {
 }
 
 /// Show the page as the settings stand now, all but the typing method, which
-/// [`callbacks::show_method`] shows here and on "Cách gõ" together.
+/// [`callbacks::show_method`] shows here and on the pages beside it together.
 pub(super) fn show(window: &SettingsWindow) {
     let page = window.global::<Overview>();
     page.set_methods(models::methods());

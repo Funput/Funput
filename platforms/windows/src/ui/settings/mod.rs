@@ -11,8 +11,8 @@ use slint::{CloseRequestResponse, ComponentHandle, Weak};
 
 use crate::shared::commands;
 use crate::shared::packaged;
-use crate::ui::{common, system_accent};
-use crate::{Look, SettingsWindow, Theme, UpdateState};
+use crate::ui::common;
+use crate::{Look, SettingsWindow, UpdateState};
 
 use populate::populate;
 
@@ -22,14 +22,12 @@ thread_local! {
 
 pub(super) fn open() {
     if let Some(window) = current() {
-        system_accent::apply(&window.global::<Theme>());
         populate(&window);
         let _ = window.show();
         return;
     }
 
     let window = SettingsWindow::new().expect("create settings window");
-    system_accent::apply(&window.global::<Theme>());
     window.global::<Look>().set_motion(common::look::motion());
     populate(&window);
     callbacks::wire(&window);

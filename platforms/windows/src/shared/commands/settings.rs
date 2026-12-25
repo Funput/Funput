@@ -21,10 +21,6 @@ pub fn set_smart_restore(on: bool) {
     shell::set_smart_restore(on);
 }
 
-pub fn set_eager_restore(on: bool) {
-    shell::set_eager_restore(on);
-}
-
 pub fn set_spell_check(on: bool) {
     shell::set_spell_check(on);
 }

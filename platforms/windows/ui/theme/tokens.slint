@@ -4,11 +4,6 @@
 
 import { Palette } from "std-widgets.slint";
 
-export struct SegOption {
-    id: string,
-    label: string,
-}
-
 export global Theme {
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
 
@@ -44,20 +39,10 @@ export global Theme {
         ? root.accent.brighter(0.08)
         : root.accent.darker(0.06);
     out property <brush> accent-soft: root.accent.transparentize(0.86);
-    // Accent as *text* on a surface needs a different lightness than accent as a
-    // fill: these are Fluent's own AccentTextFillColorPrimary references.
-    out property <color> accent-text-ref: root.dark ? #99ebff : #003e92;
-    out property <color> accent-legible: oklch(
-        root.accent-text-ref.to-oklch().lightness,
-        root.accent-source.to-oklch().chroma,
-        root.accent-source.to-oklch().hue);
     out property <color> warn: root.dark ? #fbbf24 : #b45309;
-    out property <color> danger: root.dark ? #ff99a4 : #c42b1c;
 
     out property <length> sp-xs: 4px;
     out property <length> sp-sm: 8px;
-    // Fills the 8→16 gap in the 4px scale; the dense flyout rhythm needs it.
-    out property <length> sp-ms: 12px;
     out property <length> sp-md: 16px;
     out property <length> sp-lg: 20px;
     out property <length> sp-xl: 28px;
@@ -65,7 +50,6 @@ export global Theme {
     // Fluent corner radii: 4px controls, 8px cards & flyouts.
     out property <length> r-card: 8px;
     out property <length> r-control: 4px;
-    out property <length> r-shell: 8px;
 
     out property <length> font-title: 20px;
     out property <length> font-body: 14px;
@@ -78,18 +62,8 @@ export global Theme {
     out property <brush> card-bg: root.dark ? #ffffff0d : #ffffffb3;
     // CardStrokeColorDefault: the hairline that actually delineates the card.
     out property <color> card-border: root.dark ? #ffffff14 : #0000000f;
-    // Flyout elevation (recorder / composing popups only; cards stay flat).
-    out property <color> shadow: root.dark ? #00000073 : #00000024;
-
-    // Outline of the popups over a Settings page.
-    out property <color> flyout-border: root.dark ? #ffffff26 : #00000017;
-
-    // Popups float over the Mica-transparent window surface, where nothing opaque
-    // backs them: a translucent fill there shows the desktop instead of the text.
-    out property <brush> popup-base: root.dark ? #2c2c2c : #f9f9f9;
 
     out property <brush> track: root.dark ? #ffffff14 : #0000000d;
-    out property <brush> nav-active: root.dark ? #ffffff14 : #0000000f;
     out property <brush> nav-hover: root.dark ? #ffffff0d : #00000008;
     out property <brush> field-bg: root.dark ? #ffffff0f : #ffffffb3;
 
