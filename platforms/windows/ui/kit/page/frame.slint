@@ -15,6 +15,9 @@ export component PageFrame inherits Rectangle {
     private property <length> room: clamp(root.height / root.scale, root.floor, 760px) - 54px;
     out property <length> lead-h: root.room * 6 / 11;
     out property <length> cards-h: root.room * 5 / 11;
+    // The picture of a `Lead`, the same on every page. What the text beside it needs is
+    // 400px, whatever the window: the names of four keys, or the longest line of the updater.
+    out property <length> picture-h: min(root.lead-h * 0.84 - 24px, 300px, (root.width / root.scale - 502px) / 1.6);
 
     Flickable {
         interactive: false;

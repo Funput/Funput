@@ -52,10 +52,7 @@ export component Scene inherits VerticalLayout {
     in property <[string]> keys;
     // The space bar, pressed after them.
     in property <bool> space;
-    // The height of the row it is in, and the most of its width it may take.
-    in property <length> room;
-    in property <length> widest: 480px;
-    private property <length> picture-h: min(root.room * 0.84, 330px, root.widest / 1.6 + 24px) - 24px;
+    in property <length> picture-h;
 
     alignment: center;
 
