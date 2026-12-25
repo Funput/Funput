@@ -8,6 +8,8 @@ export component Becomes inherits Rectangle {
 
     Rectangle {
         height: 1px;
+        // Rounded, it is not snapped to whole pixels, which can leave nothing of it.
+        border-radius: 0.5px;
         background: root.ink.with-alpha(0.6);
     }
     Rectangle {
