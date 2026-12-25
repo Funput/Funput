@@ -3,7 +3,7 @@
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { BrandText } from "../../../kit/text.slint";
 import { Card } from "../../../kit/page/card.slint";
-import { PushKey } from "../../../kit/parts/art_key.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
 import { DataActions } from "../state.slint";
 import { Becomes } from "parts.slint";
 
@@ -35,7 +35,6 @@ export component ConvertCard inherits Card {
             }
         }
         PushKey {
-            height: 46px;
             label: "Mở bảng chuyển mã";
             clicked => { DataActions.open-convert(); }
         }

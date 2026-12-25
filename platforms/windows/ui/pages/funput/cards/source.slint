@@ -3,7 +3,8 @@
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { Keycap } from "../../../kit/keys/keycap.slint";
 import { Card } from "../../../kit/page/card.slint";
-import { ArtKey, PushKey } from "../../../kit/parts/art_key.slint";
+import { ArtKey } from "../../../kit/parts/art_key.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
 import { Picture } from "../../../kit/picture.slint";
 import { About } from "../state.slint";
 
@@ -58,26 +59,22 @@ export component SourceCard inherits Card {
             vertical-stretch: 1;
             Family { }
         }
-        // Placed by hand, to be as wide as each other whatever they say.
-        buttons := Rectangle {
-            private property <length> gap: 7px;
-            private property <length> each: (self.width - 2 * self.gap) / 3;
-            height: 46px;
-            for label[i] in ["Trang chủ", "GitHub", "Giấy phép"]: PushKey {
-                x: i * (buttons.each + buttons.gap);
-                width: buttons.each;
-                height: 46px;
+        HorizontalLayout {
+            spacing: 7px;
+            PushKey {
+                label: "Trang chủ";
                 font-size: 12.5px;
-                label: label;
-                clicked => {
-                    if i == 0 {
-                        About.open-link("https://funput.app");
-                    } else if i == 1 {
-                        About.open-link("https://github.com/Funput/Funput");
-                    } else {
-                        About.reading-licenses = true;
-                    }
-                }
+                clicked => { About.open-link("https://funput.app"); }
+            }
+            PushKey {
+                label: "GitHub";
+                font-size: 12.5px;
+                clicked => { About.open-link("https://github.com/Funput/Funput"); }
+            }
+            PushKey {
+                label: "Giấy phép";
+                font-size: 12.5px;
+                clicked => { About.reading-licenses = true; }
             }
         }
     }

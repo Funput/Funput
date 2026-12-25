@@ -3,7 +3,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Look } from "../look.slint";
 import { BrandText } from "../text.slint";
-import { PushKey } from "../parts/art_key.slint";
+import { PushKey } from "../buttons/push.slint";
 
 /// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
 /// The caller puts it last in the window and shows it with an `if`. Its children go
@@ -94,7 +94,8 @@ export component Sheet inherits Rectangle {
                 alignment: end;
                 padding-right: root.bar-w;
                 PushKey {
-                    min-width: 96px;
+                    width: 96px;
+                    height: 42px;
                     label: root.close-label;
                     clicked => { root.closed(); }
                 }

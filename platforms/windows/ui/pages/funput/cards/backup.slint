@@ -2,7 +2,8 @@
 
 import { QuickTint } from "../../../kit/look.slint";
 import { Card } from "../../../kit/page/card.slint";
-import { ArtKey, PushKey } from "../../../kit/parts/art_key.slint";
+import { ArtKey } from "../../../kit/parts/art_key.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
 import { Shortcuts } from "../../shortcuts/state.slint";
 import { DataActions } from "../state.slint";
 import { Becomes } from "parts.slint";
@@ -39,23 +40,15 @@ export component BackupCard inherits Card {
                 }
             }
         }
-        // Placed by hand, to be as wide as each other whatever they say.
-        buttons := Rectangle {
-            private property <length> each: (self.width - 10px) / 2;
-            height: 46px;
+        HorizontalLayout {
+            spacing: 10px;
             PushKey {
-                x: 0px;
-                width: buttons.each;
-                height: 46px;
                 icon: @image-url("../../../kit/keys/icons/export.svg");
                 label: "Xuất";
                 enabled: !Shortcuts.busy;
                 clicked => { DataActions.export-config(); }
             }
             PushKey {
-                x: buttons.width - self.width;
-                width: buttons.each;
-                height: 46px;
                 icon: @image-url("../../../kit/keys/icons/data.svg");
                 label: "Nhập";
                 enabled: !Shortcuts.busy;

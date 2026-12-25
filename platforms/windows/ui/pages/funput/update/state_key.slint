@@ -22,7 +22,7 @@ export component StateKey inherits Rectangle {
     Keycap {
         rise: 2px;
         face: root.lit ? Look.tint(QuickTint.violet) : Look.face;
-        edge: root.lit ? #ffffff55 : Look.edge;
+        edge: root.lit ? Look.lit-edge : Look.edge;
         Icon {
             size: 26px;
             source: root.icon;

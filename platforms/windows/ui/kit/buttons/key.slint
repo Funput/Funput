@@ -1,0 +1,50 @@
+// For a row of tools: as wide as its name, flat and quiet, or lit when it is what the
+// page is for.
+
+import { Look, QuickTint } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { Keycap } from "../keys/keycap.slint";
+import { Pressable } from "pressable.slint";
+
+export component KeyButton inherits Pressable {
+    in property <image> icon;
+    in property <bool> lit;
+    // The picture alone, where there is no room for the name.
+    in property <bool> compact;
+    private property <color> ink: root.lit ? Look.on-tint : root.has-hover ? Look.ink : Look.muted;
+
+    height: 42px;
+    min-width: root.compact ? 42px : content.preferred-width;
+    max-width: self.min-width;
+
+    if root.lit: Keycap {
+        height: 38px;
+        radius: 12px;
+        rise: 2px;
+        pressed: root.pressed;
+        face: Look.tint(QuickTint.violet);
+        edge: Look.lit-edge;
+    }
+    if !root.lit: Rectangle {
+        border-radius: 12px;
+        background: root.has-hover ? Look.hover : Look.unlit;
+    }
+    content := HorizontalLayout {
+        y: root.lit ? (root.pressed ? 0px : -2px) : 0px;
+        padding-left: root.compact ? 11px : 15px;
+        padding-right: self.padding-left;
+        spacing: 8px;
+        cross-axis-alignment: center;
+        if root.icon.width > 0: Icon {
+            source: root.icon;
+            ink: root.ink;
+        }
+        if !root.compact: Text {
+            accessible-role: none;
+            text: root.label;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: root.ink;
+        }
+    }
+}

@@ -1,6 +1,7 @@
 // What opens under a button: a panel over the page, and its lines to press.
 
 import { Look } from "look.slint";
+import { Pressable } from "buttons/pressable.slint";
 
 /// The panel. It goes inside a PopupWindow, which decides where it opens and when it
 /// closes; `gutter` is the room its shadow needs around it.
@@ -41,20 +42,8 @@ export component Popover inherits Rectangle {
 }
 
 /// One line of it.
-export component PopoverLine inherits Rectangle {
-    in property <string> label;
-    callback clicked;
-
+export component PopoverLine inherits Pressable {
     height: 44px;
     border-radius: 12px;
-    background: touch.has-hover ? Look.hover : transparent;
-    accessible-role: button;
-    accessible-label: root.label;
-    accessible-action-default => { root.clicked(); }
-
-    @children
-    touch := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
-    }
+    background: root.has-hover ? Look.hover : transparent;
 }

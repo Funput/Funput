@@ -1,9 +1,9 @@
 // The updater, on one line: where it is, and what can be done about it.
 
-import { IconButton } from "../../../kit/button.slint";
+import { IconButton } from "../../../kit/buttons/icon.slint";
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { BrandText } from "../../../kit/text.slint";
-import { PushKey } from "../../../kit/parts/art_key.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
 import { Well } from "../../../kit/parts/well.slint";
 import { About, UpdateState } from "../state.slint";
 import { StateKey } from "state_key.slint";
@@ -101,7 +101,7 @@ export component UpdatePanel inherits Well {
         if root.face.action != "": VerticalLayout {
             alignment: center;
             PushKey {
-                horizontal-stretch: 0;
+                width: self.natural-width;
                 height: 44px;
                 label: root.face.action;
                 tint: QuickTint.violet;

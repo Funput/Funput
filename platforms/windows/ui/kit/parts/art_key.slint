@@ -1,5 +1,5 @@
-// A single key, larger than those in a combination: to be pressed, or drawn as part of a
-// picture. It carries a letter, a word or a line drawing, and is full of light when lit.
+// A single key, larger than those in a combination: part of a button, or of a picture. It
+// carries a letter, a word or a line drawing, and is full of light when lit.
 
 import { Look, QuickTint } from "../look.slint";
 import { Icon } from "../picture.slint";
@@ -34,7 +34,7 @@ export component ArtKey inherits Rectangle {
         rise: root.rise;
         pressed: root.pressed;
         face: root.lit ? Look.tint(root.tint) : Look.face;
-        edge: root.lit ? #ffffff55 : Look.edge;
+        edge: root.lit ? Look.lit-edge : Look.edge;
         if root.icon.width > 0: Icon {
             size: root.icon-width;
             source: root.icon;
@@ -45,62 +45,5 @@ export component ArtKey inherits Rectangle {
             font-size: root.font-size;
             color: root.ink;
         }
-    }
-}
-
-/// A raised button with a name, as wide as it is given: what a card is for.
-export component PushKey inherits Rectangle {
-    in property <string> label;
-    in property <image> icon;
-    in property <length> font-size: 14px;
-    in property <QuickTint> tint;
-    in property <bool> lit;
-    in property <bool> enabled: true;
-    callback clicked;
-    private property <color> ink: root.lit ? Look.on-tint : Look.ink;
-
-    height: 42px;
-    horizontal-stretch: 1;
-    min-width: content.preferred-width;
-    opacity: root.enabled ? 1 : 0.45;
-    accessible-role: button;
-    accessible-label: root.label;
-    accessible-enabled: root.enabled;
-    accessible-action-default => {
-        if (root.enabled) {
-            root.clicked();
-        }
-    }
-
-    ArtKey {
-        tint: root.tint;
-        lit: root.lit;
-        pressed: touch.pressed;
-    }
-    content := HorizontalLayout {
-        x: (root.width - self.width) / 2;
-        y: touch.pressed ? 2px : 0px;
-        width: self.preferred-width;
-        padding-left: 14px;
-        padding-right: 14px;
-        spacing: 8px;
-        if root.icon.width > 0: VerticalLayout {
-            alignment: center;
-            Icon {
-                size: 19px;
-                source: root.icon;
-                ink: root.ink;
-            }
-        }
-        BrandText {
-            text: root.label;
-            font-size: root.font-size;
-            color: root.ink;
-        }
-    }
-    touch := TouchArea {
-        enabled: root.enabled;
-        mouse-cursor: root.enabled ? pointer : default;
-        clicked => { root.clicked(); }
     }
 }
