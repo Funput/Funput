@@ -107,6 +107,15 @@ impl ShellState {
         self.save();
     }
 
+    /// [`Self::replace_settings`] with the current ones changed by `edit`. One call, so
+    /// under the lock the caller holds nothing written in between can be lost.
+    pub fn edit_settings<R>(&mut self, edit: impl FnOnce(&mut Settings) -> R) -> R {
+        let mut settings = self.settings.clone();
+        let result = edit(&mut settings);
+        self.replace_settings(settings);
+        result
+    }
+
     /// Re-run the layout rule against the layout already in front of the user,
     /// after the settings changed under it: turning the auto-switch off has to give
     /// Vietnamese back now, not at the next change of keyboard.

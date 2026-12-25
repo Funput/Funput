@@ -63,13 +63,14 @@ pub fn flip_combo() -> Option<KeyCombo> {
 pub fn reload_settings() -> bool {
     with(|s| s.reload_settings())
 }
-/// Pick up the hook process's VI/EN state and app pins — for a caller that takes a
-/// [`snapshot`] to edit and hands it back through [`replace_settings`].
+/// Pick up the hook process's VI/EN state and app pins, to show them.
 pub fn refresh_hook_state() {
     with(|s| s.refresh_hook_state());
 }
-pub fn replace_settings(new: Settings) {
-    with(|s| s.replace_settings(new));
+/// Change many settings in one step. `f` runs under the lock, so it reads no file and
+/// calls nothing else here.
+pub fn edit<R>(f: impl FnOnce(&mut Settings) -> R) -> R {
+    write(|s| s.edit_settings(f))
 }
 pub fn set_enabled(on: bool) {
     write(|s| s.set_enabled(on));
