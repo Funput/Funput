@@ -3,7 +3,7 @@
 use slint::{ModelRc, SharedString, VecModel};
 
 use crate::TypingMethod;
-use funput_config::{FlipHotkey, Hotkey, KeyCombo, Method};
+use funput_config::Method;
 
 /// The typing methods in the order the sliders show them.
 pub(super) const METHODS: [Method; 3] = [Method::Telex, Method::TelexAdvanced, Method::Vni];
@@ -36,20 +36,7 @@ pub(super) fn method_name(method: Method) -> &'static str {
     }
 }
 
-pub(super) fn caps(hotkey: Hotkey) -> ModelRc<SharedString> {
-    keycaps(hotkey.caps())
-}
-
-pub(super) fn flip_caps(hotkey: FlipHotkey) -> ModelRc<SharedString> {
-    keycaps(hotkey.caps())
-}
-
-pub(super) fn combo_caps(combo: &KeyCombo) -> ModelRc<SharedString> {
-    let rows: Vec<SharedString> = combo.caps().iter().map(|c| c.as_str().into()).collect();
-    ModelRc::new(VecModel::from(rows))
-}
-
-fn keycaps(caps: &[&'static str]) -> ModelRc<SharedString> {
-    let rows: Vec<SharedString> = caps.iter().map(|c| (*c).into()).collect();
-    ModelRc::new(VecModel::from(rows))
+/// A key combination, a cap for each key.
+pub(super) fn keycaps(caps: &[String]) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from_iter(caps.iter().map(SharedString::from)))
 }

@@ -1,0 +1,85 @@
+// The shortcuts a button offers, opened over it.
+
+import "../../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../../../kit/look.slint";
+import { Popover, PopoverLine } from "../../../kit/popover.slint";
+import { HotkeyPick } from "../state.slint";
+import { FittedCombo } from "combo.slint";
+
+/// A child of the button, on whose upper edge it stands.
+export component HotkeyMenu inherits Rectangle {
+    in property <length> anchor-width;
+    in property <float> scale: 1;
+    in property <HotkeyPick> pick;
+    callback picked(int);
+    // "Phím khác…"
+    callback other();
+
+    public function show() { popup.show(); }
+
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+
+    popup := PopupWindow {
+        // A little wider than the button, plus the room for the shadow.
+        x: -24px;
+        y: 10px - self.height / root.scale;
+        width: (root.anchor-width + 45px) * root.scale;
+        height: panel.height;
+        close-policy: close-on-click-outside;
+
+        panel := Popover {
+            scale: root.scale;
+            height: ((root.pick.options.length + 1) * 46px + 43px) * self.scale;
+            for option[i] in root.pick.options: line := PopoverLine {
+                private property <bool> chosen: i == root.pick.current;
+                label: option.name;
+                accessible-checkable: true;
+                accessible-checked: self.chosen;
+                clicked => {
+                    // Closed last: the line goes with it, and with the line what `i` is.
+                    if !self.chosen {
+                        root.picked(i);
+                    }
+                    popup.close();
+                }
+                if line.chosen: Rectangle {
+                    border-radius: 12px;
+                    background: Look.hover;
+                }
+                FittedCombo {
+                    x: 10px;
+                    keys: option.keys;
+                    room: line.width - 46px;
+                }
+                if line.chosen: Image {
+                    accessible-role: none;
+                    x: parent.width - self.width - 10px;
+                    width: 20px;
+                    height: 18.75px;
+                    source: @image-url("../../../kit/keys/icons/check.svg");
+                    colorize: Look.accent;
+                }
+            }
+            PopoverLine {
+                label: "Phím khác…";
+                clicked => {
+                    // First, or closing would hand the focus back to what had it before.
+                    popup.close();
+                    root.other();
+                }
+                Text {
+                    accessible-role: none;
+                    x: 14px;
+                    text: parent.label;
+                    font-family: "Be Vietnam Pro";
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: Look.ink;
+                }
+            }
+        }
+    }
+}

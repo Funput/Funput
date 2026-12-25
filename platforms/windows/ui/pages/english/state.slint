@@ -1,7 +1,25 @@
 // "Anh - Việt" state, owned by Rust (src/ui/settings/callbacks/english.rs).
 
+/// What the pictures of the page show in one typing method. The tests type all of it.
+export struct EnglishSamples {
+    // A Vietnamese word, then the English one: as each level leaves it, and its keys.
+    before: string,
+    words: [string],
+    keys: [string],
+    // The word just typed, and what it flips to.
+    accented: string,
+    flipped: string,
+    // The keys before Ctrl and after it, what they come to, and without Ctrl.
+    head: [string],
+    tail: [string],
+    kept: string,
+    unkept: string,
+}
+
 export struct HotkeyCaps {
     keys: [string],
+    // The same in one piece, for a screen reader.
+    name: string,
 }
 
 /// A shortcut of Funput's own, and what it can be changed to.
@@ -15,6 +33,10 @@ export struct HotkeyPick {
 }
 
 export global English {
+    in property <EnglishSamples> telex;
+    in property <EnglishSamples> telex-plus;
+    in property <EnglishSamples> vni;
+
     // How far a word that is not Vietnamese is left alone: 0 not at all, 3 at once.
     in property <int> level;
     in property <HotkeyPick> toggle;

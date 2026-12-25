@@ -1,0 +1,97 @@
+// The shortcut in use, in a groove. Pressed, it offers others; "Phím khác…" listens for
+// one right there.
+
+import "../../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { Well } from "../../../kit/parts/well.slint";
+import { HotkeyPick } from "../state.slint";
+import { FittedCombo } from "combo.slint";
+import { HotkeyMenu } from "menu.slint";
+import { KeyRecorder } from "recorder.slint";
+
+export component HotkeyButton inherits Rectangle {
+    in property <string> label;
+    in property <QuickTint> tint;
+    in property <HotkeyPick> pick;
+    // How much the page is enlarged.
+    in property <float> scale: 1;
+    callback picked(int);
+    callback recorded(string, bool, bool, bool, bool) -> bool;
+
+    private property <bool> on: root.pick.on;
+    changed on => { recorder.stop(); }
+    private property <length> room: root.width - 48px;
+    // No room for the warning beside the keys: it goes under them. Its width is written
+    // down, as measuring it would depend on where it went.
+    private property <bool> stacked: root.pick.clash
+        && combo.natural-width + 8px + 92px > root.room;
+
+    function press() {
+        if recorder.listening {
+            recorder.stop();
+        } else if root.on {
+            menu.show();
+        }
+    }
+
+    height: 48px;
+    accessible-role: button;
+    accessible-label: root.label + ", " + root.pick.options[root.pick.current].name
+        + (root.pick.clash ? ", " + warning.text : "");
+    accessible-enabled: root.on;
+    accessible-action-default => { root.press(); }
+
+    Well { radius: 15px; }
+
+    combo := FittedCombo {
+        x: 12px;
+        y: root.stacked ? 5px : (root.height - self.height) / 2;
+        visible: !recorder.listening;
+        keys: root.pick.options[root.pick.current].keys;
+        room: root.room;
+        largest: root.stacked ? 0.8 : 1;
+    }
+    warning := Text {
+        accessible-role: none;
+        x: root.stacked ? 13px : combo.x + combo.width + 8px;
+        y: root.stacked ? root.height - self.height - 3px : (root.height - self.height) / 2;
+        visible: root.pick.clash && !recorder.listening;
+        text: "Trùng Windows";
+        font-size: root.stacked ? 11px : 13px;
+        font-weight: 600;
+        color: Look.warning;
+    }
+    recorder := KeyRecorder {
+        x: 12px;
+        width: root.room;
+        tint: root.tint;
+        recorded(key, ctrl, alt, shift, win) => {
+            root.recorded(key, ctrl, alt, shift, win)
+        }
+    }
+    Image {
+        accessible-role: none;
+        x: root.width - self.width - 12px;
+        width: 20px;
+        height: 18.75px;
+        source: @image-url("../../../kit/keys/icons/down.svg");
+        colorize: touch.has-hover ? Look.ink : Look.muted;
+    }
+    // Dims the groove and the keys in it together.
+    if !root.on: Rectangle {
+        border-radius: 15px;
+        background: Look.base.transparentize(0.4);
+    }
+    touch := TouchArea {
+        enabled: root.on;
+        mouse-cursor: root.on ? pointer : default;
+        clicked => { root.press(); }
+    }
+    menu := HotkeyMenu {
+        anchor-width: root.width;
+        scale: root.scale;
+        pick: root.pick;
+        picked(i) => { root.picked(i); }
+        other => { recorder.start(); }
+    }
+}
