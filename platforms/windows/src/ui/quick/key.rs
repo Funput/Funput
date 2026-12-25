@@ -18,8 +18,9 @@ pub(in crate::ui) enum Detail {
 }
 
 pub(in crate::ui) struct Key {
-    /// The name the setting has in Settings. It may take two lines; a no-break space
-    /// keeps the last word from ending up alone on the second.
+    /// What the setting is called on a key. Settings may show it another way: there the
+    /// spelling check and restoring English are steps of one choice. It may take two
+    /// lines; a no-break space keeps the last word from ending up alone on the second.
     pub label: &'static str,
     pub detail: Detail,
     pub tint: QuickTint,

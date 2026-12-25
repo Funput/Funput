@@ -45,9 +45,6 @@ pub fn hook_active() -> bool {
 pub fn method() -> InputMethod {
     with(|s| s.method())
 }
-pub fn tone_style() -> CoreToneStyle {
-    with(|s| s.tone_style())
-}
 pub fn toggle_hotkey() -> Hotkey {
     with(|s| s.toggle_hotkey())
 }
