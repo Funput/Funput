@@ -7,7 +7,7 @@ use std::cell::RefCell;
 
 use slint::ComponentHandle;
 
-use crate::shared::{commands, shell};
+use crate::shared::commands;
 use crate::{English, SettingsWindow};
 use funput_config::{EnglishLevel, FlipHotkey, Hotkey, Settings};
 
@@ -24,55 +24,38 @@ pub(super) fn wire(window: &SettingsWindow) {
     page.set_telex_plus(samples::TELEX_PLUS.show());
     page.set_vni(samples::VNI.show());
 
-    let weak = window.as_weak();
-    let shown = move || {
-        if let Some(window) = weak.upgrade() {
-            shell::read(|settings| show(&window, settings));
-        }
-    };
-
-    let then = shown.clone();
-    page.on_set_level(move |level| {
+    on!(English::on_set_level, show, |window, level| {
         if let Some(level) = EnglishLevel::ALL.get(level as usize) {
             commands::set_english_level(*level);
         }
-        then();
     });
-    let then = shown.clone();
-    page.on_set_ctrl_keeps_word(move |on| {
+    on!(English::on_set_ctrl_keeps_word, show, |window, on| {
         commands::set_ctrl_seals_word(on);
-        then();
     });
-    let then = shown.clone();
-    page.on_set_flip(move |on| {
-        match on {
-            true => FLIP.with_borrow(|flip| flip.current().clone()).store(),
-            false => commands::set_flip_hotkey(FlipHotkey::Off),
-        }
-        then();
+    on!(English::on_set_flip, show, |window, on| match on {
+        true => FLIP.with_borrow(|flip| flip.current().clone()).store(),
+        false => commands::set_flip_hotkey(FlipHotkey::Off),
     });
-
-    let then = shown.clone();
-    page.on_pick_toggle(move |index| {
+    on!(English::on_pick_toggle, show, |window, index| {
         pick(&TOGGLE, index);
-        then();
     });
-    let then = shown.clone();
-    page.on_pick_flip(move |index| {
+    on!(English::on_pick_flip, show, |window, index| {
         pick(&FLIP, index);
-        then();
     });
-    let then = shown.clone();
-    page.on_record_toggle(move |key, ctrl, alt, shift, win| {
-        let recorded = hotkeys::record::<Hotkey>(&key, ctrl, alt, shift, win);
-        then();
-        recorded
-    });
-    page.on_record_flip(move |key, ctrl, alt, shift, win| {
-        let recorded = hotkeys::record::<FlipHotkey>(&key, ctrl, alt, shift, win);
-        shown();
-        recorded
-    });
+    on!(
+        English::on_record_toggle,
+        show,
+        |window, key, ctrl, alt, shift, win| {
+            hotkeys::record::<Hotkey>(&key, ctrl, alt, shift, win)
+        }
+    );
+    on!(
+        English::on_record_flip,
+        show,
+        |window, key, ctrl, alt, shift, win| {
+            hotkeys::record::<FlipHotkey>(&key, ctrl, alt, shift, win)
+        }
+    );
 }
 
 fn pick<P: Preset>(shortcut: &'static std::thread::LocalKey<RefCell<Shortcut<P>>>, index: i32) {

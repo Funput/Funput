@@ -10,6 +10,24 @@ use funput_config::Method;
 
 use super::{overview, shortcuts};
 
+/// Answer a callback of a page: `on!(English::on_x, |window, x| …)`, where a `window` is
+/// at hand. For a callback that changes settings, `on!(English::on_x, show, |window, x| …)`
+/// then shows the page again as they stand, which is not always as was asked for.
+macro_rules! on {
+    ($page:ident::$on:ident, $($show:ident,)? |$window:ident $(, $arg:ident)*| $answer:expr) => {{
+        let weak = $window.as_weak();
+        $window.global::<$page>().$on(move |$($arg),*| {
+            let answer = |$window: &$crate::SettingsWindow| {
+                let answer = $answer;
+                $($crate::shared::shell::read(|settings| $show($window, settings));)?
+                answer
+            };
+            weak.upgrade().as_ref().map(answer).unwrap_or_default()
+        });
+    }};
+}
+pub(super) use on;
+
 mod composer;
 mod english;
 mod funput;

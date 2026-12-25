@@ -22,6 +22,7 @@ use slint::{ComponentHandle, ModelRc, Timer};
 use crate::shared::{commands, shell};
 use crate::{SettingsWindow, Shortcuts};
 
+use super::callbacks::on;
 use super::overview;
 pub(super) use table::{imported, importing};
 
@@ -82,47 +83,37 @@ pub(super) fn settle(window: &SettingsWindow) {
 }
 
 pub(super) fn wire(window: &SettingsWindow) {
-    /// `page.on_x(…)` for a function that takes the window, and what the callback does.
-    macro_rules! on {
-        ($on:ident, |$window:ident $(, $arg:ident)*| $body:expr) => {{
-            let weak = window.as_weak();
-            window.global::<Shortcuts>().$on(move |$($arg),*| {
-                if let Some($window) = &weak.upgrade() {
-                    $body;
-                }
-            });
-        }};
-    }
-    on!(on_shown, |window| show(window));
-    on!(on_left, |window| {
+    on!(Shortcuts::on_shown, |window| show(window));
+    on!(Shortcuts::on_left, |window| {
         settle(window);
         // "Tổng quan" shows how many there are, and the switch.
         overview::show(window);
     });
-    on!(on_settle, |window| settle(window));
-    on!(on_set_enabled, |window, on| {
+    on!(Shortcuts::on_settle, |window| settle(window));
+    on!(Shortcuts::on_set_enabled, |window, on| {
         commands::set_shortcuts_enabled(on);
         window.global::<Shortcuts>().set_enabled(on);
         editor::trial::clear(window);
     });
-    on!(on_press_how, |window, index| {
+    on!(Shortcuts::on_press_how, |window, index| {
         how::press(window, index as usize);
         editor::trial::clear(window);
     });
-    on!(on_undo, |window| table::undo(window));
-    on!(on_search, |window| browse::search(window));
-    on!(on_pick_shelf, |window, index| {
+    on!(Shortcuts::on_undo, |window| table::undo(window));
+    on!(Shortcuts::on_search, |window| browse::search(window));
+    on!(Shortcuts::on_pick_shelf, |window, index| {
         let shelf = [Shelf::All, Shelf::Long, Shelf::Flagged];
         browse::pick_shelf(window, shelf[(index as usize).min(2)]);
     });
-    on!(on_open_row, |window, index| browse::go_to(
-        window,
-        usize::try_from(index).ok()
+    on!(Shortcuts::on_open_row, |window, index| {
+        browse::go_to(window, usize::try_from(index).ok());
+    });
+    on!(Shortcuts::on_move, |window, by| browse::step(window, by));
+    on!(Shortcuts::on_add, |window| browse::add(window));
+    on!(Shortcuts::on_edited, |window| editor::edited(window));
+    on!(Shortcuts::on_save, |window| table::save(window));
+    on!(Shortcuts::on_remove, |window| table::remove(window));
+    on!(Shortcuts::on_try_key, |window, key| editor::trial::key(
+        window, &key
     ));
-    on!(on_move, |window, by| browse::step(window, by));
-    on!(on_add, |window| browse::add(window));
-    on!(on_edited, |window| editor::edited(window));
-    on!(on_save, |window| table::save(window));
-    on!(on_remove, |window| table::remove(window));
-    on!(on_try_key, |window, key| editor::trial::key(window, &key));
 }

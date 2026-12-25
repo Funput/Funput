@@ -5,7 +5,7 @@
 
 use slint::ComponentHandle;
 
-use super::callbacks;
+use super::callbacks::{self, on};
 use crate::shared::packaged::startup_task;
 use crate::shared::{commands, shell};
 use crate::ui::models::{self, METHODS};
@@ -75,35 +75,21 @@ pub(super) fn show_vi_en(window: &SettingsWindow, on: bool) {
 }
 
 pub(super) fn wire(window: &SettingsWindow) {
-    let page = window.global::<Overview>();
-
-    let weak = window.as_weak();
-    page.on_set_vietnamese(move |on| {
+    on!(Overview::on_set_vietnamese, |window, on| {
         commands::set_enabled(on);
-        if let Some(window) = weak.upgrade() {
-            show_vi_en(&window, on);
-        }
+        show_vi_en(window, on);
     });
-
-    let weak = window.as_weak();
-    page.on_pick_method(move |index| {
-        if let (Some(window), Some(method)) = (weak.upgrade(), METHODS.get(index as usize)) {
+    on!(Overview::on_pick_method, |window, index| {
+        if let Some(method) = METHODS.get(index as usize) {
             commands::set_method(*method);
-            callbacks::show_method(&window, *method);
+            callbacks::show_method(window, *method);
         }
     });
-
-    let weak = window.as_weak();
-    page.on_press_key(move |index| {
-        if let Some(window) = weak.upgrade() {
-            press(&window, index as usize);
-        }
+    on!(Overview::on_press_key, |window, index| {
+        press(window, index as usize);
     });
-
-    let weak = window.as_weak();
-    page.on_open_page(move |index| {
-        let page = KEYS.get(index as usize).and_then(|key| key.page);
-        if let (Some(window), Some(page)) = (weak.upgrade(), page) {
+    on!(Overview::on_open_page, |window, index| {
+        if let Some(page) = KEYS.get(index as usize).and_then(|key| key.page) {
             window.set_active(page);
         }
     });
@@ -116,7 +102,7 @@ fn press(window: &SettingsWindow, index: usize) {
     }
     // A Store build's startup task can be held off (or on) by the user or an
     // organization, the only setting here that can refuse. Say where to change it.
-    let wanted = !shell::snapshot().launch_at_login;
+    let wanted = !shell::read(|s| s.launch_at_login);
     let (title, body) = startup_task::refusal(wanted);
     super::notice(window, title, body, false);
 }

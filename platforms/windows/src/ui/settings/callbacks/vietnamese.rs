@@ -1,7 +1,7 @@
 //! "Tiếng Việt": how what is typed is spelled.
 //!
 //! Rust is the source of truth: every press is written through `commands`, then what the
-//! settings say is shown again.
+//! settings say is shown again, see `on!`.
 
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
@@ -10,42 +10,23 @@ use crate::{Onset, SettingsWindow, Vietnamese};
 use funput_config::{ExtraOnsetLetters, OnsetLetter, Settings, ToneStyle};
 
 pub(super) fn wire(window: &SettingsWindow) {
-    let page = window.global::<Vietnamese>();
-
-    let weak = window.as_weak();
-    page.on_set_modern_tones(move |on| {
+    on!(Vietnamese::on_set_modern_tones, show, |window, on| {
         commands::set_tone_style(match on {
             true => ToneStyle::Modern,
             false => ToneStyle::Traditional,
         });
-        reflect(&weak);
     });
-
-    let weak = window.as_weak();
-    page.on_set_onset(move |index, on| {
+    on!(Vietnamese::on_set_onset, show, |window, index, on| {
         if let Some(letter) = OnsetLetter::ALL.get(index as usize) {
-            commands::set_extra_onsets(shell::snapshot().extra_onsets.with(*letter, on));
-            reflect(&weak);
+            commands::set_extra_onsets(shell::read(|s| s.extra_onsets).with(*letter, on));
         }
     });
-
-    let weak = window.as_weak();
-    page.on_set_brackets(move |on| {
+    on!(Vietnamese::on_set_brackets, show, |window, on| {
         commands::set_bracket_vowels(on);
-        reflect(&weak);
     });
-
-    let weak = window.as_weak();
-    page.on_set_auto_capitalize(move |on| {
+    on!(Vietnamese::on_set_auto_capitalize, show, |window, on| {
         commands::set_auto_capitalize(on);
-        reflect(&weak);
     });
-}
-
-fn reflect(weak: &slint::Weak<SettingsWindow>) {
-    if let Some(window) = weak.upgrade() {
-        show(&window, &shell::snapshot());
-    }
 }
 
 /// Show the page as `settings` stand, all but the typing method; see

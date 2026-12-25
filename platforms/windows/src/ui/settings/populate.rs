@@ -5,9 +5,10 @@ use crate::SettingsWindow;
 use crate::shared::shell;
 
 pub(super) fn populate(window: &SettingsWindow) {
-    let settings = shell::snapshot();
     overview::show(window);
-    callbacks::show_method(window, settings.method);
-    callbacks::show_vietnamese(window, &settings);
-    callbacks::show_english(window, &settings);
+    shell::read(|settings| {
+        callbacks::show_method(window, settings.method);
+        callbacks::show_vietnamese(window, settings);
+        callbacks::show_english(window, settings);
+    });
 }

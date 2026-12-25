@@ -51,9 +51,9 @@ impl Key {
         let (Some(key), Some(mut row)) = (table.get(index), rows.row_data(index)) else {
             return false;
         };
-        let before = (key.get)(&shell::snapshot());
+        let before = shell::read(key.get);
         (key.set)(!before);
-        row.on = (key.get)(&shell::snapshot());
+        row.on = shell::read(key.get);
         let changed = row.on != before;
         rows.set_row_data(index, row);
         changed
