@@ -7,12 +7,13 @@ mod shortcuts;
 
 use std::cell::RefCell;
 
+use slint::winit_030::{EventResult, WinitWindowAccessor};
 use slint::{CloseRequestResponse, ComponentHandle, Weak};
 
 use crate::shared::commands;
 use crate::shared::packaged;
-use crate::ui::common;
-use crate::{Look, Page, SettingsWindow};
+use crate::ui::{common, recorder};
+use crate::{English, Look, Page, SettingsWindow};
 
 use populate::populate;
 
@@ -42,9 +43,25 @@ pub(super) fn open(page: Page) {
     let _ = window.show();
     common::look::tint_caption(&window);
     common::center_on_open(&window);
-    common::set_icon_per_monitor(&window);
+    common::set_icon(&window);
+    watch(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
     window.set_active(page);
+}
+
+/// The window's one filter for what Windows sends it.
+fn watch(window: &SettingsWindow) {
+    let weak = window.as_weak();
+    window.window().on_winit_window_event(move |native, event| {
+        common::follow_monitor(native, event);
+        if weak
+            .upgrade()
+            .is_some_and(|w| w.global::<English>().get_recording())
+        {
+            recorder::tell_unheard(native, event);
+        }
+        EventResult::Propagate
+    });
 }
 
 /// Keep the EN/VI slider on the hook's state while the window is open; see

@@ -18,6 +18,7 @@ use funput_config::{KeyCombo, NO_KEY};
 mod keys;
 
 use keys::map_key;
+pub use keys::tell_unheard;
 
 /// Validate + map one recording. Without a key it is a bare modifier gesture the user
 /// let go of. `None` = not recordable, and the recorder shows its hint instead.

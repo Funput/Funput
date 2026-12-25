@@ -8,5 +8,5 @@ pub(crate) mod look;
 mod place;
 
 pub(crate) use follow::follow_vi_en;
-pub(crate) use icon::{set_icon, set_icon_per_monitor};
+pub(crate) use icon::{follow_monitor, set_icon, set_icon_per_monitor};
 pub(crate) use place::center_on_open;

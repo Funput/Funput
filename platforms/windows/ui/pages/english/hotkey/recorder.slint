@@ -20,6 +20,9 @@ export component KeyRecorder inherits FocusScope {
     callback recorded(KeyPress) -> bool;
 
     private property <bool> refused;
+    // A key was refused with modifiers down: letting those go is the end of that, not a
+    // bare pair to record.
+    private property <bool> spent;
     // Every modifier seen down since the first one, not those down now: letting go of
     // one is what records a bare pair, and by then it is already up.
     private property <bool> ctrl;
@@ -32,6 +35,7 @@ export component KeyRecorder inherits FocusScope {
 
     public function start() {
         root.refused = false;
+        root.spent = false;
         root.let-go();
         root.listening = true;
         root.focus();
@@ -55,6 +59,7 @@ export component KeyRecorder inherits FocusScope {
             root.stop();
         } else {
             root.refused = true;
+            root.spent = root.held > 0;
         }
     }
     pure function is-modifier(key: string) -> bool {
@@ -98,10 +103,13 @@ export component KeyRecorder inherits FocusScope {
         if root.is-modifier(event.text) {
             // The hook fires a bare pair as the first of it comes up, so that is when
             // it is recorded: what is seen here is what will work.
-            if root.held >= 2 {
+            if root.held >= 2 && !root.spent {
                 root.record("");
             }
             root.let-go();
+            // What is left down once this one is up.
+            root.spent = root.spent && (event.modifiers.control || event.modifiers.alt
+                || event.modifiers.shift || event.modifiers.meta);
         }
         accept
     }

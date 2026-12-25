@@ -36,15 +36,20 @@ pub(crate) fn set_icon<C: ComponentHandle + 'static>(component: &C) {
 /// [`set_icon`], and again each time the window reaches a monitor with another scale.
 ///
 /// Uses the one event filter a window has, so a window with a filter of its own
-/// calls [`set_icon`] instead.
+/// calls [`set_icon`] instead, and [`follow_monitor`] from the filter.
 pub(crate) fn set_icon_per_monitor<C: ComponentHandle + 'static>(component: &C) {
     set_icon(component);
     component.window().on_winit_window_event(|window, event| {
-        if let WindowEvent::ScaleFactorChanged { scale_factor, .. } = event {
-            apply(window, Some(*scale_factor));
-        }
+        follow_monitor(window, event);
         EventResult::Propagate
     });
+}
+
+/// Set the icons again if `event` is `window` reaching a monitor with another scale.
+pub(crate) fn follow_monitor(window: &slint::Window, event: &WindowEvent) {
+    if let WindowEvent::ScaleFactorChanged { scale_factor, .. } = event {
+        apply(window, Some(*scale_factor));
+    }
 }
 
 /// Set both icons for `scale`, or for the scale the window has now.
