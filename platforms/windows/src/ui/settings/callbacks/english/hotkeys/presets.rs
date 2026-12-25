@@ -2,7 +2,7 @@
 
 use super::Choice;
 use crate::shared::commands;
-use funput_config::{FlipHotkey, Hotkey, KeyCombo, NO_KEY, Settings};
+use funput_config::{FlipHotkey, Hotkey, KeyCombo, Settings};
 
 /// A shortcut Funput comes with.
 pub(in super::super) trait Preset: Copy + PartialEq + 'static {
@@ -24,11 +24,7 @@ impl Preset for Hotkey {
         self.caps()
     }
     fn vk(self) -> u16 {
-        match self {
-            Self::CtrlBacktick => 0xC0,
-            Self::CtrlSpace => 0x20,
-            Self::AltShift => NO_KEY,
-        }
+        self.vk()
     }
     fn read(settings: &Settings) -> Option<Choice<Self>> {
         let own = settings.toggle_combo.clone().map(Choice::Own);
@@ -49,11 +45,7 @@ impl Preset for FlipHotkey {
         self.caps()
     }
     fn vk(self) -> u16 {
-        match self {
-            Self::Off => NO_KEY,
-            Self::CtrlShiftZ => 0x5A,
-            Self::CtrlShiftX => 0x58,
-        }
+        self.vk()
     }
     fn read(settings: &Settings) -> Option<Choice<Self>> {
         let own = settings.flip_combo.clone().map(Choice::Own);

@@ -1,9 +1,12 @@
 //! The fixed hotkey presets, the alternative to a user-recorded [`super::KeyCombo`].
 //!
 //! `caps()` is the keycap list the UI renders; it is shaped like `KeyCombo::caps()`
-//! so a settings row can display either source without knowing which it has.
+//! so a settings row can display either source without knowing which it has. `vk()` is
+//! the same for `KeyCombo::vk`.
 
 use serde::{Deserialize, Serialize};
+
+use super::NO_KEY;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -36,6 +39,15 @@ impl Hotkey {
             Self::CtrlBacktick => &["Ctrl", "`"],
             Self::CtrlSpace => &["Ctrl", "Space"],
             Self::AltShift => &["Alt", "Shift"],
+        }
+    }
+
+    /// The Win32 virtual-key of the main key, or [`NO_KEY`] for modifiers alone.
+    pub fn vk(self) -> u16 {
+        match self {
+            Self::CtrlBacktick => 0xC0, // VK_OEM_3
+            Self::CtrlSpace => 0x20,
+            Self::AltShift => NO_KEY,
         }
     }
 }
@@ -72,6 +84,15 @@ impl FlipHotkey {
             Self::Off => &["—"],
             Self::CtrlShiftZ => &["Ctrl", "Shift", "Z"],
             Self::CtrlShiftX => &["Ctrl", "Shift", "X"],
+        }
+    }
+
+    /// The Win32 virtual-key of the main key; for a letter, its uppercase ASCII code.
+    pub fn vk(self) -> u16 {
+        match self {
+            Self::Off => NO_KEY,
+            Self::CtrlShiftZ => 0x5A,
+            Self::CtrlShiftX => 0x58,
         }
     }
 }
