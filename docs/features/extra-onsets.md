@@ -261,7 +261,8 @@ cargo run -- --settings   # cửa sổ Cài đặt
   `z`, `f`, `w`, `j` để chọn, bấm lại để bỏ. Mở lại Cài đặt giữ lựa chọn.
 - Notepad, Telex: `zoo ` → `zô `, `fair ` → `fair `; chọn thêm `f`: `fair ` → `fải `,
   `food ` giữ nguyên, `fasst ` → `fast `.
-- VNI: `zo6 jo72 ` → `zô jờ `. Telex nâng cao + `w`: `wa` → `ưa`, `wwas` → `wá`.
+- VNI: `zo6 jo72 ` → `zô jờ `. Telex nâng cao + `w`: `wa` → `ưa`, `wwas` → `wá`; dưới
+  phím `w` ghi `gõ ww` khi đang dùng Telex nâng cao và có chọn `w`.
 - Gõ tắt → ô "Nội dung": gõ `zoo` ra `zô` khi đã chọn `z`.
 - Funput → Sao lưu: Xuất rồi Nhập trên một cấu hình khác: giữ `"extraOnsets"`; nhập file cũ
   không có trường thì lựa chọn hiện tại giữ nguyên.
