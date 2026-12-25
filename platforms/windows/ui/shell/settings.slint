@@ -8,6 +8,7 @@ import { Dock, Page } from "dock.slint";
 import { OverviewPage } from "../pages/overview/page.slint";
 import { VietnamesePage } from "../pages/vietnamese/page.slint";
 import { EnglishPage } from "../pages/english/page.slint";
+import { English } from "../pages/english/state.slint";
 import { ShortcutsPage } from "../pages/shortcuts/page.slint";
 import { Shortcuts } from "../pages/shortcuts/state.slint";
 import { FunputPage } from "../pages/funput/page.slint";
@@ -79,6 +80,12 @@ export component SettingsWindow inherits Window {
         if root.active == Page.english: EnglishPage { }
         if root.active == Page.shortcuts: ShortcutsPage { }
         if root.active == Page.funput: FunputPage { }
+    }
+
+    // Over everything while a shortcut is recorded: a press takes the focus from what
+    // records it, and does nothing more, as beside a menu.
+    if root.active == Page.english && English.recording: FocusScope {
+        focus-on-tab-navigation: false;
     }
 
     // Last, so that they draw over the dock as well as the page.

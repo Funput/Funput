@@ -3,7 +3,7 @@
 import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../../kit/look.slint";
 import { SmallCap } from "../../../kit/parts/caps.slint";
-import { KeyPress } from "../state.slint";
+import { English, KeyPress } from "../state.slint";
 
 component HeldKey inherits SmallCap {
     font-size: 13px;
@@ -28,11 +28,15 @@ export component KeyRecorder inherits FocusScope {
     private property <bool> win;
     private property <int> held: (root.ctrl ? 1 : 0) + (root.alt ? 1 : 0) + (root.shift ? 1 : 0) + (root.win ? 1 : 0);
 
+    init => { English.recording = false; }
+
     public function start() {
         root.refused = false;
         root.let-go();
         root.listening = true;
         root.focus();
+        // After the focus: taking it from the other recorder sets this to false.
+        English.recording = true;
     }
     public function stop() {
         if root.listening {
@@ -62,7 +66,10 @@ export component KeyRecorder inherits FocusScope {
     focus-on-tab-navigation: false;
     // Not `stop`: Slint panics when the focus is given up while it is being taken away,
     // which is what another window coming to the front does.
-    focus-lost(_) => { root.listening = false; }
+    focus-lost(_) => {
+        root.listening = false;
+        English.recording = false;
+    }
 
     key-pressed(event) => {
         if !root.listening {

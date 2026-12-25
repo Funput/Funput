@@ -57,6 +57,8 @@ export global English {
     in property <HotkeyPick> toggle;
     in property <HotkeyPick> flip;
     in property <bool> ctrl-keeps-word;
+    // While a shortcut is being recorded. The window then ends it at any press.
+    in-out property <bool> recording;
 
     callback set-level(int);
     callback pick-hotkey(HotkeyKind, int);
