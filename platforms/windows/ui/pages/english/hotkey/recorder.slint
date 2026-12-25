@@ -16,6 +16,8 @@ component HeldKey inherits SmallCap {
 export component KeyRecorder inherits FocusScope {
     in property <QuickTint> tint;
     out property <bool> listening;
+    // What it is waiting for, in words. The button around it says so to a screen reader.
+    out property <string> prompt: root.refused ? "Cần thêm Ctrl, Alt hoặc Win" : "Nhấn phím mới";
     // False when it cannot be a shortcut: then it goes on listening.
     callback recorded(KeyPress) -> bool;
 
@@ -115,11 +117,10 @@ export component KeyRecorder inherits FocusScope {
     }
 
     if root.listening && (root.refused || root.held == 0): Text {
-        accessible-role: text;
-        accessible-live-region: polite;
+        accessible-role: none;
         x: 0px;
         width: root.width;
-        text: root.refused ? "Cần thêm Ctrl, Alt hoặc Win" : "Nhấn phím mới";
+        text: root.prompt;
         overflow: elide;
         font-family: "Be Vietnam Pro";
         font-size: 13.5px;

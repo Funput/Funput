@@ -11,6 +11,7 @@ export component HotkeyMenu inherits Rectangle {
     in property <length> anchor-width;
     in property <float> scale: 1;
     in property <HotkeyPick> pick;
+    out property <bool> open: popup.is-open;
     callback picked(int);
     // "Phím khác…"
     callback other();

@@ -8,13 +8,22 @@ import { ArtKey } from "../../../kit/parts/art_key.slint";
 import { HotkeyPick, KeyPress } from "../state.slint";
 import { HotkeyButton } from "button.slint";
 
-component Word inherits Text {
-    accessible-role: none;
-    vertical-alignment: center;
-    font-family: "Be Vietnam Pro";
-    font-size: 27px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
+// Around its text rather than a kind of Text, which would be a node to a screen reader
+// even without a role.
+component Word inherits VerticalLayout {
+    in property <string> text;
+    in property <color> ink;
+
+    Text {
+        accessible-role: none;
+        text: root.text;
+        vertical-alignment: center;
+        font-family: "Be Vietnam Pro";
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: root.ink;
+    }
 }
 
 export component HotkeyCard inherits Card {
@@ -37,7 +46,7 @@ export component HotkeyCard inherits Card {
             spacing: 12px;
             Word {
                 text: root.from;
-                color: root.pick.on ? Look.ink : Look.muted.transparentize(0.4);
+                ink: root.pick.on ? Look.ink : Look.muted.transparentize(0.4);
             }
             VerticalLayout {
                 alignment: center;
@@ -53,7 +62,7 @@ export component HotkeyCard inherits Card {
             }
             Word {
                 text: root.to;
-                color: root.pick.on ? Look.tint(root.tint) : Look.muted.transparentize(0.4);
+                ink: root.pick.on ? Look.tint(root.tint) : Look.muted.transparentize(0.4);
             }
         }
         HotkeyButton {

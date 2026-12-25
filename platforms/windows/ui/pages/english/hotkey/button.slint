@@ -36,8 +36,13 @@ export component HotkeyButton inherits Rectangle {
 
     height: 48px;
     accessible-role: button;
-    accessible-label: root.label + ", " + root.pick.options[root.pick.current].name
-        + (root.pick.clash ? ", " + warning.text : "");
+    accessible-label: root.label + ", " + (recorder.listening ? recorder.prompt
+        : root.pick.options[root.pick.current].name + (root.pick.clash ? ", " + warning.text : ""));
+    // What is asked for while recording, and then what was recorded.
+    accessible-live-region: polite;
+    accessible-expandable: true;
+    accessible-expanded: menu.open;
+    accessible-action-expand => { root.press(); }
     accessible-enabled: root.on;
     accessible-action-default => { root.press(); }
 
