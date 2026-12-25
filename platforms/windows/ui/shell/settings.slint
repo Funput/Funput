@@ -4,7 +4,7 @@
 
 import { Look } from "../kit/look.slint";
 import { Waves } from "../kit/brand.slint";
-import { Dock } from "dock.slint";
+import { Dock, Page } from "dock.slint";
 import { OverviewPage } from "../pages/overview/page.slint";
 import { VietnamesePage } from "../pages/vietnamese/page.slint";
 import { EnglishPage } from "../pages/english/page.slint";
@@ -39,11 +39,11 @@ export component SettingsWindow inherits Window {
     private property <color> base: Look.base;
     changed base => { root.look-changed(); }
 
-    in-out property <string> active: "overview";
-    private property <string> previous-active: "overview";
+    in-out property <Page> active: Page.overview;
+    private property <Page> previous-active: Page.overview;
 
     changed active => {
-        if root.previous-active == "shortcuts" && root.active != "shortcuts" {
+        if root.previous-active == Page.shortcuts && root.active != Page.shortcuts {
             Shortcuts.left();
         }
         root.previous-active = root.active;
@@ -56,7 +56,7 @@ export component SettingsWindow inherits Window {
         Waves {
             width: root.width;
             height: root.height;
-            opacity: Look.waves * (root.active == "shortcuts" ? 0.35 : 0.75);
+            opacity: Look.waves * (root.active == Page.shortcuts ? 0.35 : 0.75);
             animate opacity { duration: Look.slide; }
         }
     }
@@ -73,11 +73,12 @@ export component SettingsWindow inherits Window {
         width: root.width - self.x;
         height: root.height;
 
-        if root.active == "overview": OverviewPage { }
-        if root.active == "vietnamese": VietnamesePage { }
-        if root.active == "english": EnglishPage { }
-        if root.active == "shortcuts": ShortcutsPage { }
-        if root.active == "funput": FunputPage { }
+        // One for every `Page`: without it the page is blank.
+        if root.active == Page.overview: OverviewPage { }
+        if root.active == Page.vietnamese: VietnamesePage { }
+        if root.active == Page.english: EnglishPage { }
+        if root.active == Page.shortcuts: ShortcutsPage { }
+        if root.active == Page.funput: FunputPage { }
     }
 
     // Last, so that they draw over the dock as well as the page.

@@ -4,8 +4,11 @@
 import { Look, QuickTint } from "../kit/look.slint";
 import { KeyGlow, Keycap } from "../kit/keys/keycap.slint";
 
+/// Each has its key below, and its component in settings.slint.
+export enum Page { overview, vietnamese, english, shortcuts, funput }
+
 struct Tab {
-    id: string,
+    page: Page,
     label: string,
     tint: QuickTint,
     icon: image,
@@ -74,14 +77,14 @@ component DockKey inherits Rectangle {
 }
 
 export component Dock inherits Rectangle {
-    in-out property <string> active;
+    in-out property <Page> active;
 
     private property <[Tab]> tabs: [
-        { id: "overview", label: "Tổng quan", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/home.svg") },
-        { id: "vietnamese", label: "Tiếng Việt", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/vietnamese.svg") },
-        { id: "english", label: "Anh - Việt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/swap.svg") },
-        { id: "shortcuts", label: "Gõ tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/shortcuts.svg") },
-        { id: "funput", label: "Funput", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/leaf.svg") },
+        { page: Page.overview, label: "Tổng quan", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/home.svg") },
+        { page: Page.vietnamese, label: "Tiếng Việt", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/vietnamese.svg") },
+        { page: Page.english, label: "Anh - Việt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/swap.svg") },
+        { page: Page.shortcuts, label: "Gõ tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/shortcuts.svg") },
+        { page: Page.funput, label: "Funput", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/leaf.svg") },
     ];
     private property <length> top: 20px;
     private property <length> pitch: clamp((root.height - root.top) / root.tabs.length, 68px, 76px);
@@ -96,7 +99,7 @@ export component Dock inherits Rectangle {
         width: root.width - 8px;
         height: 62px;
         to: tab;
-        open: root.active == tab.id;
-        clicked => { root.active = tab.id; }
+        open: root.active == tab.page;
+        clicked => { root.active = tab.page; }
     }
 }

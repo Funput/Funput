@@ -2,10 +2,10 @@
 
 use slint::ComponentHandle;
 
-use crate::ControlCenterWindow;
 use crate::shared::{commands, shell};
 use crate::ui::models::METHODS;
 use crate::ui::quick::{Choice, Key};
+use crate::{ControlCenterWindow, Page};
 
 use super::exit;
 use super::quick::{CHOICES, KEYS};
@@ -45,11 +45,11 @@ pub(super) fn attach(window: &ControlCenterWindow) {
     });
 
     window.on_open_key_page(|index| {
-        if let Some(tab) = KEYS.get(index as usize).and_then(|key| key.page) {
-            exit::open_tab(tab);
+        if let Some(page) = KEYS.get(index as usize).and_then(|key| key.page) {
+            exit::open_page(page);
         }
     });
-    window.on_open_settings(|| exit::open_tab("overview"));
+    window.on_open_settings(|| exit::open_page(Page::Overview));
     window.on_dismiss(exit::dismiss);
 }
 

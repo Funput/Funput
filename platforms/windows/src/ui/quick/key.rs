@@ -5,7 +5,7 @@ use slint::{Model, ModelRc};
 use super::face::Face;
 use super::model;
 use crate::shared::shell;
-use crate::{QuickKey, QuickTint};
+use crate::{Page, QuickKey, QuickTint};
 use funput_config::Settings;
 
 /// The line under a key's name. With one, the name has a single line to fit on.
@@ -25,8 +25,8 @@ pub(in crate::ui) struct Key {
     pub detail: Detail,
     pub tint: QuickTint,
     pub face: Face,
-    /// The Settings tab this setting has to itself.
-    pub page: Option<&'static str>,
+    /// The Settings page this setting has to itself.
+    pub page: Option<Page>,
     pub get: fn(&Settings) -> bool,
     pub set: fn(bool),
 }

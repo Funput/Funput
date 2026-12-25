@@ -12,7 +12,7 @@ use slint::{CloseRequestResponse, ComponentHandle, Weak};
 use crate::shared::commands;
 use crate::shared::packaged;
 use crate::ui::common;
-use crate::{Look, SettingsWindow};
+use crate::{Look, Page, SettingsWindow};
 
 use populate::populate;
 
@@ -20,9 +20,10 @@ thread_local! {
     static WINDOW: RefCell<Option<Weak<SettingsWindow>>> = const { RefCell::new(None) };
 }
 
-pub(super) fn open() {
+pub(super) fn open(page: Page) {
     if let Some(window) = current() {
         populate(&window);
+        window.set_active(page);
         let _ = window.show();
         return;
     }
@@ -43,22 +44,7 @@ pub(super) fn open() {
     common::center_on_open(&window);
     common::set_icon_per_monitor(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
-    if let Ok(tab) = std::env::var("FUNPUT_SETTINGS_ACTIVE")
-        && !tab.is_empty()
-    {
-        window.set_active(remap_tab(&tab).into());
-    }
-}
-
-/// Map legacy tab ids so tray/CC deep-links from older builds still land.
-fn remap_tab(tab: &str) -> &str {
-    match tab {
-        "general" | "apps" => "overview",
-        "typing" | "input" | "smart" => "vietnamese",
-        "keyboard" => "english",
-        "data" | "about" => "funput",
-        other => other,
-    }
+    window.set_active(page);
 }
 
 /// Keep the EN/VI slider on the hook's state while the window is open; see
@@ -79,39 +65,8 @@ pub(crate) fn set_update_state(step: commands::UpdateStep) {
 }
 
 pub(super) fn open_and_check_updates() {
-    open();
-    if let Some(window) = current() {
-        window.set_active("funput".into());
-    }
+    open(Page::Funput);
     if !packaged::is_packaged() {
         commands::check_for_updates();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::remap_tab;
-
-    #[test]
-    fn a_page_that_moved_still_opens() {
-        let dock = include_str!("../../../ui/shell/dock.slint");
-        for old in [
-            "general",
-            "apps",
-            "typing",
-            "input",
-            "smart",
-            "keyboard",
-            "data",
-            "about",
-            "overview",
-            "shortcuts",
-        ] {
-            let tab = remap_tab(old);
-            assert!(
-                dock.contains(&format!("id: \"{tab}\"")),
-                "{old} opens {tab}"
-            );
-        }
     }
 }

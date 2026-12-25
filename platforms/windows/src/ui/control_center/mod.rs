@@ -16,7 +16,7 @@ use crate::ui::{common, mica, models};
 use crate::{ControlCenterWindow, Look, Theme};
 use quick::{CHOICES, KEYS};
 
-pub(super) use exit::{DISMISS as EXIT_DISMISS, tab as exit_tab};
+pub(super) use exit::{DISMISS as EXIT_DISMISS, page as exit_page};
 
 /// Build, show, and wire the flyout. Returns the exit code after the event loop.
 pub(super) fn open() -> u8 {

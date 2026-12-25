@@ -10,7 +10,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use windows::Win32::Foundation::HANDLE;
 
+use super::page::{self, PAGE_ENV};
 use super::process::UiProcess;
+use crate::Page;
 
 thread_local! {
     pub(super) static UI_PROCESS: RefCell<Option<(UiKind, UiProcess)>> =
@@ -26,23 +28,23 @@ pub(super) enum UiKind {
 }
 
 pub(super) const PARENT_PID_ENV: &str = "FUNPUT_PARENT_PID";
-const SETTINGS_ACTIVE_ENV: &str = "FUNPUT_SETTINGS_ACTIVE";
 
 pub(crate) fn launch_settings(check_update: bool) {
-    launch_settings_tab(
-        if check_update { "funput" } else { "overview" },
-        check_update,
-    );
+    let page = match check_update {
+        true => Page::Funput,
+        false => Page::Overview,
+    };
+    launch_settings_page(page, check_update);
 }
 
-pub(super) fn launch_settings_tab(tab: &str, check_update: bool) {
+pub(super) fn launch_settings_page(page: Page, check_update: bool) {
     terminate_children();
     let arg = if check_update {
         "--settings-check-update"
     } else {
         "--settings"
     };
-    spawn_child(arg, UiKind::Settings, &[(SETTINGS_ACTIVE_ENV, tab)]);
+    spawn_child(arg, UiKind::Settings, &[(PAGE_ENV, page::name(page))]);
 }
 
 /// Open the Chuyển mã tool. Like every window here it replaces whatever is open,

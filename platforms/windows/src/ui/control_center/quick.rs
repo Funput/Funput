@@ -4,9 +4,9 @@
 //! [`CHOICES`] for one that picks between two. A picture goes in
 //! `ui/kit/keys/icons/`. Layout, look and callbacks all follow from the entry.
 
-use crate::QuickTint;
 use crate::shared::commands;
 use crate::ui::quick::{Choice, Choosable, Detail, Face, Key, icon};
+use crate::{Page, QuickTint};
 use funput_config::ToneStyle;
 
 pub(super) const KEYS: &[Key] = &[
@@ -42,7 +42,7 @@ pub(super) const KEYS: &[Key] = &[
         detail: Detail::None,
         tint: QuickTint::Warm,
         face: icon!("shortcuts"),
-        page: Some("shortcuts"),
+        page: Some(Page::Shortcuts),
         get: |s| s.shortcuts_enabled,
         set: commands::set_shortcuts_enabled,
     },
@@ -105,18 +105,18 @@ mod tests {
 
     #[test]
     fn every_page_can_be_opened() {
-        for tab in KEYS.iter().filter_map(|key| key.page) {
+        for page in KEYS.iter().filter_map(|key| key.page) {
             assert!(
-                exit::code_for(tab).is_some(),
-                "{tab} is missing from exit::TABS"
+                exit::code_for(page).is_some(),
+                "{page:?} is missing from exit::PAGES"
             );
         }
     }
 
     /// The issue behind the key (#822) asked for the way in as well as the switch.
     #[test]
-    fn the_shortcuts_key_opens_its_tab() {
+    fn the_shortcuts_key_opens_its_page() {
         let key = KEYS.iter().find(|key| key.label == "Gõ tắt");
-        assert_eq!(key.and_then(|key| key.page), Some("shortcuts"));
+        assert_eq!(key.and_then(|key| key.page), Some(Page::Shortcuts));
     }
 }

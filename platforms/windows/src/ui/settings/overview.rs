@@ -10,7 +10,7 @@ use crate::shared::packaged::startup_task;
 use crate::shared::{commands, shell};
 use crate::ui::models::{self, METHODS};
 use crate::ui::quick::{Detail, Key, icon};
-use crate::{Overview, QuickTint, SettingsWindow};
+use crate::{Overview, Page, QuickTint, SettingsWindow};
 use funput_config::Settings;
 
 const KEYS: &[Key] = &[
@@ -37,7 +37,7 @@ const KEYS: &[Key] = &[
         detail: Detail::Live(shortcut_count),
         tint: QuickTint::Violet,
         face: icon!("shortcuts"),
-        page: Some("shortcuts"),
+        page: Some(Page::Shortcuts),
         get: |s| s.shortcuts_enabled,
         set: commands::set_shortcuts_enabled,
     },
@@ -102,9 +102,9 @@ pub(super) fn wire(window: &SettingsWindow) {
 
     let weak = window.as_weak();
     page.on_open_page(move |index| {
-        let tab = KEYS.get(index as usize).and_then(|key| key.page);
-        if let (Some(window), Some(tab)) = (weak.upgrade(), tab) {
-            window.set_active(tab.into());
+        let page = KEYS.get(index as usize).and_then(|key| key.page);
+        if let (Some(window), Some(page)) = (weak.upgrade(), page) {
+            window.set_active(page);
         }
     });
 }
@@ -141,14 +141,6 @@ mod tests {
             if let Detail::Text(text) = key.detail {
                 assert!(text.chars().count() <= 20, "{text}");
             }
-        }
-    }
-
-    #[test]
-    fn every_page_is_a_tab() {
-        let dock = include_str!("../../../ui/shell/dock.slint");
-        for tab in KEYS.iter().filter_map(|key| key.page) {
-            assert!(dock.contains(&format!("id: \"{tab}\"")), "{tab}");
         }
     }
 
