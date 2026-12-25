@@ -37,10 +37,14 @@ impl EnglishLevel {
         }
     }
 
+    /// A level that restores nothing leaves alone how soon it would: whoever turns
+    /// restoring back on by itself gets it as it was.
     pub fn apply(self, settings: &mut Settings) {
         settings.spell_check = self == Self::ValidOnly;
         settings.smart_restore = matches!(self, Self::FixedAfterWord | Self::FixedAtOnce);
-        settings.eager_restore = self == Self::FixedAtOnce;
+        if settings.smart_restore {
+            settings.eager_restore = self == Self::FixedAtOnce;
+        }
     }
 }
 
@@ -54,6 +58,20 @@ mod tests {
             let mut settings = Settings::default();
             level.apply(&mut settings);
             assert_eq!(EnglishLevel::of(&settings), level);
+        }
+    }
+
+    #[test]
+    fn restoring_turned_back_on_alone_is_as_soon_as_it_was() {
+        for before in [EnglishLevel::FixedAfterWord, EnglishLevel::FixedAtOnce] {
+            for without in [EnglishLevel::AlwaysAccented, EnglishLevel::ValidOnly] {
+                let mut settings = Settings::default();
+                before.apply(&mut settings);
+                without.apply(&mut settings);
+                assert_eq!(EnglishLevel::of(&settings), without);
+                settings.smart_restore = true;
+                assert_eq!(EnglishLevel::of(&settings), before);
+            }
         }
     }
 
