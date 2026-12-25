@@ -67,17 +67,22 @@ export global Look {
     out property <brush> rainbow:
         @linear-gradient(115deg, root.orange, root.pink 38%, root.purple 70%, root.sky);
     private property <brush> warm: @linear-gradient(120deg, root.orange, root.pink);
-    private property <brush> violet: Theme.dark
-        ? @linear-gradient(120deg, #ff7ad9, #b487ff)
-        : @linear-gradient(120deg, #e026d9, #7a22f0);
-    private property <brush> cool: Theme.dark
-        ? @linear-gradient(120deg, #5ea2ff, #4fe0ff)
-        : @linear-gradient(120deg, #1e62ff, #0fb0ea);
+    private property <color> magenta: Theme.dark ? #ff7ad9 : #e026d9;
+    private property <brush> violet: @linear-gradient(120deg, root.magenta, root.purple);
+    private property <color> blue: Theme.dark ? #5ea2ff : #1e62ff;
+    private property <brush> cool: @linear-gradient(120deg, root.blue, root.sky);
 
     public pure function tint(tint: QuickTint) -> brush {
         tint == QuickTint.warm ? root.warm
             : tint == QuickTint.violet ? root.violet
             : root.cool
+    }
+
+    /// The colour that tint starts with, for what is too thin for two: a line, a caret.
+    public pure function line(tint: QuickTint) -> color {
+        tint == QuickTint.warm ? root.orange
+            : tint == QuickTint.violet ? root.magenta
+            : root.blue
     }
 
     /// The light around something filled with that tint.

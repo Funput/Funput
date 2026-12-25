@@ -17,6 +17,7 @@ export component KeySlider inherits Track {
     in property <[string]> options;
     in property <[string]> details;
     in property <length> font-size: 15px;
+    in property <length> detail-size: root.font-size * 0.46;
     // For two options that are a switch: a press on either goes to the other one.
     in property <bool> flips;
     out property <bool> has-hover: hover.has-hover;
@@ -43,9 +44,9 @@ export component KeySlider inherits Track {
                     root.picked(1 - i);
                 }
             }
-            Text {
+            name := Text {
                 accessible-role: none;
-                y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.font-size * 0.34);
+                y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.detail-size * 0.74);
                 text: option;
                 font-family: "Be Vietnam Pro";
                 font-size: root.font-size;
@@ -55,9 +56,9 @@ export component KeySlider inherits Track {
             }
             if place.detail != "": Text {
                 accessible-role: none;
-                y: parent.height / 2 + root.font-size * 0.42;
+                y: name.y + name.height + root.detail-size * 0.28;
                 text: place.detail;
-                font-size: root.font-size * 0.46;
+                font-size: root.detail-size;
                 font-weight: 600;
                 color: place.chosen || place.has-hover ? Look.ink : Look.muted;
             }

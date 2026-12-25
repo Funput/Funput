@@ -9,12 +9,48 @@ import { Halo } from "../parts/halo.slint";
 
 export enum Sky { blue, pink, violet }
 
+/// Part of the text over the bay.
+component Words inherits Rectangle {
+    in property <string> text;
+    // The word being typed.
+    in property <bool> underlined;
+    in property <bool> caret;
+
+    width: letters.preferred-width + (root.caret ? 7px : 0px);
+
+    letters := Text {
+        accessible-role: none;
+        x: 0px;
+        text: root.text;
+        font-family: "Be Vietnam Pro";
+        font-size: 37px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        color: white;
+    }
+    if root.underlined: Rectangle {
+        x: 0px;
+        y: parent.height;
+        width: letters.width;
+        height: 2px;
+        background: #ffffffb0;
+    }
+    if root.caret: Rectangle {
+        x: parent.width - 2px;
+        width: 2px;
+        height: 38px;
+        background: white;
+    }
+}
+
 /// Decoration to a screen reader, except for what it shows being typed.
 export component Scene inherits VerticalLayout {
     in property <Sky> sky;
-    // What the text reads: words, then the one being typed.
+    // What the text reads: words, the one being typed, and the rest. Either side of it
+    // may be empty.
     in property <string> before;
     in property <string> word;
+    in property <string> after;
     in property <string> method;
     in property <[string]> keys;
     // The space bar, pressed after them.
@@ -30,7 +66,8 @@ export component Scene inherits VerticalLayout {
         width: root.picture-h * 1.6;
         height: root.picture-h + 24px;
         accessible-role: image;
-        accessible-label: root.word == "" ? "Funput" : root.before + " " + root.word;
+        accessible-label: root.word == "" ? "Funput"
+            : (root.before == "" ? "" : root.before + " ") + root.word + (root.after == "" ? "" : " " + root.after);
 
         Halo {
             x: -0.35 * parent.width;
@@ -75,40 +112,17 @@ export component Scene inherits VerticalLayout {
                 width: self.preferred-width;
                 height: 48px;
                 spacing: 10px;
-                Text {
-                    accessible-role: none;
+                if root.before != "": Words {
                     text: root.before;
-                    font-family: "Be Vietnam Pro";
-                    font-size: 37px;
-                    font-weight: 700;
-                    letter-spacing: -1px;
-                    color: white;
                 }
-                Rectangle {
-                    width: typed.preferred-width + 7px;
-                    typed := Text {
-                        accessible-role: none;
-                        x: 0px;
-                        text: root.word;
-                        font-family: "Be Vietnam Pro";
-                        font-size: 37px;
-                        font-weight: 700;
-                        letter-spacing: -1px;
-                        color: white;
-                    }
-                    Rectangle {
-                        x: 0px;
-                        y: parent.height;
-                        width: typed.width;
-                        height: 2px;
-                        background: #ffffffb0;
-                    }
-                    Rectangle {
-                        x: parent.width - 2px;
-                        width: 2px;
-                        height: 38px;
-                        background: white;
-                    }
+                Words {
+                    text: root.word;
+                    underlined: true;
+                    caret: root.after == "";
+                }
+                if root.after != "": Words {
+                    text: root.after;
+                    caret: true;
                 }
             }
             @children

@@ -4,6 +4,8 @@
 export struct Onset {
     letter: string, // as typed: "z"
     example: string, // what it lets the user write: "zô"
+    // How it is typed in Telex+, if the letter alone types something else there.
+    telex-plus: string,
     on: bool,
 }
 
@@ -11,6 +13,8 @@ export global Vietnamese {
     // Tones where the newer rules put them: hoà, not hòa.
     in property <bool> modern-tones;
     in property <[Onset]> onsets;
+    // Whether any of them is on.
+    in property <bool> any-onset;
     // Telex+ only: [ and ] type ơ and ư.
     in property <bool> brackets;
     in property <bool> auto-capitalize;

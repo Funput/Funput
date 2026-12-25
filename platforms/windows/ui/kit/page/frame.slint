@@ -60,6 +60,8 @@ export component LeadText inherits VerticalLayout {
     alignment: center;
     spacing: 20px;
     max-width: 440px;
+    // The row gives everything the width it asks for; the control alone asks for none.
+    preferred-width: 440px;
     horizontal-stretch: 1;
 
     VerticalLayout {

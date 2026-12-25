@@ -1,0 +1,70 @@
+// "Phím ngoặc vuông": what the two bracket keys type in Telex+.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../../kit/look.slint";
+import { Card } from "../../kit/page/card.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Vietnamese } from "state.slint";
+
+/// A key, and the character that comes out of it.
+component Typed inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> vowel;
+    private property <color> ink: Vietnamese.brackets ? Look.line(QuickTint.violet) : Look.muted;
+
+    alignment: center;
+    spacing: 14px;
+
+    ArtKey {
+        width: 48px;
+        height: 48px;
+        text: root.key;
+        font-size: 20px;
+        radius: 14px;
+    }
+    Rectangle {
+        width: 50px;
+        Rectangle {
+            height: 1.5px;
+            background: root.ink.with-alpha(0.55);
+        }
+        Rectangle {
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: root.ink;
+        }
+    }
+    Text {
+        accessible-role: none;
+        width: 30px;
+        text: Vietnamese.brackets ? root.vowel : root.key;
+        vertical-alignment: center;
+        font-family: "Be Vietnam Pro";
+        font-size: 30px;
+        font-weight: 700;
+        color: root.ink;
+    }
+}
+
+export component BracketsCard inherits Card {
+    title: "Phím ngoặc vuông";
+    tint: QuickTint.warm;
+    lit: Vietnamese.brackets;
+    switchable: true;
+    on: Vietnamese.brackets;
+    switched(on) => { Vietnamese.set-brackets(on); }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 18px;
+        Typed {
+            key: "[";
+            vowel: "ơ";
+        }
+        Typed {
+            key: "]";
+            vowel: "ư";
+        }
+    }
+}
