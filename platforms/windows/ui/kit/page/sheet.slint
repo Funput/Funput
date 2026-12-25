@@ -15,8 +15,6 @@ export component Sheet inherits Rectangle {
     in property <string> close-label: "Đóng";
     in property <length> panel-width: 400px;
     callback closed();
-    /// Any other key, for a child that scrolls by itself.
-    callback key-typed(string);
 
     // The scroll bar runs in the panel's right padding, clear of the text.
     private property <length> bar-w: 14px;
@@ -45,7 +43,6 @@ export component Sheet inherits Rectangle {
                 : event.text == Key.Home ? -view.viewport-height
                 : event.text == Key.End ? view.viewport-height
                 : 0px);
-            root.key-typed(event.text);
             // Tab included: the page under it is not to be reached.
             accept
         }

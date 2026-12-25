@@ -51,7 +51,7 @@ pub(super) fn record<P: Preset>(key: &str, ctrl: bool, alt: bool, shift: bool, w
     let recorded = recorder::record(key, ctrl, alt, shift, win);
     let done = recorded.is_some();
     if let Some(recorded) = recorded {
-        Choice::<P>::recorded(recorded.combo).store();
+        Choice::<P>::recorded(recorded).store();
     }
     done
 }
@@ -124,7 +124,7 @@ mod tests {
     }
 
     fn combo(key: &str, win: bool) -> KeyCombo {
-        recorder::record(key, true, false, true, win).unwrap().combo
+        recorder::record(key, true, false, true, win).unwrap()
     }
 
     fn names(pick: &HotkeyPick) -> Vec<String> {
@@ -190,11 +190,7 @@ mod tests {
     #[test]
     fn recording_the_keys_of_a_preset_picks_it() {
         let recorded = |key, ctrl, alt, shift| {
-            Choice::recorded(
-                recorder::record(key, ctrl, alt, shift, false)
-                    .unwrap()
-                    .combo,
-            )
+            Choice::recorded(recorder::record(key, ctrl, alt, shift, false).unwrap())
         };
         assert_eq!(
             recorded(" ", true, false, false),

@@ -1,10 +1,8 @@
 // The licences of what ships inside Funput, readable in the app itself: the portable
 // build is a single .exe, with no file beside it to put them in.
 
-import { ScrollView } from "std-widgets.slint";
 import { Look } from "../../kit/look.slint";
 import { Sheet } from "../../kit/page/sheet.slint";
-import { Well } from "../../kit/parts/well.slint";
 import { About } from "state.slint";
 
 /// Goes last in the window, over the dock as well.
@@ -13,16 +11,6 @@ export component LicenseSheet inherits Sheet {
     // The text comes in lines of 75 letters, which fit without being broken again.
     panel-width: 620px;
     closed => { About.reading-licenses = false; }
-    key-typed(key) => {
-        let page = view.visible-height - 40px;
-        view.scroll-by(key == Key.DownArrow ? 40px
-            : key == Key.UpArrow ? -40px
-            : key == Key.PageDown || key == Key.Space ? page
-            : key == Key.PageUp ? -page
-            : key == Key.Home ? -view.viewport-height
-            : key == Key.End ? view.viewport-height
-            : 0px);
-    }
 
     Text {
         text: "Phông chữ Be Vietnam Pro, SIL Open Font License 1.1";
@@ -31,30 +19,10 @@ export component LicenseSheet inherits Sheet {
         font-weight: 600;
         color: Look.ink;
     }
-    Well {
-        vertical-stretch: 1;
-        min-height: 80px;
-        preferred-height: 460px;
-        view := ScrollView {
-            public function scroll-by(way: length) {
-                self.viewport-y = clamp(self.viewport-y - way, min(0px, self.visible-height - self.viewport-height), 0px);
-            }
-            x: 4px;
-            y: 4px;
-            width: parent.width - 8px;
-            height: parent.height - 8px;
-            viewport-width: self.visible-width;
-            viewport-height: words.preferred-height + 24px;
-            words := Text {
-                x: 14px;
-                y: 12px;
-                width: view.visible-width - 32px;
-                height: self.preferred-height;
-                text: About.licenses;
-                wrap: word-wrap;
-                font-size: 13px;
-                color: Look.ink;
-            }
-        }
+    Text {
+        text: About.licenses;
+        wrap: word-wrap;
+        font-size: 13px;
+        color: Look.muted;
     }
 }
