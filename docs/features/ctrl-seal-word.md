@@ -89,7 +89,7 @@ Không có Ctrl. Đã có chip và Backspace để hoàn tác gõ tắt.
 
 ## Cài đặt
 
-Một công tắc ở trang Phím tắt, ngay dưới phím lật từ: "Bấm Ctrl để giữ nguyên từ đang gõ". Câu mô tả: "Bấm và thả Ctrl khi đang gõ dở thì từ giữ nguyên như đang hiện, không thêm dấu và không bung gõ tắt."
+Thẻ "Giữ nguyên từ" ở trang Anh - Việt, bên cạnh phím lật từ, có công tắc Tắt / Bật, một ví dụ và lời nhắc "Nhấn Ctrl khi gõ dở".
 
 Lưu trong `settings.json` là `ctrlSealsWord`, và đi theo file xuất cấu hình ở `preferences.ctrlSealsWord`. File viết trước khi có công tắc cũng đọc là **bật**: trước đó cú bấm không làm gì, nên bật lên không lấy mất hành vi nào.
 

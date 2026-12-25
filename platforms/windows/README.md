@@ -53,7 +53,7 @@
 |---|---|
 | ⌨️ **Ba kiểu gõ** | Telex · **Telex+** (thêm `w` đầu từ và phím tắt `[` `]`) · VNI |
 | 🔤 **Kiểu đặt dấu** | Truyền thống (`hòa`, `khỏe`) hoặc hiện đại (`hoà`, `khoẻ`) |
-| 🧠 **Gõ thông minh** | Tự khôi phục tiếng Anh · khôi phục tức thì · kiểm tra chính tả · tự động viết hoa · phụ âm đầu mở rộng z/f/w/j (chọn từng chữ) |
+| 🧠 **Gõ thông minh** | Từ tiếng Anh theo bốn mức: luôn có dấu, đúng vần Việt, sửa khi xong, sửa tức thì · tự động viết hoa · phụ âm đầu mở rộng z/f/w/j (chọn từng chữ) |
 | 🗂️ **Tự nhớ Anh - Việt** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
 | 🌏 **Tự tắt tiếng Việt** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
 | ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nội dung dài, nhiều dòng; tìm không cần dấu, nhảy theo chữ cái, gõ thử ngay trong trang; nhập được bảng gõ tắt UniKey |
@@ -94,7 +94,7 @@ Không cần thêm Input Source như macOS hay Linux, Funput hoạt động ngay
 
 Bản này cài đặt và cập nhật qua Microsoft Store. Bạn không cần tự tạo thư mục hoặc thay file `.exe`.
 Nếu đang dùng bản portable hoặc bộ gõ tiếng Việt khác, thoát bộ gõ đang chạy trước khi mở bản mới.
-Để giữ thiết lập khi chuyển bản cài, vào **Cài đặt → Dữ liệu → Xuất cấu hình**, rồi nhập lại trong bản mới.
+Để giữ thiết lập khi chuyển bản cài, vào **Cài đặt → Funput → Sao lưu**, chọn **Xuất**, rồi nhập lại trong bản mới.
 
 ### Bản portable từ GitHub
 
@@ -148,7 +148,7 @@ Funput không thể ghi đè thiết lập bị người dùng hoặc tổ chứ
 | Phím | Việc |
 |---|---|
 | **`Ctrl` + `` ` ``** | Bật / tắt tiếng Việt *(mặc định, đổi được sang `Ctrl Space` hoặc `Alt Shift`)* |
-| **`Ctrl` `Shift` `Z`** | Lật lại từ vừa gõ *(mặc định tắt; bật trong **Cài đặt → Phím tắt**)* |
+| **`Ctrl` `Shift` `Z`** | Lật lại từ vừa gõ *(mặc định tắt; bật trong **Cài đặt → Anh - Việt**)* |
 
 ### Thử nhanh
 
@@ -168,7 +168,7 @@ Với **bản portable**, cấu hình ưu tiên nằm cạnh file exe để cả
 | 3 | `%APPDATA%\Funput\settings.json` | Dự phòng, khi thư mục exe chỉ đọc (ví dụ đặt trong `C:\Program Files\`) |
 
 Với **bản Microsoft Store**, Windows quản lý thư mục cài đặt. Không di chuyển hoặc sửa file trong
-`WindowsApps`; dùng **Cài đặt → Dữ liệu** để xuất / nhập cấu hình.
+`WindowsApps`; dùng **Cài đặt → Funput → Sao lưu** để xuất / nhập cấu hình.
 
 ## Giới hạn đã biết
 
@@ -192,7 +192,7 @@ Với **bản Microsoft Store**, Windows quản lý thư mục cài đặt. Khô
 ### Bản Microsoft Store
 
 Mở Microsoft Store để kiểm tra và tải bản cập nhật Funput trong phần quản lý ứng dụng / Thư viện.
-Trong **Cài đặt → Giới thiệu**, Funput hiển thị **Cập nhật qua Microsoft Store**. Bản Store không
+Trang **Cài đặt → Funput** cũng cho biết bản này cập nhật qua Microsoft Store. Bản Store không
 có mục **Kiểm tra cập nhật…** ở menu tray và không tự thay file ứng dụng bằng bản GitHub.
 
 ### Bản portable
@@ -203,7 +203,7 @@ chạy tại chỗ rồi tự khởi động lại, không cần đăng xuất.
 
 ## Gỡ cài đặt
 
-Trước khi gỡ, dùng **Cài đặt → Dữ liệu → Xuất cấu hình** nếu muốn giữ thiết lập.
+Trước khi gỡ, vào **Cài đặt → Funput → Sao lưu** và chọn **Xuất** nếu muốn giữ thiết lập.
 
 ### Bản Microsoft Store
 
@@ -279,7 +279,7 @@ Skia, font cache và cấp phát của driver đồ hoạ:
 | Cờ | Cửa sổ |
 |---|---|
 | `--settings` | Cài đặt |
-| `--settings-check-update` | Cài đặt, mở thẳng **Giới thiệu** và kiểm tra cập nhật |
+| `--settings-check-update` | Cài đặt, mở thẳng trang **Funput** và kiểm tra cập nhật |
 | `--onboarding` | Onboarding lần chạy đầu |
 | `--control-center` | Flyout Control Center |
 | `--convert` | Công cụ Chuyển mã |

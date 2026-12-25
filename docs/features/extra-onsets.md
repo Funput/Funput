@@ -14,7 +14,7 @@ Android dùng setter JNI `nativeSetExtraOnsets(handle, letters)` với contract 
 | macOS | Settings → Cách gõ → "Phụ âm đầu mở rộng": một công tắc + chọn từng chữ; xuất/nhập qua `preferences.extraOnsets` |
 | iOS | Cài đặt → "Phụ âm đầu mở rộng": một công tắc + chọn từng chữ; lưu qua App Group, áp dụng cho bàn phím và ô tìm emoji |
 | Android | Cài đặt → "Phụ âm đầu mở rộng": một công tắc + chọn từng chữ; lưu qua Preferences DataStore, áp dụng cho bàn phím, phím vật lý và ô tìm emoji |
-| Windows | Cài đặt → Cách gõ → "Phụ âm đầu mở rộng": một công tắc + chọn từng chữ; xuất/nhập qua `preferences.extraOnsets`. Link thẳng Rust, không qua FFI — xem [Tích hợp Windows](#tích-hợp-windows) |
+| Windows | Cài đặt → Tiếng Việt → "Phụ âm đầu mở rộng": chọn từng chữ, không có công tắc chung; xuất/nhập qua `preferences.extraOnsets`. Link thẳng Rust, không qua FFI, xem [Tích hợp Windows](#tích-hợp-windows) |
 | Linux | Cài đặt → Cách gõ → "Phụ âm đầu mở rộng": một công tắc + chọn từng chữ; xuất/nhập qua `preferences.extraOnsets`; áp dụng cho cả Fcitx5 lẫn IBus — xem [Tích hợp Linux](#tích-hợp-linux) |
 
 ## Mục tiêu
@@ -240,13 +240,12 @@ Windows link thẳng Rust nên không qua FFI. Ba tầng, mỗi tầng một vi�
   `SyllableRules::STANDARD.with_extra_onsets(..)` từ settings, nên thao tác trong Cài
   đặt, nhập cấu hình và `reload_settings` (process nền đọc lại file do process Cài đặt
   ghi) đều tới engine bằng một đường. `set_extra_onsets` nhận cả tập.
-- **`platforms/windows`** — mục `ui/pages/typing/extra_onsets/` (Slint) nói chuyện với
-  Rust qua global `ExtraOnsetsState`, không luồn prop qua `SettingsWindow` →
-  `SettingsContent` → `TypingPage`. Rust là nguồn sự thật
-  (`src/ui/settings/callbacks/extra_onsets.rs`): mỗi cú bấm ghi tập mới rồi đẩy lại
-  trạng thái, nên bỏ chữ cuối thì công tắc tự tắt mà UI không phải giữ luật riêng. Ô
-  "Bung thành" của gõ tắt (`FieldComposer`) dựng lại từ toàn bộ `Settings`, nên gõ
-  `zô` được y như ngoài hệ thống.
+- **`platforms/windows`**: thẻ "Phụ âm đầu mở rộng" ở trang Tiếng Việt
+  (`ui/pages/vietnamese/`, Slint) nói chuyện với Rust qua global `Vietnamese`, không
+  luồn prop qua `SettingsWindow`. Rust là nguồn sự thật
+  (`src/ui/settings/callbacks/vietnamese.rs`): mỗi cú bấm ghi tập mới rồi đẩy lại
+  trạng thái, nên UI không phải giữ luật riêng. Ô "Nội dung" của gõ tắt
+  (`FieldComposer`) dựng lại từ toàn bộ `Settings`, nên gõ `zô` được y như ngoài hệ thống.
 
 ### Kiểm tra tay Windows
 
@@ -258,16 +257,15 @@ cargo run                 # process nền: hook + tray
 cargo run -- --settings   # cửa sổ Cài đặt
 ```
 
-- Cài đặt → Cách gõ → Phụ âm đầu mở rộng: mặc định tắt; bật → cả bốn ô được chọn;
-  chỉ giữ `z`; bỏ ô cuối → công tắc tắt và danh sách thu lại. Mở lại Cài đặt giữ lựa chọn.
+- Cài đặt → Tiếng Việt → Phụ âm đầu mở rộng: mặc định không chữ nào sáng; bấm từng phím
+  `z`, `f`, `w`, `j` để chọn, bấm lại để bỏ. Mở lại Cài đặt giữ lựa chọn.
 - Notepad, Telex: `zoo ` → `zô `, `fair ` → `fair `; chọn thêm `f`: `fair ` → `fải `,
   `food ` giữ nguyên, `fasst ` → `fast `.
-- VNI: `zo6 jo72 ` → `zô jờ `. Telex nâng cao + `w`: `wa` → `ưa`, `wwas` → `wá`; dòng
-  gợi ý `ww` chỉ hiện khi đang dùng Telex nâng cao và có chọn `w`.
-- Gõ tắt → ô "Bung thành": gõ `zoo` ra `zô` khi đã chọn `z`.
-- Dữ liệu → Xuất rồi Nhập trên một cấu hình khác: giữ `"extraOnsets"`; nhập file cũ
+- VNI: `zo6 jo72 ` → `zô jờ `. Telex nâng cao + `w`: `wa` → `ưa`, `wwas` → `wá`.
+- Gõ tắt → ô "Nội dung": gõ `zoo` ra `zô` khi đã chọn `z`.
+- Funput → Sao lưu: Xuất rồi Nhập trên một cấu hình khác: giữ `"extraOnsets"`; nhập file cũ
   không có trường thì lựa chọn hiện tại giữ nguyên.
-- Sáng/Tối, đổi màu nhấn của Windows, Narrator đọc đúng tên và trạng thái từng ô.
+- Sáng/Tối, Narrator đọc đúng tên và trạng thái từng phím.
 
 ## Tích hợp Linux
 
