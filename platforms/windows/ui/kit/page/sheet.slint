@@ -1,9 +1,9 @@
 // A panel over the whole window, for something to be read before going on.
 
 import { ScrollView } from "std-widgets.slint";
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../look.slint";
-import { PushKey } from "../parts/art_key.slint";
+import { BrandText } from "../text.slint";
+import { PushKey } from "../buttons/push.slint";
 
 /// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
 /// The caller puts it last in the window and shows it with an `if`. Its children go
@@ -12,7 +12,6 @@ import { PushKey } from "../parts/art_key.slint";
 export component Sheet inherits Rectangle {
     in property <string> title;
     in property <color> title-color: Look.ink;
-    in property <string> close-label: "Đóng";
     in property <length> panel-width: 400px;
     callback closed();
 
@@ -66,13 +65,10 @@ export component Sheet inherits Rectangle {
             spacing: 14px;
             HorizontalLayout {
                 padding-right: root.bar-w;
-                Text {
-                    accessible-role: none;
+                BrandText {
                     text: root.title;
                     wrap: word-wrap;
-                    font-family: "Be Vietnam Pro";
                     font-size: 18px;
-                    font-weight: 700;
                     color: root.title-color;
                 }
             }
@@ -97,8 +93,9 @@ export component Sheet inherits Rectangle {
                 alignment: end;
                 padding-right: root.bar-w;
                 PushKey {
-                    min-width: 96px;
-                    label: root.close-label;
+                    width: 96px;
+                    height: 42px;
+                    label: "Đóng";
                     clicked => { root.closed(); }
                 }
             }

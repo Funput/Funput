@@ -1,6 +1,6 @@
 // The key in the picture of the Funput page, as on funput.app.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
+import { BrandText } from "../../kit/text.slint";
 
 /// Tilted, with three rays off its corner. Its colours are those of the picture, which is
 /// the same in light and dark. Decoration to a screen reader.
@@ -32,13 +32,10 @@ export component FunKey inherits Rectangle {
             inner-shadow-offset-y: 1.5px;
             inner-shadow-blur: 2px;
             inner-shadow-color: #ffffff30;
-            name := Text {
-                accessible-role: none;
+            name := BrandText {
                 y: (parent.height - self.height) / 2 - 2px;
                 text: "Fun";
-                font-family: "Be Vietnam Pro";
                 font-size: 46px;
-                font-weight: 700;
                 letter-spacing: -1.4px;
                 color: @linear-gradient(105deg, #ff9f6b, #ff6fae 35%, #c07bff 65%, #77b7ff);
             }

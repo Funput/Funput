@@ -1,7 +1,8 @@
 // The shortcuts a button offers, opened over it.
 
-import "../../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../../../kit/look.slint";
+import { Icon } from "../../../kit/picture.slint";
+import { BrandText } from "../../../kit/text.slint";
 import { Popover, PopoverLine } from "../../../kit/popover.slint";
 import { HotkeyPick } from "../state.slint";
 import { FittedCombo } from "combo.slint";
@@ -24,16 +25,16 @@ export component HotkeyMenu inherits Rectangle {
     height: 0px;
 
     popup := PopupWindow {
-        // A little wider than the button, plus the room for the shadow.
-        x: -24px;
-        y: 10px - self.height / root.scale;
-        width: (root.anchor-width + 45px) * root.scale;
+        // A little wider than the button, and clear of its upper edge.
+        x: -6px - panel.gutter;
+        y: panel.gutter - 8px - self.height / root.scale;
+        width: panel.width;
         height: panel.height;
         close-policy: close-on-click-outside;
 
         panel := Popover {
             scale: root.scale;
-            height: ((root.pick.options.length + 1) * 46px + 43px) * self.scale;
+            panel-width: root.anchor-width + 9px;
             for option[i] in root.pick.options: line := PopoverLine {
                 private property <bool> chosen: i == root.pick.current;
                 label: option.name;
@@ -55,13 +56,10 @@ export component HotkeyMenu inherits Rectangle {
                     keys: option.keys;
                     room: line.width - 46px;
                 }
-                if line.chosen: Image {
-                    accessible-role: none;
+                if line.chosen: Icon {
                     x: parent.width - self.width - 10px;
-                    width: 20px;
-                    height: 18.75px;
                     source: @image-url("../../../kit/keys/icons/check.svg");
-                    colorize: Look.accent;
+                    ink: Look.accent;
                 }
             }
             PopoverLine {
@@ -71,14 +69,10 @@ export component HotkeyMenu inherits Rectangle {
                     popup.close();
                     root.other();
                 }
-                Text {
-                    accessible-role: none;
+                BrandText {
                     x: 14px;
                     text: parent.label;
-                    font-family: "Be Vietnam Pro";
                     font-size: 14px;
-                    font-weight: 700;
-                    color: Look.ink;
                 }
             }
         }

@@ -17,14 +17,14 @@ export global Look {
     // Near-opaque: the Acrylic behind it only blurs, it does not tint.
     out property <brush> panel: !Theme.mica ? root.base : Theme.dark ? #111116f2 : #f7f6f2fa;
     out property <color> ink: Theme.dark ? #f5f4f8 : #262420;
-    out property <color> muted: Theme.dark ? #9a99ab : #6b6774;
+    out property <color> muted: Theme.dark ? #aaa9ba : #635e6c;
     out property <color> hover: #8f8ea030;
     // A quick setting that is off, behind its icon.
     out property <color> unlit: #8f8ea024;
     // On something filled with a tint: letters and line pictures.
     out property <color> on-tint: Theme.dark ? #1d1126 : #ffffff;
     // The one colour that asks to be looked at.
-    out property <color> warning: Theme.dark ? #ffb36b : #b4500a;
+    out property <color> warning: Theme.dark ? #ffb36b : #a34504;
     // What a search found, marked in the text.
     out property <color> found: Theme.dark ? #b487ff52 : #7a22f02e;
     // A name of ours on the background: headings, and the text caret.
@@ -43,6 +43,8 @@ export global Look {
         ? @linear-gradient(155deg, #423d50, #292636 65%, #352d47)
         : @linear-gradient(160deg, #ffffff 15%, #fffaf6 50%, #f1ebff);
     out property <color> edge: Theme.dark ? #5a5168 : #e2d8e7;
+    // The same on a key full of light.
+    out property <color> lit-edge: #ffffff55;
     out property <color> shine: Theme.dark ? #ffffff2b : #ffffff;
     out property <color> step-1: Theme.dark ? #30293e : #e0d8ea;
     out property <color> step-2: Theme.dark ? #1f192a : #c6bcd7;
@@ -72,10 +74,28 @@ export global Look {
     private property <color> blue: Theme.dark ? #5ea2ff : #1e62ff;
     private property <brush> cool: @linear-gradient(120deg, root.blue, root.sky);
 
+    // The same for letters, with darker stops on a light background: those above are too
+    // bright there to be read.
+    private property <color> orange-ink: Theme.dark ? root.orange : #b83b06;
+    private property <color> pink-ink: Theme.dark ? root.pink : #c40d52;
+    private property <color> sky-ink: Theme.dark ? root.sky : #066a92;
+    out property <brush> rainbow-ink:
+        @linear-gradient(115deg, root.orange-ink, root.pink-ink 38%, root.purple 70%, root.sky-ink);
+    private property <brush> warm-ink: @linear-gradient(120deg, root.orange-ink, root.pink-ink);
+    private property <brush> violet-ink: @linear-gradient(120deg, Theme.dark ? root.magenta : #ac17a7, root.purple);
+    private property <brush> cool-ink: @linear-gradient(120deg, Theme.dark ? root.blue : #1a56e0, root.sky-ink);
+
     public pure function tint(tint: QuickTint) -> brush {
         tint == QuickTint.warm ? root.warm
             : tint == QuickTint.violet ? root.violet
             : root.cool
+    }
+
+    /// Words of that tint.
+    public pure function tint-ink(tint: QuickTint) -> brush {
+        tint == QuickTint.warm ? root.warm-ink
+            : tint == QuickTint.violet ? root.violet-ink
+            : root.cool-ink
     }
 
     /// The colour that tint starts with, for what is too thin for two: a line, a caret.

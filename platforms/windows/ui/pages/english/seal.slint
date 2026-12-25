@@ -1,7 +1,7 @@
 // "Giữ nguyên từ": a word stays as it is when Ctrl is pressed halfway through it.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { Card } from "../../kit/page/card.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
 import { Well } from "../../kit/parts/well.slint";
@@ -23,19 +23,19 @@ export component SealCard inherits Card {
     title: "Giữ nguyên từ";
     tint: QuickTint.cool;
     switchable: true;
-    lit: root.on;
 
     VerticalLayout {
-        HorizontalLayout {
+        VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            spacing: 7px;
-            for key in root.samples.head: VerticalLayout {
+            HorizontalLayout {
                 alignment: center;
-                LetterKey { text: key; narrow: root.narrow; }
-            }
-            VerticalLayout {
-                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 7px;
+                for key in root.samples.head: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
                 LetterKey {
                     width: 56px;
                     text: "Ctrl";
@@ -43,10 +43,10 @@ export component SealCard inherits Card {
                     lit: root.on;
                     dim: true;
                 }
-            }
-            for key in root.samples.tail: VerticalLayout {
-                alignment: center;
-                LetterKey { text: key; narrow: root.narrow; }
+                for key in root.samples.tail: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
             }
         }
         Well {
@@ -55,14 +55,11 @@ export component SealCard inherits Card {
             accessible-role: image;
             accessible-label: "Nhấn Ctrl khi gõ dở, " + root.word;
 
-            typed := Text {
-                accessible-role: none;
+            typed := BrandText {
                 x: 12px;
                 text: root.word;
-                font-family: "Be Vietnam Pro";
                 font-size: 16px;
-                font-weight: 700;
-                color: root.on ? Look.tint(root.tint) : Look.ink;
+                color: root.on ? Look.tint-ink(root.tint) : Look.ink;
             }
             Rectangle {
                 x: typed.x + typed.width + 3px;

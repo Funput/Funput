@@ -1,8 +1,8 @@
 // "Tự động viết hoa": a sentence begun on a small keyboard, with Shift lit if Funput
 // presses it for the user.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { Card } from "../../kit/page/card.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
 import { SmallCap } from "../../kit/parts/caps.slint";
@@ -31,23 +31,16 @@ component Field inherits Rectangle {
     HorizontalLayout {
         padding-left: 13px;
         alignment: start;
-        first := Text {
-            accessible-role: none;
+        BrandText {
             text: Vietnamese.auto-capitalize ? "X" : "x";
             vertical-alignment: center;
-            font-family: "Be Vietnam Pro";
             font-size: 15.5px;
-            font-weight: 700;
-            color: Vietnamese.auto-capitalize ? Look.tint(QuickTint.warm) : Look.ink;
+            color: Vietnamese.auto-capitalize ? Look.tint-ink(QuickTint.warm) : Look.ink;
         }
-        Text {
-            accessible-role: none;
+        BrandText {
             text: "in chào";
             vertical-alignment: center;
-            font-family: first.font-family;
-            font-size: first.font-size;
-            font-weight: 700;
-            color: Look.ink;
+            font-size: 15.5px;
         }
         Rectangle {
             width: 3px;
@@ -117,7 +110,6 @@ component Keyboard inherits Rectangle {
 export component CapitalsCard inherits Card {
     title: "Tự động viết hoa";
     tint: QuickTint.warm;
-    lit: Vietnamese.auto-capitalize;
     switchable: true;
     on: Vietnamese.auto-capitalize;
     // The keyboard stands on the border.

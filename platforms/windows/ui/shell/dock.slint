@@ -59,7 +59,7 @@ component DockKey inherits Rectangle {
             width: 20px;
             height: 18.75px;
             source: root.to.icon;
-            colorize: root.open ? white : touch.has-hover ? Look.ink : Look.muted;
+            colorize: root.open ? Look.on-tint : touch.has-hover ? Look.ink : Look.muted;
         }
     }
     Text {

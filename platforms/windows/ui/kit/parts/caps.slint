@@ -1,8 +1,8 @@
 // Small keycaps in a row, for the keys that do something. Flat: a blurred shadow per key
 // would be felt wherever there are many.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../look.slint";
+import { BrandText } from "../text.slint";
 
 export component SmallCap inherits Rectangle {
     in property <string> text;
@@ -25,13 +25,9 @@ export component SmallCap inherits Rectangle {
         border-color: Look.edge;
         background: Look.face;
     }
-    letter := Text {
-        accessible-role: none;
+    letter := BrandText {
         text: root.text;
-        font-family: "Be Vietnam Pro";
         font-size: root.font-size;
-        font-weight: 700;
-        color: Look.ink;
     }
 }
 

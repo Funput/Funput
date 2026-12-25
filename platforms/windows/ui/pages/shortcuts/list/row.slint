@@ -5,6 +5,7 @@
 // hidden, never left out with an `if`: Slint redraws the whole window when a part goes.
 
 import { Look } from "../../../kit/look.slint";
+import { Icon } from "../../../kit/picture.slint";
 import { SmallCaps } from "../caps.slint";
 import { ShortcutLine } from "../state.slint";
 
@@ -93,13 +94,11 @@ export component ShortcutListLine inherits Rectangle {
             VerticalLayout {
                 padding-left: mark.visible ? 10px : 0px;
                 alignment: center;
-                mark := Image {
+                mark := Icon {
                     visible: root.line.passage || root.line.flagged;
-                    accessible-role: none;
-                    width: self.visible ? 16px : 0px;
-                    height: 15px;
+                    size: self.visible ? 16px : 0px;
                     source: root.line.flagged ? @image-url("../../../kit/keys/icons/warning.svg") : @image-url("../../../kit/keys/icons/passage.svg");
-                    colorize: root.line.flagged ? Look.warning : Look.muted;
+                    ink: root.line.flagged ? Look.warning : Look.muted;
                 }
             }
         }

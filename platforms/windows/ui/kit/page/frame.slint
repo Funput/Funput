@@ -1,8 +1,8 @@
 // How a settings page is laid out: the setting that matters most across the top, with a
 // picture of what it does, and a row of cards under it.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../look.slint";
+import { BrandText } from "../text.slint";
 
 /// The page. It is drawn at one size and enlarged as a whole with the window, text and
 /// pointer included. Its children go one under another: a `Lead` of height `lead-h`, then
@@ -15,6 +15,9 @@ export component PageFrame inherits Rectangle {
     private property <length> room: clamp(root.height / root.scale, root.floor, 760px) - 54px;
     out property <length> lead-h: root.room * 6 / 11;
     out property <length> cards-h: root.room * 5 / 11;
+    // The picture of a `Lead`, the same on every page. What the text beside it needs is
+    // 400px, whatever the window: the names of four keys, or the longest line of the updater.
+    out property <length> picture-h: min(root.lead-h * 0.84 - 24px, 300px, (root.width / root.scale - 502px) / 1.6);
 
     Flickable {
         interactive: false;
@@ -66,13 +69,10 @@ export component LeadText inherits VerticalLayout {
 
     VerticalLayout {
         spacing: 5px;
-        Text {
+        BrandText {
             text: root.title;
-            font-family: "Be Vietnam Pro";
             font-size: 25px;
-            font-weight: 700;
             letter-spacing: -0.5px;
-            color: Look.ink;
             accessible-role: text;
         }
         if root.detail != "": Text {

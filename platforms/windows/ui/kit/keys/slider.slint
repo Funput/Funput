@@ -1,8 +1,8 @@
 // The controls that pick one of several: a groove with a place for each option, and a
 // keycap that slides to the one picked.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { Place, Track } from "track.slint";
 import { KeyFace, QuickFace } from "face.slint";
 
@@ -44,15 +44,12 @@ export component KeySlider inherits Track {
                     root.picked(1 - i);
                 }
             }
-            name := Text {
-                accessible-role: none;
+            name := BrandText {
                 y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.detail-size * 0.74);
                 text: option;
-                font-family: "Be Vietnam Pro";
                 font-size: root.font-size;
-                font-weight: 700;
                 letter-spacing: -0.3px;
-                color: place.chosen ? Look.rainbow : place.has-hover ? Look.ink : Look.muted;
+                color: place.chosen ? Look.rainbow-ink : place.has-hover ? Look.ink : Look.muted;
             }
             if place.detail != "": Text {
                 accessible-role: none;

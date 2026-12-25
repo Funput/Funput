@@ -125,7 +125,7 @@ export component KeyRecorder inherits FocusScope {
         font-family: "Be Vietnam Pro";
         font-size: 13.5px;
         font-weight: 700;
-        color: root.refused ? Look.warning : Look.tint(root.tint);
+        color: root.refused ? Look.warning : Look.tint-ink(root.tint);
     }
     if root.listening && !root.refused && root.held > 0: HorizontalLayout {
         x: 0px;

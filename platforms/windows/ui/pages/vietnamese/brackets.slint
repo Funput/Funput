@@ -1,9 +1,10 @@
 // "Phím ngoặc vuông": what the two bracket keys type in Telex+.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { Card } from "../../kit/page/card.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Becomes } from "../../kit/parts/becomes.slint";
 import { Vietnamese } from "state.slint";
 
 /// A key, and the character that comes out of it.
@@ -13,6 +14,7 @@ component Typed inherits HorizontalLayout {
     private property <color> ink: Vietnamese.brackets ? Look.line(QuickTint.violet) : Look.muted;
 
     alignment: center;
+    cross-axis-alignment: center;
     spacing: 14px;
 
     ArtKey {
@@ -22,27 +24,14 @@ component Typed inherits HorizontalLayout {
         font-size: 20px;
         radius: 14px;
     }
-    Rectangle {
+    Becomes {
         width: 50px;
-        Rectangle {
-            height: 1.5px;
-            background: root.ink.with-alpha(0.55);
-        }
-        Rectangle {
-            width: 6px;
-            height: 6px;
-            border-radius: 3px;
-            background: root.ink;
-        }
+        ink: root.ink;
     }
-    Text {
-        accessible-role: none;
+    BrandText {
         width: 30px;
         text: Vietnamese.brackets ? root.vowel : root.key;
-        vertical-alignment: center;
-        font-family: "Be Vietnam Pro";
         font-size: 30px;
-        font-weight: 700;
         color: root.ink;
     }
 }
@@ -50,7 +39,6 @@ component Typed inherits HorizontalLayout {
 export component BracketsCard inherits Card {
     title: "Phím ngoặc vuông";
     tint: QuickTint.warm;
-    lit: Vietnamese.brackets;
     switchable: true;
     on: Vietnamese.brackets;
     switched(on) => { Vietnamese.set-brackets(on); }

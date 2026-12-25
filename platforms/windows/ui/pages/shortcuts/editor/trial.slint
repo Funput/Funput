@@ -2,6 +2,7 @@
 // uses, and hands back what an app would show.
 
 import { Look } from "../../../kit/look.slint";
+import { Icon } from "../../../kit/picture.slint";
 import { Well } from "../../../kit/parts/well.slint";
 import { Shortcuts } from "../state.slint";
 
@@ -24,21 +25,15 @@ export component TrialField inherits Well {
         y: root.tall ? 2px : 0px;
         width: 84px;
         height: 48px;
+        cross-axis-alignment: center;
         spacing: 7px;
-        VerticalLayout {
-            alignment: center;
-            Image {
-                accessible-role: none;
-                width: 16px;
-                height: 15px;
-                source: @image-url("../../../kit/keys/icons/try.svg");
-                colorize: Look.muted;
-            }
+        Icon {
+            size: 16px;
+            source: @image-url("../../../kit/keys/icons/try.svg");
         }
         Text {
             accessible-role: none;
             text: "Gõ thử";
-            vertical-alignment: center;
             font-size: 13.5px;
             font-weight: 600;
             color: Look.muted;

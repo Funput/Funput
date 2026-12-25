@@ -7,7 +7,7 @@ import { BackupCard } from "cards/backup.slint";
 import { ConvertCard } from "cards/convert.slint";
 import { SourceCard } from "cards/source.slint";
 import { FunKey } from "fun_key.slint";
-import { UpdatePanel } from "update/panel.slint";
+import { UpdatePanel } from "update.slint";
 
 export component FunputPage inherits PageFrame {
     Lead {
@@ -17,9 +17,7 @@ export component FunputPage inherits PageFrame {
             UpdatePanel { }
         }
         Scene {
-            room: root.lead-h;
-            // The rest is what the longest state of the update needs.
-            widest: min(480px, root.width / root.scale - 502px);
+            picture-h: root.picture-h;
             sky: Sky.violet;
             keys: ["F", "U", "N", "P", "U", "T"];
             FunKey {

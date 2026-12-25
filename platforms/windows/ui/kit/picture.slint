@@ -1,4 +1,7 @@
-// A vector picture that keeps up with a window being resized.
+// Pictures: a drawing that keeps up with a window being resized, and a line drawing in one
+// colour, for a key or beside a word.
+
+import { Look } from "look.slint";
 
 /// An SVG filling the component. The renderer draws one anew for every size it is shown
 /// at, which a window being dragged larger cannot wait for: until the size has settled,
@@ -52,4 +55,18 @@ export component Picture inherits Rectangle {
         image-fit: fill;
         colorize: root.colorize;
     }
+}
+
+/// A line drawing in one colour. Those in keys/icons/ are all 16 wide by 15 tall.
+export component Icon inherits Image {
+    // Its width.
+    in property <length> size: 20px;
+    in property <brush> ink: Look.muted;
+
+    accessible-role: none;
+    // Leaves it out for a screen reader; see BrandText.
+    visible: true;
+    width: root.size;
+    height: root.size * 15 / 16;
+    colorize: root.ink;
 }

@@ -1,0 +1,20 @@
+// For what is seldom needed, beside something else: a picture that stays out of the way
+// until it is hovered.
+
+import { Look } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { Pressable } from "pressable.slint";
+
+export component IconButton inherits Pressable {
+    in property <image> icon;
+    in property <length> icon-width: 14px;
+
+    border-radius: 9px;
+    background: root.has-hover ? Look.hover : transparent;
+
+    Icon {
+        source: root.icon;
+        size: root.icon-width;
+        ink: root.has-hover ? Look.ink : Look.muted;
+    }
+}

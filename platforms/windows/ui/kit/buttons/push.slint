@@ -1,0 +1,53 @@
+// For what a card or a panel offers to do: a raised key, as wide as it is given.
+
+import { Look, QuickTint } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { BrandText } from "../text.slint";
+import { ArtKey } from "../parts/art_key.slint";
+import { Pressable } from "pressable.slint";
+
+export component PushKey inherits Pressable {
+    in property <image> icon;
+    in property <length> font-size: 14px;
+    in property <QuickTint> tint;
+    in property <bool> lit;
+    // For where it should be no wider than its name.
+    out property <length> natural-width: content.preferred-width;
+    private property <color> ink: root.lit ? Look.on-tint : Look.ink;
+    // Rises to meet the pointer.
+    private property <length> lift: root.has-hover && !root.pressed ? -2px : 0px;
+    animate lift { duration: Look.quick; }
+
+    height: 46px;
+    // Several in a row start from nothing, so they come out as wide as each other.
+    horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
+
+    ArtKey {
+        y: root.lift;
+        height: root.height;
+        tint: root.tint;
+        lit: root.lit;
+        pressed: root.pressed;
+    }
+    content := HorizontalLayout {
+        x: (root.width - self.width) / 2;
+        y: root.lift + (root.pressed ? 2px : 0px);
+        width: self.preferred-width;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        cross-axis-alignment: center;
+        if root.icon.width > 0: Icon {
+            source: root.icon;
+            size: 19px;
+            ink: root.ink;
+        }
+        BrandText {
+            text: root.label;
+            font-size: root.font-size;
+            color: root.ink;
+        }
+    }
+}

@@ -1,0 +1,16 @@
+// Words in the brand's own font.
+
+import "../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "look.slint";
+
+/// A title, a name on a key or a word in a picture. Says nothing to a screen reader
+/// unless it is given a role: most of the time the control around it speaks for it.
+export component BrandText inherits Text {
+    accessible-role: none;
+    // Makes Slint compile it into where it is used. As a component of its own it would
+    // still be there for a screen reader, as something without a role.
+    visible: true;
+    font-family: "Be Vietnam Pro";
+    font-weight: 700;
+    color: Look.ink;
+}

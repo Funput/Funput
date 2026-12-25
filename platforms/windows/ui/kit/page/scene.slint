@@ -1,8 +1,8 @@
 // The picture beside the main setting of a page: words being typed over the bay of
 // funput.app, and the keys that type them.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { Picture } from "../picture.slint";
 import { KeyBar } from "key_bar.slint";
 import { Halo } from "../parts/halo.slint";
@@ -18,13 +18,10 @@ component Words inherits Rectangle {
 
     width: letters.preferred-width + (root.caret ? 7px : 0px);
 
-    letters := Text {
-        accessible-role: none;
+    letters := BrandText {
         x: 0px;
         text: root.text;
-        font-family: "Be Vietnam Pro";
         font-size: 37px;
-        font-weight: 700;
         letter-spacing: -1px;
         color: white;
     }
@@ -55,14 +52,11 @@ export component Scene inherits VerticalLayout {
     in property <[string]> keys;
     // The space bar, pressed after them.
     in property <bool> space;
-    // The height of the row it is in, and the most of its width it may take.
-    in property <length> room;
-    in property <length> widest: 480px;
-    private property <length> picture-h: min(root.room * 0.84, 330px, root.widest / 1.6 + 24px) - 24px;
+    in property <length> picture-h;
 
     alignment: center;
 
-    Rectangle {
+    picture := Rectangle {
         width: root.picture-h * 1.6;
         height: root.picture-h + 24px;
         accessible-role: image;
@@ -71,7 +65,8 @@ export component Scene inherits VerticalLayout {
 
         Halo {
             x: -0.35 * parent.width;
-            y: -0.4 * parent.height;
+            // Not past the top of the page, 14px over this row, which would cut it.
+            y: max(-0.4 * parent.height, -14px - (root.height - picture.height) / 2);
             width: parent.width * 1.1;
             height: parent.height * 1.2;
             light: Look.halo(QuickTint.warm);

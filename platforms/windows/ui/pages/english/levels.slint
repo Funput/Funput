@@ -1,8 +1,8 @@
 // What becomes of an English word, as four keys on a groove: light runs along it as far
 // as the one picked.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { KeyGlow } from "../../kit/keys/keycap.slint";
 import { Place } from "../../kit/keys/track.slint";
 import { ArtKey } from "../../kit/parts/art_key.slint";
@@ -134,13 +134,10 @@ export component LevelPicker inherits Rectangle {
             dim: !place.has-hover;
             pressed: place.pressed;
         }
-        Text {
-            accessible-role: none;
+        BrandText {
             y: parent.height - self.height;
             text: level.name;
-            font-family: "Be Vietnam Pro";
             font-size: 13.5px;
-            font-weight: 700;
             color: place.chosen || place.has-hover ? Look.ink : Look.muted;
         }
     }

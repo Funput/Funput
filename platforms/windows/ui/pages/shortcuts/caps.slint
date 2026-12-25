@@ -1,7 +1,7 @@
 // A trigger drawn as the keys that type it.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
 import { SmallCap } from "../../kit/parts/caps.slint";
 import { KeyGlow, Keycap } from "../../kit/keys/keycap.slint";
 
@@ -43,13 +43,9 @@ export component LargeCaps inherits Rectangle {
             radius: 12px;
             rise: 3px;
             face: root.selected ? Look.found : Look.face;
-            Text {
-                accessible-role: none;
+            BrandText {
                 text: key;
-                font-family: "Be Vietnam Pro";
                 font-size: 22px * max(root.scale, 0.62);
-                font-weight: 700;
-                color: Look.ink;
             }
         }
     }

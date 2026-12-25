@@ -2,6 +2,7 @@
 // its caret stays at the end, where the drawn one is.
 
 import { Look } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
 import { ComposingText } from "../../../overlays/composing_text.slint";
 import { LargeCaps } from "../caps.slint";
 import { Shortcuts } from "../state.slint";
@@ -12,13 +13,10 @@ export component TriggerField inherits Rectangle {
     // Enter: on to the content.
     callback done();
 
-    if Shortcuts.trigger == "" && !field.has-focus: Text {
-        accessible-role: none;
+    if Shortcuts.trigger == "" && !field.has-focus: BrandText {
         x: 4px;
         text: "Chữ tắt";
-        font-family: "Be Vietnam Pro";
         font-size: 22px;
-        font-weight: 700;
         color: Look.muted;
     }
     caps := LargeCaps {
