@@ -19,18 +19,25 @@ export component ConvertCard inherits Card {
                 alignment: center;
                 cross-axis-alignment: center;
                 spacing: 8px;
-                Text {
-                    accessible-role: none;
-                    // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
-                    text: "TiÕng ViÖt";
-                    font-size: 17px;
-                    font-weight: 600;
-                    color: Look.muted;
+                Rectangle {
+                    width: old.preferred-width;
+                    height: new.preferred-height;
+                    old := Text {
+                        accessible-role: none;
+                        // On the same baseline as what it becomes, in another font; text starts
+                        // on whole pixels.
+                        y: round((new.font-metrics.ascent - self.font-metrics.ascent) / 1px) * 1px;
+                        // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
+                        text: "TiÕng ViÖt";
+                        font-size: 17px;
+                        font-weight: 600;
+                        color: Look.muted;
+                    }
                 }
                 Becomes {
                     ink: Look.line(root.tint);
                 }
-                BrandText {
+                new := BrandText {
                     text: "Tiếng Việt";
                     font-size: 18px;
                     color: Look.tint-ink(root.tint);
