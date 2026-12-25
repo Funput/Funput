@@ -18,10 +18,14 @@ export component ArtKey inherits Rectangle {
     in property <bool> lit;
     // A key that does nothing at the moment.
     in property <bool> dim;
+    // What it carries is drawn in, unless it is lit.
+    in property <color> ink: root.dim ? Look.muted : Look.ink;
+    // How far the drawing is turned.
+    in property <angle> turn;
     in property <bool> pressed;
     in property <length> radius: 13px;
     in property <length> rise: 2px;
-    private property <color> ink: root.lit ? Look.on-tint : root.dim ? Look.muted : Look.ink;
+    private property <color> shown-ink: root.lit ? Look.on-tint : root.ink;
 
     if root.lit: KeyGlow {
         y: root.height * 0.2;
@@ -38,12 +42,13 @@ export component ArtKey inherits Rectangle {
         if root.icon.width > 0: Icon {
             size: root.icon-width;
             source: root.icon;
-            ink: root.ink;
+            ink: root.shown-ink;
+            transform-rotation: root.turn;
         }
         if root.icon.width == 0: BrandText {
             text: root.text;
             font-size: root.font-size;
-            color: root.ink;
+            color: root.shown-ink;
         }
     }
 }

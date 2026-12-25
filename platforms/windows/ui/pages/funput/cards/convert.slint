@@ -4,8 +4,8 @@ import { Look, QuickTint } from "../../../kit/look.slint";
 import { BrandText } from "../../../kit/text.slint";
 import { Card } from "../../../kit/page/card.slint";
 import { PushKey } from "../../../kit/buttons/push.slint";
+import { Becomes } from "../../../kit/parts/becomes.slint";
 import { DataActions } from "../state.slint";
-import { Becomes } from "parts.slint";
 
 export component ConvertCard inherits Card {
     title: "Chuyển mã";
@@ -15,18 +15,18 @@ export component ConvertCard inherits Card {
         HorizontalLayout {
             vertical-stretch: 1;
             alignment: center;
+            cross-axis-alignment: center;
             spacing: 8px;
             Text {
                 accessible-role: none;
                 // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
                 text: "TiÕng ViÖt";
-                vertical-alignment: center;
                 font-size: 17px;
                 font-weight: 600;
                 color: Look.muted;
             }
             Becomes {
-                tint: root.tint;
+                ink: Look.line(root.tint);
             }
             BrandText {
                 text: "Tiếng Việt";

@@ -1,0 +1,18 @@
+// A line with a dot halfway: what is on the left becomes what is on the right.
+
+export component Becomes inherits Rectangle {
+    in property <color> ink;
+
+    width: 40px;
+    height: 5px;
+
+    Rectangle {
+        height: 1px;
+        background: root.ink.with-alpha(0.6);
+    }
+    Rectangle {
+        width: 5px;
+        border-radius: 2.5px;
+        background: root.ink;
+    }
+}

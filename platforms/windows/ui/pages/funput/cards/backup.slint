@@ -1,12 +1,12 @@
 // "Sao lưu": the settings and the gõ tắt table, to a file and back.
 
-import { QuickTint } from "../../../kit/look.slint";
+import { Look, QuickTint } from "../../../kit/look.slint";
 import { Card } from "../../../kit/page/card.slint";
 import { ArtKey } from "../../../kit/parts/art_key.slint";
+import { Becomes } from "../../../kit/parts/becomes.slint";
 import { PushKey } from "../../../kit/buttons/push.slint";
 import { Shortcuts } from "../../shortcuts/state.slint";
 import { DataActions } from "../state.slint";
-import { Becomes } from "parts.slint";
 
 export component BackupCard inherits Card {
     title: "Sao lưu";
@@ -16,28 +16,23 @@ export component BackupCard inherits Card {
         HorizontalLayout {
             vertical-stretch: 1;
             alignment: center;
+            cross-axis-alignment: center;
             spacing: 9px;
-            for icon in [@image-url("../../../kit/keys/icons/tune.svg"), @image-url("../../../kit/keys/icons/shortcuts.svg")]: VerticalLayout {
-                alignment: center;
-                ArtKey {
-                    width: 46px;
-                    height: 46px;
-                    icon: icon;
-                }
+            for icon in [@image-url("../../../kit/keys/icons/tune.svg"), @image-url("../../../kit/keys/icons/shortcuts.svg")]: ArtKey {
+                width: 46px;
+                height: 46px;
+                icon: icon;
             }
             Becomes {
-                tint: root.tint;
+                ink: Look.line(root.tint);
             }
-            VerticalLayout {
-                alignment: center;
-                ArtKey {
-                    width: 50px;
-                    height: 60px;
-                    icon: @image-url("../../../kit/keys/icons/file.svg");
-                    icon-width: 28px;
-                    tint: root.tint;
-                    lit: true;
-                }
+            ArtKey {
+                width: 50px;
+                height: 60px;
+                icon: @image-url("../../../kit/keys/icons/file.svg");
+                icon-width: 28px;
+                tint: root.tint;
+                lit: true;
             }
         }
         HorizontalLayout {
