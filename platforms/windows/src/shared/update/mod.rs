@@ -55,8 +55,8 @@ const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// unboundedly. The real binary is a few tens of MB.
 const MAX_DOWNLOAD_BYTES: u64 = 200 * 1024 * 1024;
 
-/// One parsed entry of the update feed. Unknown fields (e.g. `pub_date`) are
-/// ignored by serde.
+/// What the updater needs of the feed. It says more (`pub_date`, `notes_url`), which
+/// serde ignores.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Manifest {
     /// Marketing version of the available build, e.g. `1.2026.2`.
@@ -67,14 +67,11 @@ pub struct Manifest {
     pub ed_signature: String,
     /// Expected size of the `.exe` in bytes; a cheap integrity pre-check.
     pub length: u64,
-    /// Optional link to the release notes (shown as "Xem thay đổi").
-    #[serde(default)]
-    pub notes_url: Option<String>,
 }
 
-/// What can go wrong, with the details for a developer. `Display` is what the user reads
-/// instead: one short line on the Funput page, under "Chưa cập nhật được", that says what
-/// to do about it.
+/// What can go wrong, with the details for a developer: `Debug` has them, and is what gets
+/// logged. `Display` is what the user reads instead: one short line on the Funput page,
+/// under "Chưa cập nhật được", that says what to do about it.
 #[derive(Debug)]
 pub enum Error {
     Network(String),
@@ -108,11 +105,6 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Whether `candidate` is a strictly newer version than this build.
 pub fn is_newer(candidate: &str) -> bool {
     version_is_newer(candidate, CURRENT_VERSION)
-}
-
-/// The marketing version this build reports.
-pub fn current_version() -> &'static str {
-    CURRENT_VERSION
 }
 
 /// Pure version comparison, split out so it can be unit-tested without a build.
@@ -184,6 +176,5 @@ mod tests {
         let m: Manifest = serde_json::from_str(json).expect("parse");
         assert_eq!(m.version, "1.2026.2");
         assert_eq!(m.length, 1234);
-        assert_eq!(m.notes_url.as_deref(), Some("https://example.com/notes"));
     }
 }

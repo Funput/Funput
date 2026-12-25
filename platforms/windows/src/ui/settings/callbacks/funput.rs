@@ -51,20 +51,3 @@ pub(in crate::ui::settings) fn show_update(window: &SettingsWindow, step: Update
         }
     });
 }
-
-#[cfg(test)]
-mod tests {
-    /// Microsoft Store updates its own build: the page may name it, never offer to.
-    #[test]
-    fn a_store_build_has_no_button() {
-        let panel = include_str!("../../../../ui/pages/funput/update/panel.slint");
-        let of = |state: &str| {
-            let (_, branch) = panel
-                .split_once(&format!("if state == UpdateState.{state} {{"))
-                .expect("a face for the state");
-            branch.split_once('}').expect("an end to it").0
-        };
-        assert!(of("available").contains("action: \"Cập nhật\""));
-        assert!(of("store").contains("action: \"\""));
-    }
-}

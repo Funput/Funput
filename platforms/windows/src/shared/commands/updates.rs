@@ -48,7 +48,7 @@ pub fn check_for_updates() {
                 *PENDING_UPDATE.lock().unwrap() = newer;
                 step
             }
-            Err(error) => UpdateStep::Failed(error),
+            Err(error) => failed(error),
         });
     });
 }
@@ -56,10 +56,7 @@ pub fn check_for_updates() {
 /// Download, verify, and swap in the update that was found. Starting it waits for the
 /// user's "Khởi động lại".
 pub fn install_update() {
-    if packaged::is_packaged() {
-        return;
-    }
-    let Some(manifest) = PENDING_UPDATE.lock().unwrap().clone() else {
+    let Some(manifest) = to_install(packaged::is_packaged()) else {
         return;
     };
     report(UpdateStep::Downloading(0));
@@ -70,8 +67,22 @@ pub fn install_update() {
                 update::verify(&bytes, &manifest.ed_signature)?;
                 update::stage_and_replace(&bytes)
             });
-        report(outcome.map_or_else(UpdateStep::Failed, |()| UpdateStep::Ready));
+        report(outcome.map_or_else(failed, |()| UpdateStep::Ready));
     });
+}
+
+/// The update that was found. A Store build has none to install, whatever asks for it.
+fn to_install(packaged: bool) -> Option<Manifest> {
+    if packaged {
+        return None;
+    }
+    PENDING_UPDATE.lock().unwrap().clone()
+}
+
+/// The page has room for one short line about it. The details go to stderr.
+fn failed(error: update::Error) -> UpdateStep {
+    eprintln!("Funput: update failed: {error:?}");
+    UpdateStep::Failed(error)
 }
 
 /// Relaunch into the freshly installed build (no log-out needed: it is a plain tray
@@ -84,4 +95,22 @@ pub fn relaunch_after_update() {
 /// Show a step in the Settings window, from any thread.
 fn report(step: UpdateStep) {
     let _ = slint::invoke_from_event_loop(move || ui::set_update_state(step));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Microsoft Store updates its own build.
+    #[test]
+    fn a_store_build_never_installs_an_update() {
+        *PENDING_UPDATE.lock().unwrap() = Some(Manifest {
+            version: "9.0.0".into(),
+            url: "https://example.com/Funput-9.0.0.exe".into(),
+            ed_signature: String::new(),
+            length: 1,
+        });
+        assert!(to_install(true).is_none());
+        assert!(to_install(false).is_some());
+    }
 }
