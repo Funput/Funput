@@ -50,7 +50,7 @@ export component HotkeyCard inherits Card {
             }
             Word {
                 text: root.to;
-                color: root.pick.on ? Look.tint(root.tint) : Look.muted.transparentize(0.4);
+                color: root.pick.on ? Look.tint-ink(root.tint) : Look.muted.transparentize(0.4);
             }
         }
         HotkeyButton {

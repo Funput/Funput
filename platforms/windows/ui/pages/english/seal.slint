@@ -59,7 +59,7 @@ export component SealCard inherits Card {
                 x: 12px;
                 text: root.word;
                 font-size: 16px;
-                color: root.on ? Look.tint(root.tint) : Look.ink;
+                color: root.on ? Look.tint-ink(root.tint) : Look.ink;
             }
             Rectangle {
                 x: typed.x + typed.width + 3px;
