@@ -82,11 +82,14 @@ export component UpdatePanel inherits Well {
             BrandText {
                 text: root.face.title;
                 accessible-role: text;
+                accessible-live-region: polite;
                 overflow: elide;
                 font-size: 16px;
             }
             Text {
                 text: root.face.detail;
+                // Not the percent, which changes all the time.
+                accessible-live-region: About.update == UpdateState.downloading ? off : polite;
                 overflow: elide;
                 font-size: 13px;
                 font-weight: 600;
