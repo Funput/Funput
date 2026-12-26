@@ -1,5 +1,5 @@
 // The Funput look: the colours, light and motion of funput.app, for the flyout and the
-// Settings window. Pages not redrawn yet still use the Fluent tokens in theme/. It is the
+// Settings window. The other windows still use the Fluent tokens in theme/. It is the
 // same whether Vietnamese is on or off: the EN | VI slider alone says which one it is.
 
 import { Theme } from "../theme/mod.slint";
@@ -17,26 +17,34 @@ export global Look {
     // Near-opaque: the Acrylic behind it only blurs, it does not tint.
     out property <brush> panel: !Theme.mica ? root.base : Theme.dark ? #111116f2 : #f7f6f2fa;
     out property <color> ink: Theme.dark ? #f5f4f8 : #262420;
-    out property <color> muted: Theme.dark ? #9a99ab : #6b6774;
+    out property <color> muted: Theme.dark ? #aaa9ba : #635e6c;
     out property <color> hover: #8f8ea030;
     // A quick setting that is off, behind its icon.
     out property <color> unlit: #8f8ea024;
     // On something filled with a tint: letters and line pictures.
     out property <color> on-tint: Theme.dark ? #1d1126 : #ffffff;
     // The one colour that asks to be looked at.
-    out property <color> warning: Theme.dark ? #ffb36b : #b4500a;
+    out property <color> warning: Theme.dark ? #ffb36b : #a34504;
     // What a search found, marked in the text.
     out property <color> found: Theme.dark ? #b487ff52 : #7a22f02e;
     // A name of ours on the background: headings, and the text caret.
     out property <color> accent: Theme.dark ? #d3b4ff : #7a22f0;
     // A panel lying over the page.
     out property <color> sheet: Theme.dark ? #1a1922 : #ffffff;
+    // Over the window, under a panel that has to be read first.
+    out property <color> scrim: Theme.dark ? #0000008c : #00000040;
+    // A card of the page, with the waves behind it showing through a little.
+    out property <brush> card: Theme.dark
+        ? @linear-gradient(155deg, #3d384ad9, #262331c7 60%, #302a41d9)
+        : @linear-gradient(160deg, #ffffffe8, #fffaf6d0 50%, #f1ebffe0);
 
     // Keycap: a lit face standing on two darker steps.
     out property <brush> face: Theme.dark
         ? @linear-gradient(155deg, #423d50, #292636 65%, #352d47)
         : @linear-gradient(160deg, #ffffff 15%, #fffaf6 50%, #f1ebff);
     out property <color> edge: Theme.dark ? #5a5168 : #e2d8e7;
+    // The same on a key full of light.
+    out property <color> lit-edge: #ffffff55;
     out property <color> shine: Theme.dark ? #ffffff2b : #ffffff;
     out property <color> step-1: Theme.dark ? #30293e : #e0d8ea;
     out property <color> step-2: Theme.dark ? #1f192a : #c6bcd7;
@@ -49,6 +57,8 @@ export global Look {
     out property <color> logo-shadow: Theme.dark ? #00000088 : #5a1f8a66;
     out property <float> waves: Theme.dark ? 0.55 : 0.75;
     out property <float> glow: Theme.dark ? 0.75 : 0.5;
+    // The same, for a pool of light behind something.
+    out property <float> haze: Theme.dark ? 0.24 : 0.17;
 
     // The four stops every rainbow runs through.
     private property <color> orange: Theme.dark ? #ffac63 : #ff832f;
@@ -59,17 +69,40 @@ export global Look {
     out property <brush> rainbow:
         @linear-gradient(115deg, root.orange, root.pink 38%, root.purple 70%, root.sky);
     private property <brush> warm: @linear-gradient(120deg, root.orange, root.pink);
-    private property <brush> violet: Theme.dark
-        ? @linear-gradient(120deg, #ff7ad9, #b487ff)
-        : @linear-gradient(120deg, #e026d9, #7a22f0);
-    private property <brush> cool: Theme.dark
-        ? @linear-gradient(120deg, #5ea2ff, #4fe0ff)
-        : @linear-gradient(120deg, #1e62ff, #0fb0ea);
+    private property <color> magenta: Theme.dark ? #ff7ad9 : #e026d9;
+    private property <brush> violet: @linear-gradient(120deg, root.magenta, root.purple);
+    private property <color> blue: Theme.dark ? #5ea2ff : #1e62ff;
+    private property <brush> cool: @linear-gradient(120deg, root.blue, root.sky);
+
+    // The same for letters, with darker stops on a light background: those above are too
+    // bright there to be read.
+    private property <color> orange-ink: Theme.dark ? root.orange : #cc4205;
+    private property <color> pink-ink: Theme.dark ? root.pink : #d60f5a;
+    private property <color> sky-ink: Theme.dark ? root.sky : #066a92;
+    out property <brush> rainbow-ink:
+        @linear-gradient(115deg, root.orange-ink, root.pink-ink 38%, root.purple 70%, root.sky-ink);
+    private property <brush> warm-ink: @linear-gradient(120deg, root.orange-ink, root.pink-ink);
+    private property <brush> violet-ink: @linear-gradient(120deg, Theme.dark ? root.magenta : #ac17a7, root.purple);
+    private property <brush> cool-ink: @linear-gradient(120deg, Theme.dark ? root.blue : #1a56e0, root.sky-ink);
 
     public pure function tint(tint: QuickTint) -> brush {
         tint == QuickTint.warm ? root.warm
             : tint == QuickTint.violet ? root.violet
             : root.cool
+    }
+
+    /// Words of that tint.
+    public pure function tint-ink(tint: QuickTint) -> brush {
+        tint == QuickTint.warm ? root.warm-ink
+            : tint == QuickTint.violet ? root.violet-ink
+            : root.cool-ink
+    }
+
+    /// The colour that tint starts with, for what is too thin for two: a line, a caret.
+    public pure function line(tint: QuickTint) -> color {
+        tint == QuickTint.warm ? root.orange
+            : tint == QuickTint.violet ? root.magenta
+            : root.blue
     }
 
     /// The light around something filled with that tint.

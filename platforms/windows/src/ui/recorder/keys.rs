@@ -4,7 +4,11 @@
 //! and the navigation cluster need their own tables; everything else is asked of
 //! the *user's current layout* rather than assumed to be US QWERTY.
 
-use slint::platform::Key;
+use slint::platform::{Key, WindowEvent};
+use slint::winit_030::winit::{
+    event::{ElementState, WindowEvent as NativeEvent},
+    keyboard::{Key as NativeKey, NamedKey},
+};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, VkKeyScanExW};
 
 pub(super) fn map_key(ch: char) -> Option<(u16, String)> {
@@ -17,6 +21,28 @@ pub(super) fn map_key(ch: char) -> Option<(u16, String)> {
     let vk = vk_for_char(ch)?;
     let label: String = ch.to_uppercase().collect();
     Some((vk, label))
+}
+
+/// Slint passes on no key it has no text for, and to the recorder Ctrl+Shift+Caps Lock
+/// then looks like Ctrl+Shift alone. Tell it of a key that may be one of those, as Caps
+/// Lock, which can never be a hotkey. One that Slint does pass on comes after it.
+pub fn tell_unheard(window: &slint::Window, event: &NativeEvent) {
+    if let NativeEvent::KeyboardInput { event, .. } = event
+        && event.state == ElementState::Pressed
+        && may_be_unheard(&event.logical_key)
+    {
+        let text = Key::CapsLock.into();
+        window.dispatch_event(WindowEvent::KeyPressed { text });
+    }
+}
+
+fn may_be_unheard(key: &NativeKey) -> bool {
+    use NamedKey::{Alt, AltGraph, Control, Shift, Super};
+    match key {
+        NativeKey::Character(_) => false,
+        NativeKey::Named(key) => !matches!(key, Alt | AltGraph | Control | Shift | Super),
+        NativeKey::Dead(_) | NativeKey::Unidentified(_) => true,
+    }
 }
 
 /// Slint function-key code points → (VK, label). VK values from winuser.h.
@@ -69,6 +95,14 @@ fn vk_for_char(ch: char) -> Option<u16> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn caps_lock_is_told_and_is_no_hotkey() {
+        assert!(may_be_unheard(&NativeKey::Named(NamedKey::CapsLock)));
+        assert!(!may_be_unheard(&NativeKey::Named(NamedKey::Shift)));
+        assert!(!may_be_unheard(&NativeKey::Character("k".into())));
+        assert_eq!(map_key(char::from(Key::CapsLock)), None);
+    }
 
     #[test]
     fn maps_special_and_all_function_keys() {

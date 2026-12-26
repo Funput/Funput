@@ -1,0 +1,58 @@
+// "Phím ngoặc vuông": what the two bracket keys type in Telex+.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Card } from "../../kit/page/card.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Becomes } from "../../kit/parts/becomes.slint";
+import { Vietnamese } from "state.slint";
+
+/// A key, and the character that comes out of it.
+component Typed inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> vowel;
+    private property <color> ink: Vietnamese.brackets ? Look.line(QuickTint.violet) : Look.muted;
+
+    alignment: center;
+    cross-axis-alignment: center;
+    spacing: 14px;
+
+    ArtKey {
+        width: 48px;
+        height: 48px;
+        text: root.key;
+        font-size: 20px;
+        radius: 14px;
+    }
+    Becomes {
+        width: 50px;
+        ink: root.ink;
+    }
+    BrandText {
+        width: 30px;
+        text: Vietnamese.brackets ? root.vowel : root.key;
+        font-size: 30px;
+        color: root.ink;
+    }
+}
+
+export component BracketsCard inherits Card {
+    title: "Phím ngoặc vuông";
+    tint: QuickTint.warm;
+    switchable: true;
+    on: Vietnamese.brackets;
+    switched(on) => { Vietnamese.set-brackets(on); }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 18px;
+        Typed {
+            key: "[";
+            vowel: "ơ";
+        }
+        Typed {
+            key: "]";
+            vowel: "ư";
+        }
+    }
+}

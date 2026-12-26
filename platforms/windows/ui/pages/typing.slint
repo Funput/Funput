@@ -1,0 +1,10 @@
+// The typing method, which every page that draws an example has to know. Set from Rust
+// (src/ui/settings/callbacks.rs), and picked on "Tổng quan".
+
+export enum TypingMethod { telex, telex-plus, vni }
+
+export global Typing {
+    in property <TypingMethod> method;
+    // As the sliders name it.
+    in property <string> name;
+}

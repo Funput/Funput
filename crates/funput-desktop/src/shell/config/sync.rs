@@ -74,6 +74,15 @@ impl ShellState {
         }
     }
 
+    /// [`Self::replace_settings`] with the current ones changed by `edit`. One call, so
+    /// under the lock the caller holds nothing written in between can be lost.
+    pub fn edit_settings<R>(&mut self, edit: impl FnOnce(&mut Settings) -> R) -> R {
+        let mut settings = self.settings.clone();
+        let result = edit(&mut settings);
+        self.replace_settings(settings);
+        result
+    }
+
     /// Take `loaded` as the settings, pushing it to the engine if it differs.
     /// Returns whether it did.
     ///

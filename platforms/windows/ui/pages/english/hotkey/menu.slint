@@ -1,0 +1,80 @@
+// The shortcuts a button offers, opened over it.
+
+import { Look } from "../../../kit/look.slint";
+import { Icon } from "../../../kit/picture.slint";
+import { BrandText } from "../../../kit/text.slint";
+import { Popover, PopoverLine } from "../../../kit/popover.slint";
+import { HotkeyPick } from "../state.slint";
+import { FittedCombo } from "combo.slint";
+
+/// A child of the button, on whose upper edge it stands.
+export component HotkeyMenu inherits Rectangle {
+    in property <length> anchor-width;
+    in property <float> scale: 1;
+    in property <HotkeyPick> pick;
+    out property <bool> open: popup.is-open;
+    callback picked(int);
+    // "Phím khác…"
+    callback other();
+
+    public function show() { popup.show(); }
+
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+
+    popup := PopupWindow {
+        // A little wider than the button, and clear of its upper edge.
+        x: -6px - panel.gutter;
+        y: panel.gutter - 8px - self.height / root.scale;
+        width: panel.width;
+        height: panel.height;
+        close-policy: close-on-click-outside;
+
+        panel := Popover {
+            scale: root.scale;
+            panel-width: root.anchor-width + 9px;
+            for option[i] in root.pick.options: line := PopoverLine {
+                private property <bool> chosen: i == root.pick.current;
+                label: option.name;
+                accessible-checkable: true;
+                accessible-checked: self.chosen;
+                clicked => {
+                    // Closed last: the line goes with it, and with the line what `i` is.
+                    if !self.chosen {
+                        root.picked(i);
+                    }
+                    popup.close();
+                }
+                if line.chosen: Rectangle {
+                    border-radius: 12px;
+                    background: Look.hover;
+                }
+                FittedCombo {
+                    x: 10px;
+                    keys: option.keys;
+                    room: line.width - 46px;
+                }
+                if line.chosen: Icon {
+                    x: parent.width - self.width - 10px;
+                    source: @image-url("../../../kit/keys/icons/check.svg");
+                    ink: Look.accent;
+                }
+            }
+            PopoverLine {
+                label: "Phím khác…";
+                clicked => {
+                    // First, or closing would hand the focus back to what had it before.
+                    popup.close();
+                    root.other();
+                }
+                BrandText {
+                    x: 14px;
+                    text: parent.label;
+                    font-size: 14px;
+                }
+            }
+        }
+    }
+}

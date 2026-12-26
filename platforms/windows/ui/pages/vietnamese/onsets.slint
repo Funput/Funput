@@ -1,0 +1,72 @@
+// "Phụ âm đầu mở rộng": a key per letter, pressed to admit it, and what it lets one write.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { Card } from "../../kit/page/card.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Typing, TypingMethod } from "../typing.slint";
+import { Onset, Vietnamese } from "state.slint";
+
+component OnsetKey inherits VerticalLayout {
+    in property <Onset> onset;
+    in property <length> size;
+    callback switched(bool);
+    // Only while the letter is on: off, there is nothing to type.
+    private property <string> how: root.onset.on && Typing.method == TypingMethod.telex-plus
+        ? root.onset.telex-plus : "";
+
+    width: root.size;
+    spacing: 15px;
+    accessible-role: switch;
+    accessible-label: "Phụ âm đầu " + root.onset.letter + ", ví dụ " + root.onset.example
+        + (root.how == "" ? "" : ", " + root.how);
+    accessible-checkable: true;
+    accessible-checked: root.onset.on;
+    accessible-action-default => { root.switched(!root.onset.on); }
+
+    touch := TouchArea {
+        height: root.size;
+        mouse-cursor: pointer;
+        clicked => { root.switched(!root.onset.on); }
+        ArtKey {
+            // Rises to meet the pointer.
+            y: touch.has-hover && !touch.pressed ? -2px : 0px;
+            animate y { duration: Look.quick; }
+            height: root.size;
+            text: root.onset.letter;
+            font-size: 22px;
+            radius: 14px;
+            tint: QuickTint.violet;
+            lit: root.onset.on;
+            dim: !root.onset.on;
+            pressed: touch.pressed;
+        }
+    }
+    Text {
+        accessible-role: none;
+        text: root.how == "" ? root.onset.example : root.how;
+        horizontal-alignment: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: root.onset.on ? Look.ink : Look.muted;
+    }
+}
+
+export component OnsetsCard inherits Card {
+    // One of three cards rather than two.
+    in property <bool> narrow;
+
+    title: "Phụ âm đầu mở rộng";
+    tint: QuickTint.violet;
+    lit: Vietnamese.any-onset;
+
+    HorizontalLayout {
+        alignment: center;
+        cross-axis-alignment: center;
+        spacing: root.narrow ? 10px : 18px;
+        for onset[i] in Vietnamese.onsets: OnsetKey {
+            onset: onset;
+            size: root.narrow ? 50px : 56px;
+            switched(on) => { Vietnamese.set-onset(i, on); }
+        }
+    }
+}

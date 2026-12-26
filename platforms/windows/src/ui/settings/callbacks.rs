@@ -1,92 +1,61 @@
-//! Settings callbacks and live model synchronization.
+//! Wires every page to the settings, and shows them there. "Tổng quan" and "Gõ tắt" have
+//! modules of their own beside this one; the other pages are in here, one each, with
+//! what more than one page does.
 
 use slint::ComponentHandle;
 
-use crate::shared::commands;
-use crate::ui::{models, recorder};
+use crate::ui::models;
 use crate::{Overview, SettingsWindow, Typing};
-use funput_config::{FlipHotkey, Hotkey, Method};
+use funput_config::Method;
 
 use super::{overview, shortcuts};
 
-mod about;
+/// Answer a callback of a page: `on!(English::on_x, |window, x| …)`, where a `window` is
+/// at hand. For a callback that changes settings, `on!(English::on_x, show, |window, x| …)`
+/// then shows the page again as they stand, which is not always as was asked for.
+macro_rules! on {
+    ($page:ident::$on:ident, $($show:ident,)? |$window:ident $(, $arg:ident)*| $answer:expr) => {{
+        let weak = $window.as_weak();
+        $window.global::<$page>().$on(move |$($arg),*| {
+            let answer = |$window: &$crate::SettingsWindow| {
+                let answer = $answer;
+                $($crate::shared::shell::read(|settings| $show($window, settings));)?
+                answer
+            };
+            weak.upgrade().as_ref().map(answer).unwrap_or_default()
+        });
+    }};
+}
+pub(super) use on;
+
 mod composer;
-mod config;
-mod extra_onsets;
-mod typing;
+mod english;
+mod funput;
+mod transfer;
+mod vietnamese;
 
 pub(super) use composer::start_over;
-pub(super) use config::notice;
-pub(super) use extra_onsets::show as show_extra_onsets;
-pub(super) use typing::show as show_typing;
+pub(super) use english::show as show_english;
+pub(super) use funput::show_update;
+pub(super) use vietnamese::show as show_vietnamese;
 
-/// Show the typing method everywhere the window has it: "Tổng quan" and "Cách gõ".
+/// Show the typing method everywhere the window has it: picked on "Tổng quan", and in the
+/// examples of the pages beside it.
 pub(super) fn show_method(window: &SettingsWindow, method: Method) {
-    window.global::<Typing>().set_method(method.id().into());
     window
         .global::<Overview>()
         .set_method(models::method_index(method));
+    let typing = window.global::<Typing>();
+    typing.set_method(models::typing_method(method));
+    typing.set_name(models::method_name(method).into());
 }
 
 pub(super) fn wire(window: &SettingsWindow) {
-    let weak = window.as_weak();
-    window.on_pick_hotkey(move |value| {
-        if let Some(hotkey) = Hotkey::from_id(&value) {
-            commands::set_toggle_hotkey(hotkey);
-            if let Some(window) = weak.upgrade() {
-                window.set_hotkey(value);
-                window.set_hotkey_caps(models::caps(hotkey));
-                window.set_hotkey_conflict(false);
-            }
-        }
-    });
-
-    let weak = window.as_weak();
-    window.on_pick_flip_hotkey(move |value| {
-        if let Some(hotkey) = FlipHotkey::from_id(&value) {
-            commands::set_flip_hotkey(hotkey);
-            if let Some(window) = weak.upgrade() {
-                window.set_flip_hotkey(value);
-                window.set_flip_hotkey_caps(models::flip_caps(hotkey));
-                window.set_flip_hotkey_conflict(false);
-            }
-        }
-    });
-
-    let weak = window.as_weak();
-    window.on_record_combo(move |kind, text, ctrl, alt, shift, win| {
-        let Some(recorded) = recorder::record(&text, ctrl, alt, shift, win) else {
-            return false; // no Ctrl/Alt/Win, or no VK for this key: the recorder shows the hint
-        };
-        let Some(window) = weak.upgrade() else {
-            return false;
-        };
-        match kind.as_str() {
-            "toggle" => {
-                commands::set_toggle_combo(recorded.combo.clone());
-                window.set_hotkey("custom".into());
-                window.set_hotkey_caps(models::combo_caps(&recorded.combo));
-                window.set_hotkey_conflict(recorded.system_conflict);
-            }
-            "flip" => {
-                commands::set_flip_combo(recorded.combo.clone());
-                window.set_flip_hotkey("custom".into());
-                window.set_flip_hotkey_caps(models::combo_caps(&recorded.combo));
-                window.set_flip_hotkey_conflict(recorded.system_conflict);
-            }
-            _ => return false,
-        }
-        true
-    });
-
-    window.on_set_ctrl_seals_word(commands::set_ctrl_seals_word);
-
     overview::wire(window);
-    composer::wire(window);
-    extra_onsets::wire(window);
-    typing::wire(window);
-
-    about::wire(window);
-    config::wire(window);
+    vietnamese::wire(window);
+    english::wire(window);
     shortcuts::wire(window);
+    funput::wire(window);
+    transfer::wire(window);
+    composer::wire(window);
 }

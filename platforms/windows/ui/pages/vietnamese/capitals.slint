@@ -1,0 +1,125 @@
+// "Tự động viết hoa": a sentence begun on a small keyboard, with Shift lit if Funput
+// presses it for the user.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Card } from "../../kit/page/card.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { SmallCap } from "../../kit/parts/caps.slint";
+import { Well } from "../../kit/parts/well.slint";
+import { Vietnamese } from "state.slint";
+
+component Letter inherits SmallCap {
+    height: 30px;
+    face-height: 30px;
+    font-size: 13.5px;
+}
+
+component KeyRow inherits HorizontalLayout {
+    height: 30px;
+    spacing: 4px;
+    alignment: center;
+}
+
+component Field inherits Rectangle {
+    height: 38px;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: Look.edge;
+    background: Look.face;
+
+    HorizontalLayout {
+        padding-left: 13px;
+        alignment: start;
+        BrandText {
+            text: Vietnamese.auto-capitalize ? "X" : "x";
+            vertical-alignment: center;
+            font-size: 15.5px;
+            color: Vietnamese.auto-capitalize ? Look.tint-ink(QuickTint.warm) : Look.ink;
+        }
+        BrandText {
+            text: "in chào";
+            vertical-alignment: center;
+            font-size: 15.5px;
+        }
+        Rectangle {
+            width: 3px;
+            Rectangle {
+                x: 1px;
+                width: 2px;
+                height: 18px;
+                background: Look.line(QuickTint.warm);
+            }
+        }
+    }
+}
+
+/// Runs on below its own edge, which cuts it.
+component Keyboard inherits Rectangle {
+    // Nine letters to the longest row, and none wider than it is tall.
+    private property <length> key-w: min(27px, (keys.width - 8 * 4px) / 9);
+    private property <length> wide-key-w: root.key-w * 14 / 9;
+
+    height: 176px;
+    clip: true;
+
+    Well {
+        y: 0px;
+        height: root.height + self.radius;
+        radius: 20px;
+        Rectangle {
+            border-radius: parent.radius;
+            border-width: 1px;
+            border-color: Look.edge;
+        }
+    }
+    keys := VerticalLayout {
+        x: 11px;
+        y: 12px;
+        width: root.width - 2 * self.x;
+        spacing: 9px;
+        Field { }
+        KeyRow {
+            for key in ["a", "s", "d", "f", "g", "h", "j", "k", "l"]: Letter {
+                width: root.key-w;
+                text: key;
+            }
+        }
+        KeyRow {
+            ArtKey {
+                width: root.wide-key-w;
+                radius: 7px;
+                icon: @image-url("../../kit/keys/icons/shift.svg");
+                icon-width: 15px;
+                tint: QuickTint.warm;
+                lit: Vietnamese.auto-capitalize;
+            }
+            for key in ["z", "x", "c", "v", "b", "n", "m"]: Letter {
+                width: root.key-w;
+                text: key;
+            }
+        }
+        KeyRow {
+            Letter { width: root.wide-key-w; }
+            Letter { width: keys.width - 2 * root.wide-key-w - 2 * 4px; }
+            Letter { width: root.wide-key-w; }
+        }
+    }
+}
+
+export component CapitalsCard inherits Card {
+    title: "Tự động viết hoa";
+    tint: QuickTint.warm;
+    switchable: true;
+    on: Vietnamese.auto-capitalize;
+    // The keyboard stands on the border.
+    foot: 1px;
+    switched(on) => { Vietnamese.set-auto-capitalize(on); }
+
+    room := Rectangle {
+        Keyboard {
+            y: room.height - self.height;
+            width: min(300px, room.width);
+        }
+    }
+}

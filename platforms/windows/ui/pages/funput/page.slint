@@ -1,0 +1,35 @@
+// Settings → "Funput": whether there is a newer version, and what is done with the app
+// itself rather than with typing.
+
+import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
+import { Scene, Sky } from "../../kit/page/scene.slint";
+import { BackupCard } from "cards/backup.slint";
+import { ConvertCard } from "cards/convert.slint";
+import { SourceCard } from "cards/source.slint";
+import { FunKey } from "fun_key.slint";
+import { UpdatePanel } from "update.slint";
+
+export component FunputPage inherits PageFrame {
+    Lead {
+        height: root.lead-h;
+        LeadText {
+            title: "Cập nhật";
+            UpdatePanel { }
+        }
+        Scene {
+            picture-h: root.picture-h;
+            sky: Sky.violet;
+            keys: ["F", "U", "N", "P", "U", "T"];
+            FunKey {
+                // Of the row, which the picture does not fill.
+                y: parent.height * 0.11;
+            }
+        }
+    }
+    CardRow {
+        height: root.cards-h;
+        ConvertCard { }
+        BackupCard { }
+        SourceCard { }
+    }
+}

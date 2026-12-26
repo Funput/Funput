@@ -1,0 +1,81 @@
+// "Mã nguồn mở": the same Funput on five systems, and where it comes from.
+
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { Keycap } from "../../../kit/keys/keycap.slint";
+import { Card } from "../../../kit/page/card.slint";
+import { ArtKey } from "../../../kit/parts/art_key.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
+import { Picture } from "../../../kit/picture.slint";
+import { About } from "../state.slint";
+
+/// The logo, and a line from it to each system.
+component Family inherits Rectangle {
+    width: 220px;
+    height: 111px;
+
+    Image {
+        accessible-role: none;
+        y: 47px;
+        width: 220px;
+        height: 26px;
+        source: @image-url("../../../kit/art/fan.svg");
+        colorize: Look.line(QuickTint.cool).with-alpha(0.7);
+    }
+    Keycap {
+        y: 0px;
+        width: 44px;
+        height: 44px;
+        radius: 13px;
+        rise: 2px;
+        Picture {
+            width: 20px;
+            height: 25px;
+            source: @image-url("../../../kit/art/logo.svg");
+        }
+    }
+    for icon[i] in [
+        @image-url("../../../kit/keys/icons/on-apple.svg"),
+        @image-url("../../../kit/keys/icons/on-windows.svg"),
+        @image-url("../../../kit/keys/icons/on-linux.svg"),
+        @image-url("../../../kit/keys/icons/on-ios.svg"),
+        @image-url("../../../kit/keys/icons/on-android.svg"),
+    ]: ArtKey {
+        x: 4px + i * 44px;
+        y: 73px;
+        width: 36px;
+        height: 36px;
+        radius: 10px;
+        icon: icon;
+        icon-width: 20px;
+    }
+}
+
+export component SourceCard inherits Card {
+    title: "Mã nguồn mở";
+    tint: QuickTint.cool;
+
+    VerticalLayout {
+        Rectangle {
+            vertical-stretch: 1;
+            Family { }
+        }
+        HorizontalLayout {
+            spacing: 7px;
+            PushKey {
+                label: "Trang chủ";
+                font-size: 12.5px;
+                clicked => { About.open-link("https://funput.app"); }
+            }
+            PushKey {
+                label: "GitHub";
+                font-size: 12.5px;
+                clicked => { About.open-link("https://github.com/Funput/Funput"); }
+            }
+            PushKey {
+                label: "Giấy phép";
+                font-size: 12.5px;
+                clicked => { About.reading-licenses = true; }
+            }
+        }
+    }
+}

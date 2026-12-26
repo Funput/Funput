@@ -1,0 +1,139 @@
+// Listens for a new shortcut in the place where it will be shown.
+
+import "../../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { SmallCap } from "../../../kit/parts/caps.slint";
+import { English, KeyPress } from "../state.slint";
+
+component HeldKey inherits SmallCap {
+    font-size: 13px;
+    face-height: 27px;
+    width: self.natural-width;
+}
+
+/// Records Ctrl, Alt or Win with a key, or two modifiers and more by themselves. Esc and
+/// losing the focus leave everything as it was. Shows nothing while it is not listening.
+export component KeyRecorder inherits FocusScope {
+    in property <QuickTint> tint;
+    out property <bool> listening;
+    // What it is waiting for, in words. The button around it says so to a screen reader.
+    out property <string> prompt: root.refused ? "Cần thêm Ctrl, Alt hoặc Win" : "Nhấn phím mới";
+    // False when it cannot be a shortcut: then it goes on listening.
+    callback recorded(KeyPress) -> bool;
+
+    private property <bool> refused;
+    // A key was refused with modifiers down: letting those go is the end of that, not a
+    // bare pair to record.
+    private property <bool> spent;
+    // Every modifier seen down since the first one, not those down now: letting go of
+    // one is what records a bare pair, and by then it is already up.
+    private property <bool> ctrl;
+    private property <bool> alt;
+    private property <bool> shift;
+    private property <bool> win;
+    private property <int> held: (root.ctrl ? 1 : 0) + (root.alt ? 1 : 0) + (root.shift ? 1 : 0) + (root.win ? 1 : 0);
+
+    init => { English.recording = false; }
+
+    public function start() {
+        root.refused = false;
+        root.spent = false;
+        root.let-go();
+        root.listening = true;
+        root.focus();
+        // After the focus: taking it from the other recorder sets this to false.
+        English.recording = true;
+    }
+    public function stop() {
+        if root.listening {
+            root.listening = false;
+            root.clear-focus();
+        }
+    }
+    function let-go() {
+        root.ctrl = false;
+        root.alt = false;
+        root.shift = false;
+        root.win = false;
+    }
+    function record(key: string) {
+        if root.recorded({ key: key, ctrl: root.ctrl, alt: root.alt, shift: root.shift, win: root.win }) {
+            root.stop();
+        } else {
+            root.refused = true;
+            root.spent = root.held > 0;
+        }
+    }
+    pure function is-modifier(key: string) -> bool {
+        key == Key.Control || key == Key.ControlR || key == Key.Shift || key == Key.ShiftR
+            || key == Key.Alt || key == Key.AltGr || key == Key.Meta || key == Key.MetaR
+    }
+
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    // Not `stop`: Slint panics when the focus is given up while it is being taken away,
+    // which is what another window coming to the front does.
+    focus-lost(_) => {
+        root.listening = false;
+        English.recording = false;
+    }
+
+    key-pressed(event) => {
+        if !root.listening {
+            return reject;
+        }
+        if event.text == Key.Escape {
+            root.stop();
+            return accept;
+        }
+        root.ctrl = root.ctrl || event.modifiers.control || event.text == Key.Control
+            || event.text == Key.ControlR || event.text == Key.AltGr;
+        root.alt = root.alt || event.modifiers.alt || event.text == Key.Alt || event.text == Key.AltGr;
+        root.shift = root.shift || event.modifiers.shift || event.text == Key.Shift || event.text == Key.ShiftR;
+        root.win = root.win || event.modifiers.meta || event.text == Key.Meta || event.text == Key.MetaR;
+        if root.is-modifier(event.text) {
+            root.refused = false;
+            return accept;
+        }
+        root.record(event.text);
+        accept
+    }
+    key-released(event) => {
+        if !root.listening {
+            return reject;
+        }
+        if root.is-modifier(event.text) {
+            // The hook fires a bare pair as the first of it comes up, so that is when
+            // it is recorded: what is seen here is what will work.
+            if root.held >= 2 && !root.spent {
+                root.record("");
+            }
+            root.let-go();
+            // What is left down once this one is up.
+            root.spent = root.spent && (event.modifiers.control || event.modifiers.alt
+                || event.modifiers.shift || event.modifiers.meta);
+        }
+        accept
+    }
+
+    if root.listening && (root.refused || root.held == 0): Text {
+        accessible-role: none;
+        x: 0px;
+        width: root.width;
+        text: root.prompt;
+        overflow: elide;
+        font-family: "Be Vietnam Pro";
+        font-size: 13.5px;
+        font-weight: 700;
+        color: root.refused ? Look.warning : Look.tint-ink(root.tint);
+    }
+    if root.listening && !root.refused && root.held > 0: HorizontalLayout {
+        x: 0px;
+        width: self.preferred-width;
+        spacing: 4px;
+        if root.ctrl: HeldKey { text: "Ctrl"; }
+        if root.alt: HeldKey { text: "Alt"; }
+        if root.shift: HeldKey { text: "Shift"; }
+        if root.win: HeldKey { text: "Win"; }
+    }
+}

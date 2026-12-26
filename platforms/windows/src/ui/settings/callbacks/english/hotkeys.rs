@@ -1,0 +1,199 @@
+//! What the menu of a hotkey offers, and which of it is in use.
+
+mod presets;
+
+use slint::{ModelRc, VecModel};
+
+use crate::ui::{models, recorder};
+use crate::{HotkeyCaps, HotkeyPick, KeyPress};
+use funput_config::{KeyCombo, Settings};
+
+pub(super) use presets::Preset;
+
+#[derive(Debug, Clone, PartialEq)]
+pub(super) enum Choice<P> {
+    Preset(P),
+    /// Recorded by the user.
+    Own(KeyCombo),
+}
+
+impl<P: Preset> Choice<P> {
+    /// Recording the keys of a preset picks the preset, or the menu would have it twice.
+    fn recorded(combo: KeyCombo) -> Self {
+        let same = |preset: &&P| preset.vk() == combo.vk && combo.caps() == preset.caps();
+        match P::ALL.iter().find(same) {
+            Some(preset) => Self::Preset(*preset),
+            None => Self::Own(combo),
+        }
+    }
+
+    pub fn store(self) {
+        match self {
+            Self::Preset(preset) => preset.store(),
+            Self::Own(combo) => P::store_combo(combo),
+        }
+    }
+
+    fn caps(&self) -> HotkeyCaps {
+        let caps = match self {
+            Self::Preset(preset) => preset.caps().iter().map(|cap| cap.to_string()).collect(),
+            Self::Own(combo) => combo.caps(),
+        };
+        HotkeyCaps {
+            keys: models::keycaps(&caps),
+            name: caps.join(" + ").into(),
+        }
+    }
+}
+
+/// Make what was just pressed the hotkey. `false` when it cannot be one.
+pub(super) fn record<P: Preset>(press: &KeyPress) -> bool {
+    let recorded = recorder::record(press);
+    let done = recorded.is_some();
+    if let Some(recorded) = recorded {
+        Choice::<P>::recorded(recorded).store();
+    }
+    done
+}
+
+/// A hotkey as this window has seen it. The settings forget a recorded one as soon as
+/// another is picked, and the one in use when it is turned off; the menu and the switch
+/// can still go back to them while the window is open.
+pub(super) struct HotkeyState<P> {
+    current: Choice<P>,
+    own: Option<KeyCombo>,
+}
+
+impl<P: Preset> HotkeyState<P> {
+    /// `first` is what turning it on gives when there is nothing to go back to.
+    pub const fn new(first: P) -> Self {
+        Self {
+            current: Choice::Preset(first),
+            own: None,
+        }
+    }
+
+    pub fn current(&self) -> &Choice<P> {
+        &self.current
+    }
+
+    /// Every line of the menu but the last, which records another.
+    fn options(&self) -> impl Iterator<Item = Choice<P>> {
+        let presets = P::ALL.iter().copied().map(Choice::Preset);
+        presets.chain(self.own.clone().map(Choice::Own))
+    }
+
+    pub fn option(&self, index: usize) -> Option<Choice<P>> {
+        self.options().nth(index)
+    }
+
+    pub fn show(&mut self, settings: &Settings) -> HotkeyPick {
+        let now = P::read(settings);
+        let on = now.is_some();
+        if let Some(now) = now {
+            if let Choice::Own(combo) = &now {
+                self.own = Some(combo.clone());
+            }
+            self.current = now;
+        }
+        let options: Vec<_> = self.options().collect();
+        let current = options.iter().position(|option| *option == self.current);
+        let clash = matches!(&self.current, Choice::Own(own) if recorder::system_conflict(own));
+        HotkeyPick {
+            options: ModelRc::new(VecModel::from_iter(options.iter().map(Choice::caps))),
+            current: current.unwrap_or(0) as i32,
+            on,
+            clash: on && clash,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ui::recorder::tests::press;
+    use funput_config::{FlipHotkey, Hotkey};
+    use funput_desktop::ShellState;
+    use slint::Model;
+
+    /// [`Choice::store`], on a state of the test's own.
+    fn store(state: &mut ShellState, choice: Choice<FlipHotkey>) {
+        match choice {
+            Choice::Preset(preset) => state.set_flip_hotkey(preset),
+            Choice::Own(combo) => state.set_flip_combo(combo),
+        }
+    }
+
+    fn combo(held: &str, key: &str) -> KeyCombo {
+        recorder::record(&press(held, key)).unwrap()
+    }
+
+    fn names(pick: &HotkeyPick) -> Vec<String> {
+        pick.options.iter().map(|o| o.name.to_string()).collect()
+    }
+
+    #[test]
+    fn turning_it_off_and_on_gives_back_what_was_in_use() {
+        for used in [
+            Choice::Preset(FlipHotkey::CtrlShiftZ),
+            Choice::Preset(FlipHotkey::CtrlShiftX),
+            Choice::Own(combo("ctrl shift", "K")),
+            Choice::Own(combo("ctrl shift", "")),
+        ] {
+            let mut state = ShellState::new(None);
+            let mut flip = HotkeyState::new(FlipHotkey::CtrlShiftZ);
+            store(&mut state, used);
+            let before = state.settings().clone();
+            let shown = flip.show(&before);
+            assert!(shown.on);
+
+            state.set_flip_hotkey(FlipHotkey::Off);
+            let off = flip.show(state.settings());
+            assert!(!off.on);
+            assert_eq!((off.current, names(&off)), (shown.current, names(&shown)));
+
+            store(&mut state, flip.current().clone());
+            let now = state.settings();
+            assert_eq!(FlipHotkey::read(now), FlipHotkey::read(&before));
+        }
+    }
+
+    #[test]
+    fn with_nothing_to_go_back_to_it_starts_with_the_first() {
+        let mut flip = HotkeyState::new(FlipHotkey::CtrlShiftZ);
+        let shown = flip.show(&Settings {
+            flip_hotkey: FlipHotkey::Off,
+            ..Settings::default()
+        });
+        assert!(!shown.on);
+        assert_eq!(names(&shown), ["Ctrl + Shift + Z", "Ctrl + Shift + X"]);
+        assert_eq!(*flip.current(), Choice::Preset(FlipHotkey::CtrlShiftZ));
+    }
+
+    #[test]
+    fn a_recorded_one_stays_on_offer_after_a_preset_is_picked() {
+        let mut toggle = HotkeyState::new(Hotkey::CtrlBacktick);
+        let own = combo("ctrl shift win", "K");
+        let mut settings = Settings {
+            toggle_combo: Some(own.clone()),
+            ..Settings::default()
+        };
+        let shown = toggle.show(&settings);
+        assert_eq!((shown.current, shown.clash), (3, true));
+
+        settings.toggle_combo = None;
+        let shown = toggle.show(&settings);
+        assert_eq!((shown.current, shown.clash), (0, false));
+        assert_eq!(toggle.option(3), Some(Choice::Own(own)));
+        assert_eq!(toggle.option(4), None);
+    }
+
+    #[test]
+    fn recording_the_keys_of_a_preset_picks_it() {
+        let recorded = |held, key| Choice::recorded(combo(held, key));
+        assert_eq!(recorded("ctrl", " "), Choice::Preset(Hotkey::CtrlSpace));
+        assert_eq!(recorded("alt shift", ""), Choice::Preset(Hotkey::AltShift));
+        let own = recorded("ctrl shift", "");
+        assert!(matches!(own, Choice::<Hotkey>::Own(_)));
+    }
+}

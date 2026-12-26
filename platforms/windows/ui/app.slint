@@ -1,9 +1,9 @@
 // Entry point compiled by build.rs. Re-exports Windows Slint roots for Rust.
 
 import { SettingsWindow } from "shell/settings.slint";
+import { Page } from "shell/dock.slint";
 import { OnboardingWindow } from "onboarding/window.slint";
 import { ControlCenterWindow } from "control_center/window.slint";
-import { Licenses } from "pages/about/licenses.slint";
 import { Look, QuickTint } from "kit/look.slint";
 import { QuickFace } from "kit/keys/face.slint";
 import { QuickOption } from "kit/keys/slider.slint";
@@ -13,11 +13,11 @@ import { Compose, FieldEdit } from "overlays/compose.slint";
 import { Theme } from "theme/mod.slint";
 import { Overview } from "pages/overview/state.slint";
 import { EditorState, ShortcutLetter, ShortcutLine, Shortcuts } from "pages/shortcuts/state.slint";
-import { DataActions } from "pages/data/state.slint";
-import { About } from "pages/about/state.slint";
-import { Typing } from "pages/typing/state.slint";
-import { ExtraOnsetsState, OnsetChoice } from "pages/typing/extra_onsets/state.slint";
-import { BracketVowelsState } from "pages/typing/bracket.slint";
+import { Typing, TypingMethod } from "pages/typing.slint";
+import { Onset, ToneSample, Vietnamese } from "pages/vietnamese/state.slint";
+import { English, EnglishSamples, HotkeyCaps, HotkeyKind, HotkeyPick, KeyPress } from "pages/english/state.slint";
+import { About, UpdateState } from "pages/funput/state.slint";
+import { DataActions } from "pages/files.slint";
 
 export {
     About,
@@ -27,15 +27,12 @@ export {
     ShortcutLetter,
     ShortcutLine,
     Shortcuts,
-    ExtraOnsetsState,
-    OnsetChoice,
-    BracketVowelsState,
     OnboardingWindow,
     Compose,
     FieldEdit,
     SettingsWindow,
+    Page,
     ControlCenterWindow,
-    Licenses,
     Look,
     QuickChoice,
     QuickFace,
@@ -48,4 +45,15 @@ export {
     TransformChip,
     Theme,
     Typing,
+    TypingMethod,
+    Vietnamese,
+    Onset,
+    ToneSample,
+    English,
+    EnglishSamples,
+    HotkeyPick,
+    HotkeyCaps,
+    HotkeyKind,
+    KeyPress,
+    UpdateState,
 }

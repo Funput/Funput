@@ -1,0 +1,17 @@
+// A soft pool of colour behind something, as if it were lit from there.
+
+import { Look } from "../look.slint";
+import { Picture } from "../picture.slint";
+
+/// Fades out towards its own bounds, so give it more room than what it lights.
+export component Halo inherits Picture {
+    in property <color> light;
+    in property <bool> on: true;
+    // In the color, not `opacity`: for that Slint blends a layer as large as the page.
+    private property <float> strength: root.on ? Look.haze : 0;
+    animate strength { duration: Look.slide; }
+
+    source: @image-url("../art/halo.svg");
+    colorize: root.light.transparentize(1 - root.strength);
+    visible: root.strength > 0;
+}

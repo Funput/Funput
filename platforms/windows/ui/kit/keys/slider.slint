@@ -1,8 +1,8 @@
 // The controls that pick one of several: a groove with a place for each option, and a
 // keycap that slides to the one picked.
 
-import "../../fonts/be-vietnam-pro-bold.ttf";
 import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
 import { Place, Track } from "track.slint";
 import { KeyFace, QuickFace } from "face.slint";
 
@@ -17,6 +17,7 @@ export component KeySlider inherits Track {
     in property <[string]> options;
     in property <[string]> details;
     in property <length> font-size: 15px;
+    in property <length> detail-size: root.font-size * 0.46;
     // For two options that are a switch: a press on either goes to the other one.
     in property <bool> flips;
     out property <bool> has-hover: hover.has-hover;
@@ -43,21 +44,18 @@ export component KeySlider inherits Track {
                     root.picked(1 - i);
                 }
             }
-            Text {
-                accessible-role: none;
-                y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.font-size * 0.34);
+            name := BrandText {
+                y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.detail-size * 0.74);
                 text: option;
-                font-family: "Be Vietnam Pro";
                 font-size: root.font-size;
-                font-weight: 700;
                 letter-spacing: -0.3px;
-                color: place.chosen ? Look.rainbow : place.has-hover ? Look.ink : Look.muted;
+                color: place.chosen ? Look.rainbow-ink : place.has-hover ? Look.ink : Look.muted;
             }
             if place.detail != "": Text {
                 accessible-role: none;
-                y: parent.height / 2 + root.font-size * 0.42;
+                y: name.y + name.height + root.detail-size * 0.28;
                 text: place.detail;
-                font-size: root.font-size * 0.46;
+                font-size: root.detail-size;
                 font-weight: 600;
                 color: place.chosen || place.has-hover ? Look.ink : Look.muted;
             }

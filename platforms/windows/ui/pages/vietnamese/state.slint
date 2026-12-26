@@ -1,0 +1,37 @@
+// "Tiếng Việt" state, owned by Rust (src/ui/settings/callbacks/vietnamese.rs).
+
+/// A letter that may be admitted as an initial consonant.
+export struct Onset {
+    letter: string, // as typed: "z"
+    example: string, // what it lets the user write: "zô"
+    // How it is typed in Telex+, if the letter alone types something else there.
+    telex-plus: string,
+    on: bool,
+}
+
+/// What one rule for the tones makes of the words on the page.
+export struct ToneSample {
+    word: string, // in the picture
+    pair: string, // on the slider
+}
+
+export global Vietnamese {
+    // Tones where the newer rules put them: hoà, not hòa.
+    in property <bool> modern-tones;
+    // The older rules first, as on the slider.
+    in property <[ToneSample]> tones;
+    // What types the word in the picture, in Telex and in VNI.
+    in property <[string]> tone-keys;
+    in property <[string]> tone-keys-vni;
+    in property <[Onset]> onsets;
+    // Whether any of them is on.
+    in property <bool> any-onset;
+    // Telex+ only: [ and ] type ơ and ư.
+    in property <bool> brackets;
+    in property <bool> auto-capitalize;
+
+    callback set-modern-tones(bool);
+    callback set-onset(int, bool);
+    callback set-brackets(bool);
+    callback set-auto-capitalize(bool);
+}

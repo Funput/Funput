@@ -29,7 +29,7 @@ Cách làm của người dùng: hơn 100 chữ tắt, quản lý trong Excel, c
 Bảng trong app vẫn là bản gốc. File txt chỉ là cửa nhập và cửa xuất.
 
 - **Hộp thoại khi nhập:** *Gộp* (như hiện tại), *Thay toàn bộ bảng*, *Hủy*. Với Thay, hộp thoại nói rõ con số, ví dụ "Sẽ xóa 12 chữ tắt không có trong tệp".
-- **Nhớ đường dẫn file đã nhập**, hiện ở tab Dữ liệu, kèm nút **"Nhập lại"** dùng lại chế độ đã chọn lần trước. Đây là nút "Cập nhật" người dùng muốn.
+- **Nhớ đường dẫn file đã nhập**, hiện trong menu "Nhập, xuất" của trang Gõ tắt, kèm nút **"Nhập lại"** dùng lại chế độ đã chọn lần trước. Đây là nút "Cập nhật" người dùng muốn.
 - **Xuất bảng gõ tắt ra txt** dạng `ct:cơm tấm`, UTF-8. Vòng Excel khép kín: xuất, sửa, nhập lại bằng Thay.
 
 Ưu điểm: một bản gốc, không bao giờ ghi ra file của người dùng ngoài lúc họ bấm Xuất, dùng lại toàn bộ đường nhập hiện có. Nhược điểm: phải bấm "Nhập lại" sau khi sửa file, và sửa trong app không tự ra file.

@@ -1,0 +1,65 @@
+// A card that sets a shortcut: what it does to a word, and the keys, which are changed
+// where they are shown.
+
+import { Look } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
+import { Card } from "../../../kit/page/card.slint";
+import { ArtKey } from "../../../kit/parts/art_key.slint";
+import { HotkeyPick, KeyPress } from "../state.slint";
+import { HotkeyButton } from "button.slint";
+
+component Word inherits BrandText {
+    vertical-alignment: center;
+    font-size: 27px;
+    letter-spacing: -0.5px;
+}
+
+export component HotkeyCard inherits Card {
+    // What is there before the shortcut is pressed, and after.
+    in property <string> from;
+    in property <string> to;
+    in property <HotkeyPick> pick;
+    // How much the page is enlarged.
+    in property <float> scale: 1;
+    callback picked(int);
+    callback recorded(KeyPress) -> bool;
+
+    on: root.pick.on;
+    lit: root.pick.on;
+
+    VerticalLayout {
+        HorizontalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 12px;
+            Word {
+                text: root.from;
+                color: root.pick.on ? Look.ink : Look.muted.transparentize(0.4);
+            }
+            VerticalLayout {
+                alignment: center;
+                ArtKey {
+                    width: 42px;
+                    height: 42px;
+                    icon: @image-url("../../../kit/keys/icons/flip.svg");
+                    icon-width: 23px;
+                    tint: root.tint;
+                    lit: root.pick.on;
+                    dim: true;
+                }
+            }
+            Word {
+                text: root.to;
+                color: root.pick.on ? Look.tint-ink(root.tint) : Look.muted.transparentize(0.4);
+            }
+        }
+        HotkeyButton {
+            label: root.title;
+            tint: root.tint;
+            pick: root.pick;
+            scale: root.scale;
+            picked(i) => { root.picked(i); }
+            recorded(press) => { root.recorded(press) }
+        }
+    }
+}

@@ -5,12 +5,12 @@
 
 use slint::ComponentHandle;
 
-use super::callbacks;
+use super::callbacks::{self, on};
 use crate::shared::packaged::startup_task;
 use crate::shared::{commands, shell};
 use crate::ui::models::{self, METHODS};
 use crate::ui::quick::{Detail, Key, icon};
-use crate::{Overview, QuickTint, SettingsWindow};
+use crate::{Overview, Page, QuickTint, SettingsWindow};
 use funput_config::Settings;
 
 const KEYS: &[Key] = &[
@@ -37,7 +37,7 @@ const KEYS: &[Key] = &[
         detail: Detail::Live(shortcut_count),
         tint: QuickTint::Violet,
         face: icon!("shortcuts"),
-        page: Some("shortcuts"),
+        page: Some(Page::Shortcuts),
         get: |s| s.shortcuts_enabled,
         set: commands::set_shortcuts_enabled,
     },
@@ -62,7 +62,7 @@ fn shortcut_count(settings: &Settings) -> String {
 }
 
 /// Show the page as the settings stand now, all but the typing method, which
-/// [`callbacks::show_method`] shows here and on "Cách gõ" together.
+/// [`callbacks::show_method`] shows here and on the pages beside it together.
 pub(super) fn show(window: &SettingsWindow) {
     let page = window.global::<Overview>();
     page.set_methods(models::methods());
@@ -75,36 +75,22 @@ pub(super) fn show_vi_en(window: &SettingsWindow, on: bool) {
 }
 
 pub(super) fn wire(window: &SettingsWindow) {
-    let page = window.global::<Overview>();
-
-    let weak = window.as_weak();
-    page.on_set_vietnamese(move |on| {
+    on!(Overview::on_set_vietnamese, |window, on| {
         commands::set_enabled(on);
-        if let Some(window) = weak.upgrade() {
-            show_vi_en(&window, on);
-        }
+        show_vi_en(window, on);
     });
-
-    let weak = window.as_weak();
-    page.on_pick_method(move |index| {
-        if let (Some(window), Some(method)) = (weak.upgrade(), METHODS.get(index as usize)) {
+    on!(Overview::on_pick_method, |window, index| {
+        if let Some(method) = METHODS.get(index as usize) {
             commands::set_method(*method);
-            callbacks::show_method(&window, *method);
+            callbacks::show_method(window, *method);
         }
     });
-
-    let weak = window.as_weak();
-    page.on_press_key(move |index| {
-        if let Some(window) = weak.upgrade() {
-            press(&window, index as usize);
-        }
+    on!(Overview::on_press_key, |window, index| {
+        press(window, index as usize);
     });
-
-    let weak = window.as_weak();
-    page.on_open_page(move |index| {
-        let tab = KEYS.get(index as usize).and_then(|key| key.page);
-        if let (Some(window), Some(tab)) = (weak.upgrade(), tab) {
-            window.set_active(tab.into());
+    on!(Overview::on_open_page, |window, index| {
+        if let Some(page) = KEYS.get(index as usize).and_then(|key| key.page) {
+            window.set_active(page);
         }
     });
 }
@@ -116,9 +102,9 @@ fn press(window: &SettingsWindow, index: usize) {
     }
     // A Store build's startup task can be held off (or on) by the user or an
     // organization, the only setting here that can refuse. Say where to change it.
-    let wanted = !shell::snapshot().launch_at_login;
+    let wanted = !shell::read(|s| s.launch_at_login);
     let (title, body) = startup_task::refusal(wanted);
-    callbacks::notice(window, title, body, false);
+    super::notice(window, title, body, false);
 }
 
 #[cfg(test)]
@@ -141,14 +127,6 @@ mod tests {
             if let Detail::Text(text) = key.detail {
                 assert!(text.chars().count() <= 20, "{text}");
             }
-        }
-    }
-
-    #[test]
-    fn every_page_is_a_tab() {
-        let dock = include_str!("../../../ui/shell/dock.slint");
-        for tab in KEYS.iter().filter_map(|key| key.page) {
-            assert!(dock.contains(&format!("id: \"{tab}\"")), "{tab}");
         }
     }
 

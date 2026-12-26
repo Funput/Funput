@@ -1,7 +1,9 @@
 // The right half of the page: one row, with room for a long passage.
 
 import { Look } from "../../../kit/look.slint";
-import { IconButton, KeyButton } from "../../../kit/button.slint";
+import { Icon } from "../../../kit/picture.slint";
+import { IconButton } from "../../../kit/buttons/icon.slint";
+import { KeyButton } from "../../../kit/buttons/key.slint";
 import { TriggerField } from "trigger.slint";
 import { ContentField } from "content.slint";
 import { TrialField } from "trial.slint";
@@ -16,36 +18,27 @@ component Note inherits Rectangle {
     accessible-label: Shortcuts.note;
 
     HorizontalLayout {
+        cross-axis-alignment: center;
         padding-left: 14px;
         padding-right: 10px;
         spacing: 10px;
-        VerticalLayout {
-            alignment: center;
-            Image {
-                accessible-role: none;
-                width: 20px;
-                height: 18.75px;
-                source: @image-url("../../../kit/keys/icons/warning.svg");
-                colorize: Look.warning;
-            }
+        Icon {
+            source: @image-url("../../../kit/keys/icons/warning.svg");
+            ink: Look.warning;
         }
         words := Text {
             accessible-role: none;
             horizontal-stretch: 1;
             text: Shortcuts.note;
             wrap: word-wrap;
-            vertical-alignment: center;
             font-size: 13.5px;
             font-weight: 600;
             color: Look.warning;
         }
-        if Shortcuts.twin >= 0: VerticalLayout {
-            alignment: center;
-            KeyButton {
-                height: 32px;
-                label: "Mở mục đó";
-                clicked => { Shortcuts.open-row(Shortcuts.twin); }
-            }
+        if Shortcuts.twin >= 0: KeyButton {
+            height: 32px;
+            label: "Mở mục đó";
+            clicked => { Shortcuts.open-row(Shortcuts.twin); }
         }
     }
 }
@@ -74,7 +67,6 @@ export component ShortcutEditor inherits VerticalLayout {
                 height: 40px;
                 icon: draft ? @image-url("../../../kit/keys/icons/close.svg") : @image-url("../../../kit/keys/icons/trash.svg");
                 icon-width: 20px;
-                icon-height: 18.75px;
                 label: draft ? "Bỏ mục mới" : "Xóa mục này";
                 clicked => { Shortcuts.remove(); }
             }

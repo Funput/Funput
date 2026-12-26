@@ -1,0 +1,25 @@
+// For going somewhere else from the middle of a line: words alone, underlined when
+// hovered.
+
+import { Look } from "../look.slint";
+import { Pressable } from "pressable.slint";
+
+export component LinkButton inherits Pressable {
+    width: words.preferred-width;
+    height: words.preferred-height;
+
+    words := Text {
+        accessible-role: none;
+        text: root.label;
+        font-size: 13px;
+        font-weight: 600;
+        color: Look.accent;
+    }
+    if root.has-hover: Rectangle {
+        y: root.height - self.height;
+        height: 1px;
+        // Rounded, it is not snapped to whole pixels, which can leave nothing of it.
+        border-radius: 0.5px;
+        background: Look.accent;
+    }
+}

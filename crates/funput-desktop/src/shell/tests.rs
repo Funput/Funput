@@ -28,6 +28,26 @@ fn shell_remembering(entries: &[(&str, bool)]) -> ShellState {
     shell_with(settings)
 }
 
+#[test]
+fn an_edit_starts_from_what_was_set_last_and_reaches_the_engine() {
+    let mut state = shell();
+    // Set after an import has read its file, and before it merges it.
+    state.set_auto_capitalize(false);
+    let rows = state.edit_settings(|settings| {
+        settings.shortcuts = vec![Shortcut {
+            trigger: "vn".into(),
+            expansion: "Việt Nam".into(),
+        }];
+        settings.shortcuts.len()
+    });
+    assert_eq!(rows, 1);
+    assert!(!state.settings().auto_capitalize);
+    let typed = |state: &mut ShellState, c| state.process_key(c, KeySource::Standard);
+    typed(&mut state, 'v');
+    typed(&mut state, 'n');
+    assert_eq!(typed(&mut state, ' ').action, Action::Send);
+}
+
 // --- per-app VI/EN ---------------------------------------------------------
 
 #[test]

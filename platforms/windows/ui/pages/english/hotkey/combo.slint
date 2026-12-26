@@ -1,0 +1,27 @@
+// A key combination that never gets wider than its place: one with every modifier is
+// twice as wide as those Funput comes with.
+
+import { Combo } from "../../../kit/parts/caps.slint";
+
+export component FittedCombo inherits Rectangle {
+    in property <[string]> keys;
+    in property <length> room;
+    // Smaller than usual, to leave some height to something else.
+    in property <float> largest: 1;
+    out property <length> natural-width: combo.preferred-width;
+    private property <float> fit: min(root.largest, root.room / max(1px, root.natural-width));
+
+    width: root.natural-width * root.fit;
+    height: 29px * root.fit;
+
+    // Scaled as a drawing: smaller letters would change the widths they are measured by.
+    combo := Combo {
+        x: 0px;
+        y: 0px;
+        width: self.preferred-width;
+        height: 29px;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale: root.fit;
+        keys: root.keys;
+    }
+}

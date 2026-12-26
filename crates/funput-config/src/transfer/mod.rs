@@ -33,14 +33,15 @@ pub fn export_to(path: &Path, s: &Settings, source: Source) -> std::io::Result<(
     fs::write(path, json)
 }
 
-/// Read and merge a config file into `s`. `Err` on a bad or foreign file.
-pub fn import_file(path: &Path, s: &mut Settings) -> Result<ImportSummary, ConfigError> {
+/// Read a config file, for [`apply`] to merge. Apart from it, so that nobody holds
+/// settings that grow old while a slow disk answers. `Err` on a bad or foreign file.
+pub fn read_from(path: &Path) -> Result<ConfigDocument, ConfigError> {
     let text = fs::read_to_string(path).map_err(|_| ConfigError::Unreadable)?;
     let doc: ConfigDocument = serde_json::from_str(&text).map_err(|_| ConfigError::Unreadable)?;
     if doc.schema != SCHEMA_ID {
         return Err(ConfigError::Unrecognized);
     }
-    Ok(apply(s, &doc))
+    Ok(doc)
 }
 
 /// `yyyy-MM-dd` for the default export file name.

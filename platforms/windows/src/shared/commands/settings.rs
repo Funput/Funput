@@ -3,7 +3,9 @@
 //! Each one exists so a Slint callback can name a single function instead of
 //! reaching into `shell` and converting types itself.
 
-use funput_config::{ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, ToneStyle};
+use funput_config::{
+    EnglishLevel, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, ToneStyle,
+};
 
 use crate::shared::shell;
 
@@ -19,12 +21,12 @@ pub fn set_smart_restore(on: bool) {
     shell::set_smart_restore(on);
 }
 
-pub fn set_eager_restore(on: bool) {
-    shell::set_eager_restore(on);
-}
-
 pub fn set_spell_check(on: bool) {
     shell::set_spell_check(on);
+}
+
+pub fn set_english_level(level: EnglishLevel) {
+    shell::set_english_level(level);
 }
 
 pub fn set_auto_capitalize(on: bool) {

@@ -1,0 +1,52 @@
+// The key in the picture of the Funput page, as on funput.app.
+
+import { BrandText } from "../../kit/text.slint";
+
+/// Tilted, with three rays off its corner. Its colours are those of the picture, which is
+/// the same in light and dark. Decoration to a screen reader.
+export component FunKey inherits Rectangle {
+    width: name.preferred-width + 40px;
+    height: 78px;
+
+    // Not on the component itself: Slint leaves a rotation there out.
+    Rectangle {
+        transform-rotation: -5deg;
+        Rectangle {
+            y: 7px;
+            border-radius: 19px;
+            background: #191822;
+            drop-shadow-offset-y: 11px;
+            drop-shadow-blur: 26px;
+            drop-shadow-color: #14053080;
+        }
+        Rectangle {
+            y: 3px;
+            border-radius: 19px;
+            background: #23222f;
+        }
+        Rectangle {
+            border-radius: 19px;
+            border-width: 1px;
+            border-color: #ffffff2e;
+            background: @linear-gradient(165deg, #41414f, #2b2b38);
+            inner-shadow-offset-y: 1.5px;
+            inner-shadow-blur: 2px;
+            inner-shadow-color: #ffffff30;
+            name := BrandText {
+                y: (parent.height - self.height) / 2 - 2px;
+                text: "Fun";
+                font-size: 46px;
+                letter-spacing: -1.4px;
+                color: @linear-gradient(105deg, #ff9f6b, #ff6fae 35%, #c07bff 65%, #77b7ff);
+            }
+        }
+        Image {
+            accessible-role: none;
+            x: root.width - 8px;
+            y: -24px;
+            width: 40px;
+            height: 40px;
+            source: @image-url("../../kit/art/rays.svg");
+        }
+    }
+}

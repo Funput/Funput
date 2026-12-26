@@ -3,8 +3,8 @@
 
 use funput_desktop::Mods;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    VIRTUAL_KEY, VK_CONTROL, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_OEM_3,
-    VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE,
+    VIRTUAL_KEY, VK_CONTROL, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_RCONTROL,
+    VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT,
 };
 
 use funput_config::{FlipHotkey, Hotkey, KeyCombo};
@@ -63,12 +63,9 @@ pub fn mods_with(vk: VIRTUAL_KEY, mods: Mods, down: bool) -> Mods {
 /// match their exact modifier set, so nearby combos (e.g. Ctrl+Shift+Space)
 /// still reach the focused app.
 pub fn is_toggle(vk: VIRTUAL_KEY, mods: Mods, hotkey: Hotkey) -> bool {
-    let vk = normalize_vk(vk);
+    let ctrl = mods.ctrl && !mods.alt && !mods.win && !mods.shift;
     match hotkey {
-        Hotkey::CtrlBacktick => {
-            mods.ctrl && !mods.alt && !mods.win && !mods.shift && vk == VK_OEM_3
-        }
-        Hotkey::CtrlSpace => mods.ctrl && !mods.alt && !mods.win && !mods.shift && vk == VK_SPACE,
+        Hotkey::CtrlBacktick | Hotkey::CtrlSpace => ctrl && vk.0 == hotkey.vk(),
         // Modifier-only: never on keydown, or Alt+Shift+Tab would toggle before
         // Tab ever arrived. Resolved by `preset_mods` + the release watcher.
         Hotkey::AltShift => false,
@@ -86,15 +83,12 @@ pub fn matches_combo(vk: VIRTUAL_KEY, mods: Mods, combo: &KeyCombo) -> bool {
         && mods.win == combo.win
 }
 
-/// Whether this keydown matches the configured flip hotkey. Letter virtual-keys are
-/// their ASCII uppercase codes (`Z` = 0x5A, `X` = 0x58).
+/// Whether this keydown matches the configured flip hotkey.
 pub fn is_flip(vk: VIRTUAL_KEY, mods: Mods, hotkey: FlipHotkey) -> bool {
-    let vk = normalize_vk(vk);
     let ctrl_shift = mods.ctrl && mods.shift && !mods.alt && !mods.win;
     match hotkey {
         FlipHotkey::Off => false,
-        FlipHotkey::CtrlShiftZ => ctrl_shift && vk.0 == 0x5A,
-        FlipHotkey::CtrlShiftX => ctrl_shift && vk.0 == 0x58,
+        FlipHotkey::CtrlShiftZ | FlipHotkey::CtrlShiftX => ctrl_shift && vk.0 == hotkey.vk(),
     }
 }
 

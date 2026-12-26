@@ -2,7 +2,8 @@
 
 use slint::{ModelRc, SharedString, VecModel};
 
-use funput_config::{FlipHotkey, Hotkey, KeyCombo, Method};
+use crate::TypingMethod;
+use funput_config::Method;
 
 /// The typing methods in the order the sliders show them.
 pub(super) const METHODS: [Method; 3] = [Method::Telex, Method::TelexAdvanced, Method::Vni];
@@ -18,8 +19,16 @@ pub(super) fn method_index(method: Method) -> i32 {
     METHODS.iter().position(|m| *m == method).unwrap_or(0) as i32
 }
 
+pub(super) fn typing_method(method: Method) -> TypingMethod {
+    match method {
+        Method::Telex => TypingMethod::Telex,
+        Method::TelexAdvanced => TypingMethod::TelexPlus,
+        Method::Vni => TypingMethod::Vni,
+    }
+}
+
 /// A new method does not compile until it is named here; it belongs in [`METHODS`] too.
-fn method_name(method: Method) -> &'static str {
+pub(super) fn method_name(method: Method) -> &'static str {
     match method {
         Method::Telex => "Telex",
         Method::TelexAdvanced => "Telex+",
@@ -27,20 +36,13 @@ fn method_name(method: Method) -> &'static str {
     }
 }
 
-pub(super) fn caps(hotkey: Hotkey) -> ModelRc<SharedString> {
-    keycaps(hotkey.caps())
+/// What is typed, a cap for each letter as the keyboard shows it.
+pub(super) fn letter_caps(typed: &str) -> ModelRc<SharedString> {
+    let caps: Vec<String> = typed.to_uppercase().chars().map(String::from).collect();
+    keycaps(&caps)
 }
 
-pub(super) fn flip_caps(hotkey: FlipHotkey) -> ModelRc<SharedString> {
-    keycaps(hotkey.caps())
-}
-
-pub(super) fn combo_caps(combo: &KeyCombo) -> ModelRc<SharedString> {
-    let rows: Vec<SharedString> = combo.caps().iter().map(|c| c.as_str().into()).collect();
-    ModelRc::new(VecModel::from(rows))
-}
-
-fn keycaps(caps: &[&'static str]) -> ModelRc<SharedString> {
-    let rows: Vec<SharedString> = caps.iter().map(|c| (*c).into()).collect();
-    ModelRc::new(VecModel::from(rows))
+/// A key combination, a cap for each key.
+pub(super) fn keycaps(caps: &[String]) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from_iter(caps.iter().map(SharedString::from)))
 }

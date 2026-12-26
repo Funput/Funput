@@ -1,0 +1,52 @@
+// "Chuyển mã": text from before Unicode, made readable.
+
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { BrandText } from "../../../kit/text.slint";
+import { Card } from "../../../kit/page/card.slint";
+import { PushKey } from "../../../kit/buttons/push.slint";
+import { Becomes } from "../../../kit/parts/becomes.slint";
+import { DataActions } from "../../files.slint";
+
+export component ConvertCard inherits Card {
+    title: "Chuyển mã";
+    tint: QuickTint.warm;
+
+    VerticalLayout {
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 8px;
+                Rectangle {
+                    width: old.preferred-width;
+                    height: new.preferred-height;
+                    old := Text {
+                        accessible-role: none;
+                        // On the same baseline as what it becomes, in another font; text starts
+                        // on whole pixels.
+                        y: round((new.font-metrics.ascent - self.font-metrics.ascent) / 1px) * 1px;
+                        // "Tiếng Việt" in TCVN3, as a Unicode font shows it.
+                        text: "TiÕng ViÖt";
+                        font-size: 17px;
+                        font-weight: 600;
+                        color: Look.muted;
+                    }
+                }
+                Becomes {
+                    ink: Look.line(root.tint);
+                }
+                new := BrandText {
+                    text: "Tiếng Việt";
+                    font-size: 18px;
+                    color: Look.tint-ink(root.tint);
+                }
+            }
+        }
+        PushKey {
+            label: "Mở bảng chuyển mã";
+            clicked => { DataActions.open-convert(); }
+        }
+    }
+}

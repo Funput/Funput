@@ -6,7 +6,7 @@
 //! the background process and the Settings window until they have both exited.
 //!
 //! Builds before this one used the `self-replace` crate, whose helper process
-//! waited for the Settings window alone and then tried a single delete — which
+//! waited for the Settings window alone and then tried a single delete, which
 //! failed whenever the background process was still running from the same file.
 //! What it left (`.Funput.<random>.__relocated__.exe` and its helper) sits next to
 //! the executable, or in `%TEMP%` when both are on one drive, and is swept here

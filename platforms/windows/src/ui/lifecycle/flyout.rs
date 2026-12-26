@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use tray_icon::Rect;
 
 use super::child::{
-    UI_PROCESS, UiKind, launch_settings_tab, now_ms, spawn_child, terminate_children,
+    UI_PROCESS, UiKind, launch_settings_page, now_ms, spawn_child, terminate_children,
 };
 use super::control_center;
 use crate::background::tray;
@@ -71,7 +71,7 @@ pub(crate) fn reap_ui_child() {
         LAST_CC_DISMISS_MS.store(now_ms(), Ordering::SeqCst);
         return;
     }
-    if let Some(tab) = control_center::exit_tab(code) {
-        launch_settings_tab(tab, false);
+    if let Some(page) = control_center::exit_page(code) {
+        launch_settings_page(page, false);
     }
 }

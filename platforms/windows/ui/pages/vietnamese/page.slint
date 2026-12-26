@@ -1,0 +1,57 @@
+// Settings → "Tiếng Việt": where a syllable carries its tone, and what else the keys may
+// write.
+
+import { KeySlider } from "../../kit/keys/slider.slint";
+import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
+import { Scene, Sky } from "../../kit/page/scene.slint";
+import { Typing, TypingMethod } from "../typing.slint";
+import { BracketsCard } from "brackets.slint";
+import { CapitalsCard } from "capitals.slint";
+import { OnsetsCard } from "onsets.slint";
+import { Vietnamese } from "state.slint";
+
+export component VietnamesePage inherits PageFrame {
+    // The bracket keys have a card only where they can be vowels.
+    private property <bool> three: Typing.method == TypingMethod.telex-plus;
+    private property <length> title-size: root.three ? 15px : 16.5px;
+
+    Lead {
+        height: root.lead-h;
+        LeadText {
+            title: "Kiểu đặt dấu";
+            KeySlider {
+                height: 86px;
+                radius: 22px;
+                inset: 6px;
+                font-size: 17px;
+                detail-size: 13px;
+                label: "Kiểu đặt dấu";
+                options: ["Truyền thống", "Hiện đại"];
+                details: [Vietnamese.tones[0].pair, Vietnamese.tones[1].pair];
+                current: Vietnamese.modern-tones ? 1 : 0;
+                picked(i) => { Vietnamese.set-modern-tones(i == 1); }
+            }
+        }
+        Scene {
+            picture-h: root.picture-h;
+            sky: Sky.blue;
+            word: Vietnamese.tones[Vietnamese.modern-tones ? 1 : 0].word;
+            after: "Bình";
+            method: Typing.name;
+            keys: Typing.method == TypingMethod.vni ? Vietnamese.tone-keys-vni : Vietnamese.tone-keys;
+        }
+    }
+    CardRow {
+        height: root.cards-h;
+        OnsetsCard {
+            title-size: root.title-size;
+            narrow: root.three;
+        }
+        if root.three: BracketsCard {
+            title-size: root.title-size;
+        }
+        CapitalsCard {
+            title-size: root.title-size;
+        }
+    }
+}

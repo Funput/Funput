@@ -3,7 +3,7 @@
 //! `funput_desktop::ShellState`, which owns the actual rules. The gõ tắt table and
 //! its switches live in [`shortcuts`].
 
-use funput_config::{ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Settings};
+use funput_config::{EnglishLevel, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Settings};
 use funput_core::{InputMethod, ToneStyle as CoreToneStyle};
 
 use super::with;
@@ -45,9 +45,6 @@ pub fn hook_active() -> bool {
 pub fn method() -> InputMethod {
     with(|s| s.method())
 }
-pub fn tone_style() -> CoreToneStyle {
-    with(|s| s.tone_style())
-}
 pub fn toggle_hotkey() -> Hotkey {
     with(|s| s.toggle_hotkey())
 }
@@ -66,13 +63,14 @@ pub fn flip_combo() -> Option<KeyCombo> {
 pub fn reload_settings() -> bool {
     with(|s| s.reload_settings())
 }
-/// Pick up the hook process's VI/EN state and app pins — for a caller that takes a
-/// [`snapshot`] to edit and hands it back through [`replace_settings`].
+/// Pick up the hook process's VI/EN state and app pins, to show them.
 pub fn refresh_hook_state() {
     with(|s| s.refresh_hook_state());
 }
-pub fn replace_settings(new: Settings) {
-    with(|s| s.replace_settings(new));
+/// Change many settings in one step. `f` runs under the lock, so it reads no file and
+/// calls nothing else here.
+pub fn edit<R>(f: impl FnOnce(&mut Settings) -> R) -> R {
+    write(|s| s.edit_settings(f))
 }
 pub fn set_enabled(on: bool) {
     write(|s| s.set_enabled(on));
@@ -86,11 +84,11 @@ pub fn set_tone_style(style: CoreToneStyle) {
 pub fn set_smart_restore(on: bool) {
     write(|s| s.set_smart_restore(on));
 }
-pub fn set_eager_restore(on: bool) {
-    write(|s| s.set_eager_restore(on));
-}
 pub fn set_spell_check(on: bool) {
     write(|s| s.set_spell_check(on));
+}
+pub fn set_english_level(level: EnglishLevel) {
+    write(|s| s.set_english_level(level));
 }
 pub fn set_auto_capitalize(on: bool) {
     write(|s| s.set_auto_capitalize(on));

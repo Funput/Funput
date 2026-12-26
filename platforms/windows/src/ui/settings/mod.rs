@@ -7,12 +7,13 @@ mod shortcuts;
 
 use std::cell::RefCell;
 
+use slint::winit_030::{EventResult, WinitWindowAccessor};
 use slint::{CloseRequestResponse, ComponentHandle, Weak};
 
 use crate::shared::commands;
 use crate::shared::packaged;
-use crate::ui::{common, system_accent};
-use crate::{Look, SettingsWindow, Theme};
+use crate::ui::{common, recorder};
+use crate::{English, Look, Page, SettingsWindow};
 
 use populate::populate;
 
@@ -20,16 +21,15 @@ thread_local! {
     static WINDOW: RefCell<Option<Weak<SettingsWindow>>> = const { RefCell::new(None) };
 }
 
-pub(super) fn open() {
+pub(super) fn open(page: Page) {
     if let Some(window) = current() {
-        system_accent::apply(&window.global::<Theme>());
         populate(&window);
+        window.set_active(page);
         let _ = window.show();
         return;
     }
 
     let window = SettingsWindow::new().expect("create settings window");
-    system_accent::apply(&window.global::<Theme>());
     window.global::<Look>().set_motion(common::look::motion());
     populate(&window);
     callbacks::wire(&window);
@@ -43,22 +43,25 @@ pub(super) fn open() {
     let _ = window.show();
     common::look::tint_caption(&window);
     common::center_on_open(&window);
-    common::set_icon_per_monitor(&window);
+    common::set_icon(&window);
+    watch(&window);
     WINDOW.with(|cell| *cell.borrow_mut() = Some(window.as_weak()));
-    if let Ok(tab) = std::env::var("FUNPUT_SETTINGS_ACTIVE")
-        && !tab.is_empty()
-    {
-        window.set_active(remap_tab(&tab).into());
-    }
+    window.set_active(page);
 }
 
-/// Map legacy tab ids so tray/CC deep-links from older builds still land.
-fn remap_tab(tab: &str) -> &str {
-    match tab {
-        "input" | "smart" => "typing",
-        "general" | "apps" => "overview",
-        other => other,
-    }
+/// The window's one filter for what Windows sends it.
+fn watch(window: &SettingsWindow) {
+    let weak = window.as_weak();
+    window.window().on_winit_window_event(move |native, event| {
+        common::follow_monitor(native, event);
+        if weak
+            .upgrade()
+            .is_some_and(|w| w.global::<English>().get_recording())
+        {
+            recorder::tell_unheard(native, event);
+        }
+        EventResult::Propagate
+    });
 }
 
 /// Keep the EN/VI slider on the hook's state while the window is open; see
@@ -71,18 +74,24 @@ fn current() -> Option<SettingsWindow> {
     WINDOW.with(|cell| cell.borrow().as_ref().and_then(Weak::upgrade))
 }
 
-/// Reflect an asynchronous updater step if Settings is still open.
-pub(crate) fn set_update_state(state: &str, version: &str, message: &str) {
+/// Say something inside the window. `danger` is for a failure the user has to read, not a
+/// summary they can wave away.
+fn notice(window: &SettingsWindow, title: &str, body: &str, danger: bool) {
+    window.set_notice_title(title.into());
+    window.set_notice_body(body.into());
+    window.set_notice_danger(danger);
+    window.set_notice_open(true);
+}
+
+/// Show where the updater is, if Settings is still open.
+pub(crate) fn set_update_state(step: commands::UpdateStep) {
     if let Some(window) = current() {
-        populate::show_update(&window, state, version, message);
+        callbacks::show_update(&window, step);
     }
 }
 
 pub(super) fn open_and_check_updates() {
-    open();
-    if let Some(window) = current() {
-        window.set_active("about".into());
-    }
+    open(Page::Funput);
     if !packaged::is_packaged() {
         commands::check_for_updates();
     }

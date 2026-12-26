@@ -1,0 +1,80 @@
+// "Giữ nguyên từ": a word stays as it is when Ctrl is pressed halfway through it.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Card } from "../../kit/page/card.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Well } from "../../kit/parts/well.slint";
+import { EnglishSamples } from "state.slint";
+
+component LetterKey inherits ArtKey {
+    // Five in a row are as many as the narrowest card takes at the smaller size.
+    in property <bool> narrow;
+    width: root.narrow ? 34px : 40px;
+    height: 40px;
+    radius: 12px;
+}
+
+export component SealCard inherits Card {
+    in property <EnglishSamples> samples;
+    private property <string> word: root.on ? root.samples.kept : root.samples.unkept;
+    private property <bool> narrow: root.samples.head.length + root.samples.tail.length > 2;
+
+    title: "Giữ nguyên từ";
+    tint: QuickTint.cool;
+    switchable: true;
+
+    VerticalLayout {
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 7px;
+                for key in root.samples.head: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
+                LetterKey {
+                    width: 56px;
+                    text: "Ctrl";
+                    tint: root.tint;
+                    lit: root.on;
+                    dim: true;
+                }
+                for key in root.samples.tail: LetterKey {
+                    text: key;
+                    narrow: root.narrow;
+                }
+            }
+        }
+        Well {
+            height: 48px;
+            radius: 15px;
+            accessible-role: image;
+            accessible-label: "Nhấn Ctrl khi gõ dở, " + root.word;
+
+            typed := BrandText {
+                x: 12px;
+                text: root.word;
+                font-size: 16px;
+                color: root.on ? Look.tint-ink(root.tint) : Look.ink;
+            }
+            Rectangle {
+                x: typed.x + typed.width + 3px;
+                width: 2px;
+                height: 19px;
+                background: Look.line(root.tint);
+            }
+            Text {
+                accessible-role: none;
+                x: parent.width - self.width - 12px;
+                text: "Nhấn Ctrl khi gõ dở";
+                font-size: 12.5px;
+                font-weight: 600;
+                color: Look.muted;
+            }
+        }
+    }
+}

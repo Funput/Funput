@@ -1,0 +1,82 @@
+// Settings → "Anh - Việt": what becomes of an English word at the top; the shortcut that
+// changes language and the two that work on the word being typed under it.
+
+import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
+import { Scene, Sky } from "../../kit/page/scene.slint";
+import { QuickTint } from "../../kit/look.slint";
+import { Typing, TypingMethod } from "../typing.slint";
+import { HotkeyCard } from "hotkey/card.slint";
+import { LevelPicker } from "levels.slint";
+import { SealCard } from "seal.slint";
+import { English, EnglishSamples, HotkeyKind } from "state.slint";
+
+export component EnglishPage inherits PageFrame {
+    // Whether the third level mends the example, once the space bar ends it.
+    private property <bool> mended: root.samples.words[2] == root.samples.words[3];
+    // Whether the spelling check has seen to it that there is nothing to mend.
+    private property <bool> spared: English.level == 2 && English.spell-check;
+    private property <EnglishSamples> samples: Typing.method == TypingMethod.vni ? English.vni
+        : Typing.method == TypingMethod.telex-plus ? English.telex-plus
+        : English.telex;
+
+    Lead {
+        height: root.lead-h;
+        LeadText {
+            title: "Từ tiếng Anh";
+            detail: levels.detail;
+            Rectangle {
+                height: levels.height;
+                // The first key, not the edge of its place, lines up with the title.
+                levels := LevelPicker {
+                    x: -20px;
+                    width: parent.width + 34px;
+                    current: English.level;
+                    word: root.samples.words[3];
+                    accented: root.samples.words[0];
+                    mended: root.mended;
+                    spared: root.spared;
+                    picked(i) => { English.set-level(i); }
+                }
+            }
+        }
+        Scene {
+            picture-h: root.picture-h;
+            sky: Sky.pink;
+            before: root.samples.before;
+            word: root.samples.words[root.spared ? 3 : English.level];
+            method: Typing.name;
+            keys: root.samples.keys;
+            space: root.mended && English.level == 2;
+        }
+    }
+    CardRow {
+        height: root.cards-h;
+        HotkeyCard {
+            title: "Phím chuyển Anh - Việt";
+            tint: QuickTint.violet;
+            from: "EN";
+            to: "VI";
+            pick: English.toggle;
+            scale: root.scale;
+            picked(i) => { English.pick-hotkey(HotkeyKind.toggle, i); }
+            recorded(press) => { English.record-hotkey(HotkeyKind.toggle, press) }
+        }
+        HotkeyCard {
+            title: "Lật từ vừa gõ";
+            tint: QuickTint.warm;
+            switchable: true;
+            from: root.samples.accented;
+            to: root.samples.flipped;
+            pick: English.flip;
+            scale: root.scale;
+            switched(on) => { English.set-flip(on); }
+            picked(i) => { English.pick-hotkey(HotkeyKind.flip, i); }
+            recorded(press) => { English.record-hotkey(HotkeyKind.flip, press) }
+        }
+        SealCard {
+            samples: root.samples;
+            on: English.ctrl-keeps-word;
+            switched(on) => { English.set-ctrl-keeps-word(on); }
+        }
+    }
+}

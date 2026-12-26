@@ -1,7 +1,7 @@
 //! Turn a key event recorded in the Settings window into a [`KeyCombo`].
 //!
-//! The recorder popup captures plain Slint key events (no global hook): the
-//! pressed key arrives as text — a printable char or one of the function-key
+//! The page captures plain Slint key events (no global hook) into a [`KeyPress`]: the
+//! key arrives as text, a printable char or one of the function-key
 //! code points in [`slint::platform::Key`]. A printable char is mapped through
 //! `VkKeyScanExW` on the user's *current* keyboard layout, so the stored VK is
 //! exactly what the low-level hook will see for that physical key. This is
@@ -12,73 +12,47 @@
 //! Vietnamese IMEs use for the VI/EN toggle. Those carry no VK and the hook
 //! matches them on release; see [`crate::background::hotkey`].
 
+use crate::KeyPress;
 use funput_config::{KeyCombo, NO_KEY};
 
 mod keys;
 
 use keys::map_key;
+pub use keys::tell_unheard;
 
-/// A successfully recorded combo, plus whether it collides with a well-known
-/// Windows system shortcut (the UI shows a warning but does not block — the
-/// maintainer's call: warn, never fight the OS silently).
-pub struct Recorded {
-    pub combo: KeyCombo,
-    pub system_conflict: bool,
-}
-
-/// Validate + map one recording. An empty `text` means the user released a bare
-/// modifier gesture; otherwise it is the main key they pressed. `None` = not
-/// recordable, and the recorder shows its hint instead.
-pub fn record(text: &str, ctrl: bool, alt: bool, shift: bool, win: bool) -> Option<Recorded> {
-    let combo = if text.is_empty() {
-        modifier_only(ctrl, alt, shift, win)?
-    } else {
-        with_main_key(text, ctrl, alt, shift, win)?
+/// Validate + map one recording. Without a key it is a bare modifier gesture the user
+/// let go of. `None` = not recordable, and the recorder shows its hint instead.
+pub fn record(press: &KeyPress) -> Option<KeyCombo> {
+    let (vk, label) = match press.key.chars().next() {
+        None => modifiers_alone(press)?,
+        Some(key) => main_key(key, press)?,
     };
-    let system_conflict = system_conflict(&combo);
-    Some(Recorded {
-        combo,
-        system_conflict,
+    Some(KeyCombo {
+        vk,
+        ctrl: press.ctrl,
+        alt: press.alt,
+        shift: press.shift,
+        win: press.win,
+        label,
     })
 }
 
 /// A hotkey of nothing but modifiers (Ctrl+Shift, Alt+Shift…). At least two are
 /// required: a lone modifier is pressed constantly during ordinary typing.
-fn modifier_only(ctrl: bool, alt: bool, shift: bool, win: bool) -> Option<KeyCombo> {
-    if [ctrl, alt, shift, win].iter().filter(|held| **held).count() < 2 {
-        return None;
-    }
-    Some(KeyCombo {
-        vk: NO_KEY,
-        ctrl,
-        alt,
-        shift,
-        win,
-        label: String::new(),
-    })
+fn modifiers_alone(press: &KeyPress) -> Option<(u16, String)> {
+    let held = [press.ctrl, press.alt, press.shift, press.win];
+    (held.into_iter().filter(|held| *held).count() >= 2).then(|| (NO_KEY, String::new()))
 }
 
-/// A main key plus modifiers. Needs Ctrl/Alt/Win — Shift alone is normal typing
-/// (same rule as the macOS recorder) — and a key with a VK on this layout.
-fn with_main_key(text: &str, ctrl: bool, alt: bool, shift: bool, win: bool) -> Option<KeyCombo> {
-    if !(ctrl || alt || win) {
-        return None;
-    }
-    let (vk, label) = map_key(text.chars().next()?)?;
-    Some(KeyCombo {
-        vk,
-        ctrl,
-        alt,
-        shift,
-        win,
-        label,
-    })
+/// A main key plus modifiers. Needs Ctrl/Alt/Win, as Shift alone is normal typing
+/// (same rule as the macOS recorder), and a key with a VK on this layout.
+fn main_key(key: char, press: &KeyPress) -> Option<(u16, String)> {
+    (press.ctrl || press.alt || press.win).then(|| map_key(key))?
 }
 
 /// Combos Windows itself acts on. Recording them still works, but the OS will
 /// fight the hotkey (layout switcher, window menu, task switcher), so the UI
-/// shows a warning — here at record time, and in `populate()` when Settings
-/// reopens with a conflicting combo persisted.
+/// says so beside the keys, for as long as they are in use.
 pub fn system_conflict(c: &KeyCombo) -> bool {
     // Win+<anything> is OS-reserved almost without exception (Win+Space is the
     // layout switcher — the exact conflict this feature exists to avoid).
@@ -93,35 +67,47 @@ pub fn system_conflict(c: &KeyCombo) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
+
+    /// `key`, empty for none, with the modifiers named in `held`.
+    pub fn press(held: &str, key: &str) -> KeyPress {
+        let holds = |name| held.split(' ').any(|modifier| modifier == name);
+        KeyPress {
+            key: key.into(),
+            ctrl: holds("ctrl"),
+            alt: holds("alt"),
+            shift: holds("shift"),
+            win: holds("win"),
+        }
+    }
 
     #[test]
     fn rejects_shift_only_but_accepts_a_real_modifier() {
-        assert!(record("V", false, false, true, false).is_none());
-        let recorded = record(" ", true, false, true, false).unwrap();
-        assert_eq!(recorded.combo.vk, 0x20);
-        assert!(recorded.combo.ctrl);
-        assert!(recorded.combo.shift);
-        assert_eq!(recorded.combo.label, "Space");
+        assert!(record(&press("shift", "V")).is_none());
+        let recorded = record(&press("ctrl shift", " ")).unwrap();
+        assert_eq!(recorded.vk, 0x20);
+        assert!(recorded.ctrl);
+        assert!(recorded.shift);
+        assert_eq!(recorded.label, "Space");
     }
 
     #[test]
     fn records_a_bare_modifier_pair_but_not_a_lone_modifier() {
-        let ctrl_shift = record("", true, false, true, false).unwrap();
-        assert!(ctrl_shift.combo.is_modifier_only());
-        assert_eq!(ctrl_shift.combo.caps(), ["Ctrl", "Shift"]);
+        let ctrl_shift = record(&press("ctrl shift", "")).unwrap();
+        assert!(ctrl_shift.is_modifier_only());
+        assert_eq!(ctrl_shift.caps(), ["Ctrl", "Shift"]);
         // One modifier is held constantly while typing — never a hotkey.
-        assert!(record("", true, false, false, false).is_none());
-        assert!(record("", false, false, true, false).is_none());
+        assert!(record(&press("ctrl", "")).is_none());
+        assert!(record(&press("shift", "")).is_none());
     }
 
     #[test]
     fn flags_system_shortcuts_without_blocking_them() {
-        let win_space = record(" ", false, false, false, true).unwrap();
-        assert!(win_space.system_conflict);
+        let win_space = record(&press("win", " ")).unwrap();
+        assert!(system_conflict(&win_space));
 
-        let ctrl_space = record(" ", true, false, false, false).unwrap();
-        assert!(!ctrl_space.system_conflict);
+        let ctrl_space = record(&press("ctrl", " ")).unwrap();
+        assert!(!system_conflict(&ctrl_space));
     }
 }

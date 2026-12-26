@@ -1,0 +1,54 @@
+// A single key, larger than those in a combination: part of a button, or of a picture. It
+// carries a letter, a word or a line drawing, and is full of light when lit.
+
+import { Look, QuickTint } from "../look.slint";
+import { Icon } from "../picture.slint";
+import { BrandText } from "../text.slint";
+import { KeyGlow, Keycap } from "../keys/keycap.slint";
+
+/// Says nothing to a screen reader: whoever places it knows what it is.
+export component ArtKey inherits Rectangle {
+    in property <string> text;
+    // Shown in place of `text`…
+    in property <image> icon;
+    in property <length> icon-width: 24px;
+    in property <length> font-size: 16px;
+    // …on a key that is this tint while it is lit.
+    in property <QuickTint> tint;
+    in property <bool> lit;
+    // A key that does nothing at the moment.
+    in property <bool> dim;
+    // What it carries is drawn in, unless it is lit.
+    in property <color> ink: root.dim ? Look.muted : Look.ink;
+    // How far the drawing is turned.
+    in property <angle> turn;
+    in property <bool> pressed;
+    in property <length> radius: 13px;
+    in property <length> rise: 2px;
+    private property <color> shown-ink: root.lit ? Look.on-tint : root.ink;
+
+    if root.lit: KeyGlow {
+        y: root.height * 0.2;
+        width: root.width + 8px;
+        height: root.height;
+        light: Look.halo(root.tint);
+    }
+    Keycap {
+        radius: root.radius;
+        rise: root.rise;
+        pressed: root.pressed;
+        face: root.lit ? Look.tint(root.tint) : Look.face;
+        edge: root.lit ? Look.lit-edge : Look.edge;
+        if root.icon.width > 0: Icon {
+            size: root.icon-width;
+            source: root.icon;
+            ink: root.shown-ink;
+            transform-rotation: root.turn;
+        }
+        if root.icon.width == 0: BrandText {
+            text: root.text;
+            font-size: root.font-size;
+            color: root.shown-ink;
+        }
+    }
+}

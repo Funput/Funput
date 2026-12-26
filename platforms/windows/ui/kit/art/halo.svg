@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <!-- A pool of light. An alpha mask: parts/halo.slint gives it its colour. -->
+  <defs><radialGradient id="l"><stop/><stop offset=".3" stop-opacity=".82"/><stop offset=".6" stop-opacity=".32"/><stop offset=".82" stop-opacity=".07"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="80" cy="50" rx="80" ry="50" fill="url(#l)"/>
+</svg>

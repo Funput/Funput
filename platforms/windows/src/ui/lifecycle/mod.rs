@@ -2,6 +2,7 @@
 
 mod child;
 mod flyout;
+mod page;
 mod process;
 
 use windows::Win32::Foundation::CloseHandle;
@@ -41,7 +42,7 @@ pub(crate) fn run_settings(check_update: bool) {
     if check_update {
         settings::open_and_check_updates();
     } else {
-        settings::open();
+        settings::open(page::asked_for());
     }
     // Held across the loop: dropping it stops the timer once the window closes.
     let _vi_en = settings::follow_vi_en();

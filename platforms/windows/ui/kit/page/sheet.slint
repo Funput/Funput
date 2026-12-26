@@ -1,0 +1,104 @@
+// A panel over the whole window, for something to be read before going on.
+
+import { ScrollView } from "std-widgets.slint";
+import { Look } from "../look.slint";
+import { BrandText } from "../text.slint";
+import { PushKey } from "../buttons/push.slint";
+
+/// Dims the window under it, and closes on Esc, Enter, its button or a press beside it.
+/// The caller puts it last in the window and shows it with an `if`. Its children go
+/// between the title and the button, one under another. In a window too low for them,
+/// those that can shrink do; what still does not fit scrolls, by wheel and by keys.
+export component Sheet inherits Rectangle {
+    in property <string> title;
+    in property <color> title-color: Look.ink;
+    in property <length> panel-width: 400px;
+    callback closed();
+
+    // The scroll bar runs in the panel's right padding, clear of the text.
+    private property <length> bar-w: 14px;
+
+    background: Look.scrim;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    TouchArea {
+        clicked => { root.closed(); }
+        scroll-event(_) => { accept }
+    }
+    // Takes the focus as it appears: nothing the user aimed at would hand it over.
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape || event.text == Key.Return {
+                root.closed();
+                return accept;
+            }
+            let page = view.visible-height - 40px;
+            view.scroll(event.text == Key.DownArrow ? 40px
+                : event.text == Key.UpArrow ? -40px
+                : event.text == Key.PageDown || event.text == Key.Space ? page
+                : event.text == Key.PageUp ? -page
+                : event.text == Key.Home ? -view.viewport-height
+                : event.text == Key.End ? view.viewport-height
+                : 0px);
+            // Tab included: the page under it is not to be reached.
+            accept
+        }
+    }
+    Rectangle {
+        width: min(root.panel-width, root.width - 48px);
+        height: min(panel.preferred-height, root.height - 48px);
+        border-radius: 22px;
+        border-width: 1px;
+        border-color: Look.edge;
+        background: Look.sheet;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: Look.drop;
+
+        // Keeps a press on the panel from closing it.
+        TouchArea { }
+        panel := VerticalLayout {
+            padding: 22px;
+            padding-right: 22px - root.bar-w;
+            spacing: 14px;
+            HorizontalLayout {
+                padding-right: root.bar-w;
+                BrandText {
+                    text: root.title;
+                    wrap: word-wrap;
+                    font-size: 18px;
+                    color: root.title-color;
+                }
+            }
+            view := ScrollView {
+                function scroll(by: length) {
+                    self.viewport-y = clamp(self.viewport-y - by, min(0px, self.visible-height - self.viewport-height), 0px);
+                }
+                min-height: min(content.min-height, 60px);
+                preferred-height: content.preferred-height;
+                viewport-width: self.visible-width;
+                viewport-height: content.height;
+                content := VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: view.visible-width - root.bar-w;
+                    height: max(self.min-height, view.visible-height);
+                    spacing: 14px;
+                    @children
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                padding-right: root.bar-w;
+                PushKey {
+                    width: 96px;
+                    height: 42px;
+                    label: "Đóng";
+                    clicked => { root.closed(); }
+                }
+            }
+        }
+    }
+}

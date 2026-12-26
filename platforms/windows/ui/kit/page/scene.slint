@@ -1,0 +1,139 @@
+// The picture beside the main setting of a page: words being typed over the bay of
+// funput.app, and the keys that type them.
+
+import { Look, QuickTint } from "../look.slint";
+import { BrandText } from "../text.slint";
+import { Picture } from "../picture.slint";
+import { KeyBar } from "key_bar.slint";
+import { Halo } from "../parts/halo.slint";
+
+export enum Sky { blue, pink, violet }
+
+/// Part of the text over the bay.
+component Words inherits Rectangle {
+    in property <string> text;
+    // The word being typed.
+    in property <bool> underlined;
+    in property <bool> caret;
+
+    width: letters.preferred-width + (root.caret ? 7px : 0px);
+
+    letters := BrandText {
+        x: 0px;
+        text: root.text;
+        font-size: 37px;
+        letter-spacing: -1px;
+        color: white;
+    }
+    if root.underlined: Rectangle {
+        x: 0px;
+        y: parent.height;
+        width: letters.width;
+        height: 2px;
+        background: #ffffffb0;
+    }
+    if root.caret: Rectangle {
+        x: parent.width - 2px;
+        width: 2px;
+        height: 38px;
+        background: white;
+    }
+}
+
+/// Decoration to a screen reader, except for what it shows being typed.
+export component Scene inherits VerticalLayout {
+    in property <Sky> sky;
+    // What the text reads: words, the one being typed, and the rest. Either side of it
+    // may be empty.
+    in property <string> before;
+    in property <string> word;
+    in property <string> after;
+    in property <string> method;
+    in property <[string]> keys;
+    // The space bar, pressed after them.
+    in property <bool> space;
+    in property <length> picture-h;
+
+    alignment: center;
+
+    picture := Rectangle {
+        width: root.picture-h * 1.6;
+        height: root.picture-h + 24px;
+        accessible-role: image;
+        accessible-label: root.word == "" ? "Funput"
+            : (root.before == "" ? "" : root.before + " ") + root.word + (root.after == "" ? "" : " " + root.after);
+
+        Halo {
+            x: -0.35 * parent.width;
+            // Not past the top of the page, 14px over this row, which would cut it.
+            y: max(-0.4 * parent.height, -14px - (root.height - picture.height) / 2);
+            width: parent.width * 1.1;
+            height: parent.height * 1.2;
+            light: Look.halo(QuickTint.warm);
+        }
+        Halo {
+            x: 0.25 * parent.width;
+            y: 0.15 * parent.height;
+            width: parent.width * 1.1;
+            height: parent.height * 1.2;
+            light: Look.halo(root.sky == Sky.blue ? QuickTint.cool : QuickTint.violet);
+        }
+        Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Look.drop;
+            background: Look.base;
+        }
+        bay := Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            clip: true;
+            // The drawing is 3 by 2 and stands on the lower edge; the sky is cut.
+            Picture {
+                y: parent.height - self.height;
+                width: parent.width;
+                height: self.width * 2 / 3;
+                source: root.sky == Sky.blue ? @image-url("../art/bay-blue.svg")
+                    : root.sky == Sky.pink ? @image-url("../art/bay-pink.svg")
+                    : @image-url("../art/bay-violet.svg");
+            }
+            if root.word != "": HorizontalLayout {
+                x: (parent.width - self.width) / 2;
+                y: parent.height * 0.17;
+                width: self.preferred-width;
+                height: 48px;
+                spacing: 10px;
+                if root.before != "": Words {
+                    text: root.before;
+                }
+                Words {
+                    text: root.word;
+                    underlined: true;
+                    caret: root.after == "";
+                }
+                if root.after != "": Words {
+                    text: root.after;
+                    caret: true;
+                }
+            }
+            @children
+        }
+        Rectangle {
+            y: 0px;
+            height: root.picture-h;
+            border-radius: 20px;
+            border-width: 1px;
+            border-color: Look.edge;
+        }
+        KeyBar {
+            y: parent.height - self.height - 4px;
+            method: root.method;
+            keys: root.keys;
+            space: root.space;
+        }
+    }
+}

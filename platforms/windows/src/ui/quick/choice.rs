@@ -50,7 +50,7 @@ impl Choice {
         if let Some(option) = choice.options.get(option) {
             (option.pick)();
         }
-        row.current = choice.current(&shell::snapshot()) as i32;
+        row.current = shell::read(|settings| choice.current(settings)) as i32;
         rows.set_row_data(index, row);
     }
 

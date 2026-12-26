@@ -1,0 +1,69 @@
+// "Anh - Việt" state, owned by Rust (src/ui/settings/callbacks/english.rs).
+
+/// What the pictures of the page show in one typing method. The tests type all of it.
+export struct EnglishSamples {
+    // A Vietnamese word, then the English one: as each level leaves it, and its keys.
+    before: string,
+    words: [string],
+    keys: [string],
+    // The word just typed, and what it flips to.
+    accented: string,
+    flipped: string,
+    // The keys before Ctrl and after it, what they come to, and without Ctrl.
+    head: [string],
+    tail: [string],
+    kept: string,
+    unkept: string,
+}
+
+/// The shortcut that changes language, and the one that flips the word just typed.
+export enum HotkeyKind { toggle, flip }
+
+/// What was pressed while recording: a key, empty for modifiers alone, and those held.
+export struct KeyPress {
+    key: string,
+    ctrl: bool,
+    alt: bool,
+    shift: bool,
+    win: bool,
+}
+
+export struct HotkeyCaps {
+    keys: [string],
+    // The same in one piece, for a screen reader.
+    name: string,
+}
+
+/// A shortcut of Funput's own, and what it can be changed to.
+export struct HotkeyPick {
+    options: [HotkeyCaps],
+    // The one in use. It keeps its place while the shortcut is off.
+    current: int,
+    on: bool,
+    // Windows uses the same keys.
+    clash: bool,
+}
+
+export global English {
+    in property <EnglishSamples> telex;
+    in property <EnglishSamples> telex-plus;
+    in property <EnglishSamples> vni;
+
+    // How far a word that is not Vietnamese is left alone: 0 not at all, 3 at once.
+    in property <int> level;
+    // The spelling check, which belongs to the second level. The tray and older configs
+    // can leave it on at the third, where it then keeps accents off as well.
+    in property <bool> spell-check;
+    in property <HotkeyPick> toggle;
+    in property <HotkeyPick> flip;
+    in property <bool> ctrl-keeps-word;
+    // While a shortcut is being recorded. The window then ends it at any press.
+    in-out property <bool> recording;
+
+    callback set-level(int);
+    callback pick-hotkey(HotkeyKind, int);
+    // False when it cannot be a shortcut.
+    callback record-hotkey(HotkeyKind, KeyPress) -> bool;
+    callback set-flip(bool);
+    callback set-ctrl-keeps-word(bool);
+}

@@ -31,6 +31,6 @@ pub mod unikey;
 mod test_support;
 
 pub use settings::{
-    ExcludedApp, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, NO_KEY, OnsetLetter,
-    Settings, Shortcut, ToneStyle,
+    EnglishLevel, ExcludedApp, ExtraOnsetLetters, FlipHotkey, Hotkey, KeyCombo, Method, NO_KEY,
+    OnsetLetter, Settings, Shortcut, ToneStyle,
 };
