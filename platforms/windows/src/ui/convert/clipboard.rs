@@ -1,10 +1,8 @@
-//! Text in and out: pasting it, copying the result, and noticing what was copied before
-//! the window opened.
+//! Text in and out: pasting it, and copying the result.
 
 use std::time::Duration;
 
 use super::{view, win32, worker};
-use crate::ConvertMode;
 
 /// A paste longer than this is not for a text field: laying it out is what takes time.
 const LONG_PASTE: usize = 20_000;
@@ -55,31 +53,6 @@ pub(super) fn copy() {
             slint::Timer::single_shot(Duration::from_secs(2), || {
                 view::with(|_, convert| convert.set_copied(false));
             });
-        });
-    });
-}
-
-/// If a text in an old charset was copied, offer that one. It is looked at, never kept.
-pub(super) fn look() {
-    let mut waiting = false;
-    view::with(|_, convert| waiting = convert.get_mode() == ConvertMode::Empty);
-    if !waiting {
-        return;
-    }
-    // Another program may have to be waited for, and what it copied may be long.
-    std::thread::spawn(|| {
-        let seen = win32::read().and_then(|text| funput_convert::glance(&text));
-        view::with_later(move |_, convert| {
-            if convert.get_mode() != ConvertMode::Empty {
-                return;
-            }
-            convert.set_offered(seen.is_some());
-            let (before, after) = match &seen {
-                Some(seen) => (seen.before.as_str(), seen.after.as_str()),
-                None => super::OWN_WORDS,
-            };
-            convert.set_before(before.into());
-            convert.set_after(after.into());
         });
     });
 }

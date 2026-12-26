@@ -21,8 +21,9 @@ export component Hello inherits Rectangle {
         width: root.width;
         size: root.large ? 80px : 46px;
         gap: root.large ? 188px : 118px;
-        before: Convert.before;
-        after: Convert.after;
+        // What the window does, in its own words.
+        before: "TiÕng ViÖt";
+        after: "Tiếng Việt";
         ArtKey {
             width: root.large ? 84px : 58px;
             height: root.large ? 78px : 54px;
@@ -41,7 +42,7 @@ export component Hello inherits Rectangle {
         GoKey {
             height: root.key-h;
             pad: root.large ? 48px : 40px;
-            label: Convert.offered ? "Dùng đoạn vừa chép" : "Dán văn bản";
+            label: "Dán văn bản";
             enabled: !Convert.busy;
             clicked => { Convert.paste(); }
         }

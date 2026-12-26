@@ -83,7 +83,6 @@ pub struct Job;  impl Job { fn run(self) -> Outcome; fn run_with(self, on_file: 
 // Câu chữ
 pub fn warning(cost: &Cost, from: Charset, to: Charset) -> String;
 pub fn brief(cost: &Cost, to: Charset) -> String;
-pub fn glance(text: &str) -> Option<Glance>;   // clipboard có chữ mã cũ không
 pub fn unreadable_line(files: &[Unreadable]) -> String;
 pub fn capped(text: &str) -> String;
 

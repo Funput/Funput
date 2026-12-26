@@ -17,14 +17,9 @@ mod win32;
 mod worker;
 
 use slint::ComponentHandle;
-use slint::winit_030::winit::event::WindowEvent;
-use slint::winit_030::{EventResult, WinitWindowAccessor};
 
 use crate::ui::common;
 use crate::{Convert, ConvertMode, ConvertWindow, Look};
-
-/// What this window does, in its own words: for the picture, when nothing better was copied.
-const OWN_WORDS: (&str, &str) = ("TiÕng ViÖt", "Tiếng Việt");
 
 pub(super) fn open() {
     let window = ConvertWindow::new().expect("create convert window");
@@ -35,7 +30,6 @@ pub(super) fn open() {
         .set_charsets(view::strings(&names));
     view::WINDOW.set(Some(window.as_weak()));
     wire(&window);
-    wait_for_a_document();
     let _ = window.show();
     common::look::tint_caption(&window);
 
@@ -48,15 +42,7 @@ pub(super) fn open() {
         }
     });
     common::center_on_open(&window);
-    common::set_icon(&window);
-    window.window().on_winit_window_event(|native, event| {
-        common::follow_monitor(native, event);
-        // Back from where something may just have been copied.
-        if matches!(event, WindowEvent::Focused(true)) {
-            clipboard::look();
-        }
-        EventResult::Propagate
-    });
+    common::set_icon_per_monitor(&window);
     worker::change(|session| session.set_row_window(0, usize::MAX));
 }
 
@@ -72,7 +58,11 @@ fn wire(window: &ConvertWindow) {
     });
     convert.on_leave(|| {
         disk::forget_run();
-        wait_for_a_document();
+        view::with(|_, convert| {
+            convert.set_mode(ConvertMode::Empty);
+            convert.set_open(-1);
+            convert.set_side(1);
+        });
         worker::replace(|session| {
             session.reset();
             session.set_row_window(0, usize::MAX);
@@ -112,17 +102,4 @@ fn edit(what: impl FnOnce(&mut funput_convert::Session) + Send + 'static) {
 
 fn at(index: i32) -> usize {
     usize::try_from(index).unwrap_or(0)
-}
-
-/// The picture alone, with the name of what the window does on it.
-fn wait_for_a_document() {
-    view::with(|_, convert| {
-        convert.set_mode(ConvertMode::Empty);
-        convert.set_open(-1);
-        convert.set_side(1);
-        convert.set_offered(false);
-        convert.set_before(OWN_WORDS.0.into());
-        convert.set_after(OWN_WORDS.1.into());
-    });
-    clipboard::look();
 }

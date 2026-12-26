@@ -75,10 +75,9 @@ unsafe fn allocate(units: &[u16], bytes: usize) -> Option<HGLOBAL> {
 
 /// The clipboard's text, if it holds any.
 ///
-/// Read when the user asks, and when this window comes to the front, to see whether an old
-/// charset was copied: a glance that keeps nothing. Funput never watches the clipboard. It
-/// already holds a keyboard hook, and quietly reading everything the user copies is not a
-/// thing to spend that trust on.
+/// Read only when the user pastes. Funput never looks at the clipboard by itself: it already
+/// holds a keyboard hook, and quietly reading everything the user copies is not a thing to
+/// spend that trust on.
 pub(in crate::ui::convert) fn read() -> Option<String> {
     // SAFETY: opened here and closed on every path out.
     unsafe {

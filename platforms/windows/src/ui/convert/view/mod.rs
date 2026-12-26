@@ -91,7 +91,6 @@ fn put(window: &ConvertWindow, convert: &Convert, shown: &Shown) {
         return convert.set_mode(mode);
     }
 
-    convert.set_offered(false);
     convert.set_before((&shown.glance.before).into());
     convert.set_after((&shown.glance.after).into());
     convert.set_read_as(strings(&shown.read_as));

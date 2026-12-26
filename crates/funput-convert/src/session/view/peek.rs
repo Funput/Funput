@@ -3,10 +3,10 @@
 
 use funput_core::charset::{self, Charset};
 
+use crate::at;
 use crate::casing::{self, Casing};
 use crate::session::Session;
 use crate::text::{PREVIEW, capped};
-use crate::{at, index_of};
 
 /// How much of the document is looked through for a line worth showing.
 const SEARCHED: usize = 2_000;
@@ -22,17 +22,6 @@ pub struct Glance {
     pub before: String,
     /// Empty while nothing says what the document is.
     pub after: String,
-}
-
-/// The opening of a text in an old charset, and of the Vietnamese it holds. `None` when it
-/// is ordinary Unicode already, or nothing we know.
-pub fn glance(text: &str) -> Option<Glance> {
-    let from = charset::detect(text).filter(|&from| index_of(from) != Some(0))?;
-    let line = telling_line(text);
-    Some(Glance {
-        before: opening(&line),
-        after: opening(&charset::read(&line, from).text),
-    })
 }
 
 impl Session {
@@ -135,20 +124,6 @@ fn opening(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn an_old_text_is_recognised_and_read() {
-        let seen = glance("Kinh gui\nViÖt Nam, Hµ Néi m\u{ee}a thu").unwrap();
-        assert_eq!(seen.before, "ViÖt Nam, Hµ Néi");
-        assert_eq!(seen.after, "Việt Nam, Hà Nội");
-    }
-
-    #[test]
-    fn unicode_and_plain_text_have_nothing_to_offer() {
-        assert_eq!(glance("Việt Nam, Hà Nội mùa thu"), None);
-        assert_eq!(glance("the quick brown fox"), None);
-        assert_eq!(glance(""), None);
-    }
 
     /// Each line of the two menus is what picking it would give.
     #[test]

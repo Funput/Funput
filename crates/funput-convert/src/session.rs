@@ -29,7 +29,7 @@ use crate::batch::Entry;
 use crate::casing::Casing;
 
 pub use act::Job;
-pub use view::{Glance, Mode, Row, Run, Unreadable, View, glance};
+pub use view::{Glance, Mode, Row, Run, Unreadable, View};
 
 /// How many rows a shell is shown at once until it asks for more.
 const WINDOW: usize = 500;

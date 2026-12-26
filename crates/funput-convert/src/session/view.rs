@@ -19,7 +19,7 @@ mod peek;
 mod rows;
 
 pub use marks::Run;
-pub use peek::{Glance, glance};
+pub use peek::Glance;
 pub use rows::Row;
 
 /// Which of the three shapes the window is in.
