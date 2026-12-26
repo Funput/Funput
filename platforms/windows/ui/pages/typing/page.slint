@@ -2,25 +2,13 @@
 // extra onsets (z, f, w, j) in extra_onsets/.
 
 import { Theme, PageHeader, Section, Segmented } from "../../theme/mod.slint";
+import { Typing } from "state.slint";
 import { MethodSelector } from "method_selector.slint";
 import { BracketVowelsRow } from "bracket.slint";
 import { SmartSection } from "smart.slint";
 import { ExtraOnsetsSection } from "extra_onsets/section.slint";
 
 export component TypingPage inherits VerticalLayout {
-    in property <string> method;
-    in property <string> tone-style;
-    in-out property <bool> smart-restore;
-    in-out property <bool> eager-restore;
-    in-out property <bool> spell-check;
-    in-out property <bool> auto-capitalize;
-    callback pick-method(string);
-    callback pick-tone(string);
-    callback set-smart(bool);
-    callback set-eager(bool);
-    callback set-spell(bool);
-    callback set-auto-cap(bool);
-
     spacing: Theme.sp-lg;
     width: 100%;
 
@@ -32,18 +20,18 @@ export component TypingPage inherits VerticalLayout {
     Section {
         title: "Phương thức";
         MethodSelector {
-            method: root.method;
-            picked(value) => { root.pick-method(value); }
+            method: Typing.method;
+            picked(value) => { Typing.pick-method(value); }
         }
-        if root.method == "telex_advanced": BracketVowelsRow { }
+        if Typing.method == "telex_advanced": BracketVowelsRow { }
     }
 
     Section {
         title: "Kiểu đặt dấu";
         Text {
-            text: root.tone-style == "modern"
-                ? "Dấu kiểu mới — hoà, khoẻ, thuý"
-                : "Dấu kiểu cũ — hòa, khỏe, thúy";
+            text: Typing.tone-style == "modern"
+                ? "Dấu kiểu mới: hoà, khoẻ, thuý"
+                : "Dấu kiểu cũ: hòa, khỏe, thúy";
             font-size: Theme.font-caption;
             color: Theme.subtle;
             wrap: word-wrap;
@@ -53,23 +41,14 @@ export component TypingPage inherits VerticalLayout {
                 { id: "traditional", label: "Truyền thống" },
                 { id: "modern", label: "Hiện đại" },
             ];
-            current: root.tone-style;
-            changed(v) => { root.pick-tone(v); }
+            current: Typing.tone-style;
+            changed(v) => { Typing.pick-tone(v); }
         }
     }
 
-    SmartSection {
-        smart-restore <=> root.smart-restore;
-        eager-restore <=> root.eager-restore;
-        spell-check <=> root.spell-check;
-        auto-capitalize <=> root.auto-capitalize;
-        set-smart(v) => { root.set-smart(v); }
-        set-eager(v) => { root.set-eager(v); }
-        set-spell(v) => { root.set-spell(v); }
-        set-auto-cap(v) => { root.set-auto-cap(v); }
-    }
+    SmartSection { }
 
     ExtraOnsetsSection {
-        method: root.method;
+        method: Typing.method;
     }
 }

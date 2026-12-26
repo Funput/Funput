@@ -1,0 +1,134 @@
+// The quick settings: first those that are on or off, a key each, then those that pick
+// one of several, a slider each. Which there are comes from the tables on the Rust side,
+// through src/ui/quick/; nothing here changes when one is added.
+
+import { Look, QuickTint } from "../look.slint";
+import { IconButton } from "../button.slint";
+import { Keycap } from "keycap.slint";
+import { KeyFace, QuickFace } from "face.slint";
+import { FaceSlider, QuickOption } from "slider.slint";
+
+export struct QuickKey {
+    label: string,
+    tint: QuickTint,
+    face: QuickFace,
+    on: bool,
+    // A second line, or nothing.
+    detail: string,
+    // Has a Settings page of its own, opened by the arrow at the end.
+    page: bool,
+}
+
+export struct QuickChoice {
+    label: string,
+    tint: QuickTint,
+    options: [QuickOption],
+    current: int,
+}
+
+component Key inherits Rectangle {
+    in property <QuickKey> key;
+    in property <float> scale;
+    callback pressed;
+    callback opened;
+
+    accessible-role: button;
+    accessible-label: root.key.detail == "" ? root.key.label : root.key.label + ", " + root.key.detail;
+    accessible-checkable: true;
+    accessible-checked: root.key.on;
+    accessible-action-default => { root.pressed(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pressed(); }
+    }
+    cap := Keycap {
+        pressed: touch.pressed;
+        radius: 15px * root.scale;
+        KeyFace {
+            face: root.key.face;
+            tint: root.key.tint;
+            lit: root.key.on;
+            name: root.key.label;
+            detail: root.key.detail;
+            scale: root.scale;
+            trailing: (root.key.page ? 30px : 8px) * root.scale;
+        }
+    }
+    if root.key.page: IconButton {
+        x: root.width - self.width - 5px * root.scale;
+        y: (root.height - self.height) / 2 + cap.sink;
+        width: 26px * root.scale;
+        height: 26px * root.scale;
+        border-radius: 9px * root.scale;
+        icon: @image-url("icons/open.svg");
+        icon-width: 14px * root.scale;
+        label: "Mở trang " + root.key.label;
+        clicked => { root.opened(); }
+    }
+}
+
+component Choice inherits Rectangle {
+    in property <QuickChoice> choice;
+    callback picked(int);
+
+    Text {
+        accessible-role: none;
+        x: 3px;
+        y: 0px;
+        text: root.choice.label;
+        font-size: 12px;
+        font-weight: 600;
+        color: Look.muted;
+    }
+    FaceSlider {
+        y: root.height - self.height;
+        height: 64px;
+        label: root.choice.label;
+        tint: root.choice.tint;
+        options: root.choice.options;
+        current: root.choice.current;
+        picked(option) => { root.picked(option); }
+    }
+}
+
+export component QuickSettings inherits Rectangle {
+    in property <[QuickKey]> keys;
+    in property <[QuickChoice]> choices;
+    // Applies to the keys; the choices are only on the flyout, at scale 1.
+    in property <float> scale: 1;
+    callback key-pressed(int);
+    callback page-opened(int);
+    callback option-picked(int, int);
+
+    // Two keys to a row; an odd one out takes the whole last row, so there is no hole.
+    private property <length> gap: 8px * root.scale;
+    private property <length> key-h: 54px * root.scale;
+    private property <length> key-pitch: 67px * root.scale;
+    private property <length> keys-h: ceil(root.keys.length / 2) * root.key-pitch;
+    private property <length> choice-h: 88px;
+    private property <length> choice-pitch: 100px;
+
+    // Every pitch ends in the gap before the next control; the last one needs none.
+    height: root.choices.length > 0
+        ? root.keys-h + root.choices.length * root.choice-pitch - (root.choice-pitch - root.choice-h)
+        : root.keys-h - (root.key-pitch - root.key-h);
+
+    for key[i] in root.keys: Key {
+        private property <bool> alone: i == root.keys.length - 1 && mod(i, 2) == 0;
+        x: mod(i, 2) * (root.width + root.gap) / 2;
+        y: floor(i / 2) * root.key-pitch;
+        width: self.alone ? root.width : (root.width - root.gap) / 2;
+        height: root.key-h;
+        key: key;
+        scale: root.scale;
+        pressed => { root.key-pressed(i); }
+        opened => { root.page-opened(i); }
+    }
+    for choice[i] in root.choices: Choice {
+        y: root.keys-h + i * root.choice-pitch;
+        height: root.choice-h;
+        choice: choice;
+        picked(option) => { root.option-picked(i, option); }
+    }
+}

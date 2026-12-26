@@ -1,0 +1,71 @@
+// The Funput look: the colours, light and motion of funput.app, for the flyout and the
+// Settings window. Pages not redrawn yet still use the Fluent tokens in theme/. It is the
+// same whether Vietnamese is on or off: the EN | VI slider alone says which one it is.
+
+import { Theme } from "../theme/mod.slint";
+
+export enum QuickTint { warm, violet, cool }
+
+export global Look {
+    // False when Windows has "Animation effects" turned off.
+    in-out property <bool> motion: true;
+
+    out property <duration> quick: root.motion ? 100ms : 0ms;
+    out property <duration> slide: root.motion ? 420ms : 0ms;
+
+    out property <color> base: Theme.dark ? #111116 : #f7f6f2;
+    // Near-opaque: the Acrylic behind it only blurs, it does not tint.
+    out property <brush> panel: !Theme.mica ? root.base : Theme.dark ? #111116f2 : #f7f6f2fa;
+    out property <color> ink: Theme.dark ? #f5f4f8 : #262420;
+    out property <color> muted: Theme.dark ? #9a99ab : #6b6774;
+    out property <color> hover: #8f8ea030;
+    // A quick setting that is off, behind its icon.
+    out property <color> unlit: #8f8ea024;
+
+    // Keycap: a lit face standing on two darker steps.
+    out property <brush> face: Theme.dark
+        ? @linear-gradient(155deg, #423d50, #292636 65%, #352d47)
+        : @linear-gradient(160deg, #ffffff 15%, #fffaf6 50%, #f1ebff);
+    out property <color> edge: Theme.dark ? #5a5168 : #e2d8e7;
+    out property <color> shine: Theme.dark ? #ffffff2b : #ffffff;
+    out property <color> step-1: Theme.dark ? #30293e : #e0d8ea;
+    out property <color> step-2: Theme.dark ? #1f192a : #c6bcd7;
+    out property <color> drop: Theme.dark ? #00000088 : #50238130;
+
+    // The groove a slider's keycap runs in.
+    out property <color> well: Theme.dark ? #08080cb8 : #e4dfeccc;
+    out property <color> well-shade: Theme.dark ? #00000099 : #5023812b;
+
+    out property <color> logo-shadow: Theme.dark ? #00000088 : #5a1f8a66;
+    out property <float> waves: Theme.dark ? 0.55 : 0.75;
+    out property <float> glow: Theme.dark ? 0.75 : 0.5;
+
+    // The four stops every rainbow runs through.
+    private property <color> orange: Theme.dark ? #ffac63 : #ff832f;
+    private property <color> pink: Theme.dark ? #ff69a5 : #fa2478;
+    private property <color> purple: Theme.dark ? #b487ff : #7a22f0;
+    private property <color> sky: Theme.dark ? #4fe0ff : #0fb0ea;
+
+    out property <brush> rainbow:
+        @linear-gradient(115deg, root.orange, root.pink 38%, root.purple 70%, root.sky);
+    private property <brush> warm: @linear-gradient(120deg, root.orange, root.pink);
+    private property <brush> violet: Theme.dark
+        ? @linear-gradient(120deg, #ff7ad9, #b487ff)
+        : @linear-gradient(120deg, #e026d9, #7a22f0);
+    private property <brush> cool: Theme.dark
+        ? @linear-gradient(120deg, #5ea2ff, #4fe0ff)
+        : @linear-gradient(120deg, #1e62ff, #0fb0ea);
+
+    public pure function tint(tint: QuickTint) -> brush {
+        tint == QuickTint.warm ? root.warm
+            : tint == QuickTint.violet ? root.violet
+            : root.cool
+    }
+
+    /// The light around something filled with that tint.
+    public pure function halo(tint: QuickTint) -> color {
+        tint == QuickTint.warm ? root.pink
+            : tint == QuickTint.violet ? root.purple
+            : root.sky
+    }
+}

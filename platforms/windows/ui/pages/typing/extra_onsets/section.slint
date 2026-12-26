@@ -9,7 +9,7 @@ import { OnsetCheckbox } from "checkbox.slint";
 export component ExtraOnsetsSection inherits VerticalLayout {
     // The input method id, for the Telex nâng cao hint.
     in property <string> method;
-    // How far a checkbox pads its hover fill — what the texts around it indent by.
+    // How far a checkbox pads its hover fill, which is what the texts around it indent by.
     private property <length> box-inset: 6px;
 
     width: 100%;
@@ -53,14 +53,14 @@ export component ExtraOnsetsSection inherits VerticalLayout {
                 padding-left: root.box-inset;
                 spacing: Theme.sp-xs;
                 Text {
-                    text: "Từ tiếng Anh có vần tiếng Việt cũng được bỏ dấu (fast → fát) — dùng "
+                    text: "Từ tiếng Anh có vần tiếng Việt cũng được bỏ dấu (fast → fát). Dùng "
                         + "phím \"Lật từ vừa gõ\" hoặc gõ đúp phím dấu (fasst) để giữ tiếng Anh.";
                     font-size: Theme.font-caption;
                     color: Theme.subtle;
                     wrap: word-wrap;
                 }
                 if root.method == "telex_advanced" && ExtraOnsetsState.w-admitted: Text {
-                    text: "Telex nâng cao: w vẫn là ư — gõ ww để có phụ âm w (wwas → wá).";
+                    text: "Telex nâng cao: w vẫn là ư, gõ ww để có phụ âm w (wwas → wá).";
                     font-size: Theme.font-caption;
                     color: Theme.subtle;
                     wrap: word-wrap;

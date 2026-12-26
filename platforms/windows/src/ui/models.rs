@@ -3,8 +3,31 @@
 use slint::{Model, ModelRc, SharedString, VecModel};
 
 use crate::ShortcutEntry;
-use funput_config::{FlipHotkey, Hotkey, KeyCombo};
+use funput_config::{FlipHotkey, Hotkey, KeyCombo, Method};
 use funput_desktop::{ListedShortcut, ShortcutNote};
+
+/// The typing methods in the order the sliders show them.
+pub(super) const METHODS: [Method; 3] = [Method::Telex, Method::TelexAdvanced, Method::Vni];
+
+/// [`METHODS`] by the names a slider has room for.
+pub(super) fn methods() -> ModelRc<SharedString> {
+    let names = METHODS.map(|method| method_name(method).into());
+    ModelRc::new(VecModel::from_iter(names))
+}
+
+/// The place of `method` in [`METHODS`], as Slint counts.
+pub(super) fn method_index(method: Method) -> i32 {
+    METHODS.iter().position(|m| *m == method).unwrap_or(0) as i32
+}
+
+/// A new method does not compile until it is named here; it belongs in [`METHODS`] too.
+fn method_name(method: Method) -> &'static str {
+    match method {
+        Method::Telex => "Telex",
+        Method::TelexAdvanced => "Telex+",
+        Method::Vni => "VNI",
+    }
+}
 
 pub(super) fn caps(hotkey: Hotkey) -> ModelRc<SharedString> {
     keycaps(hotkey.caps())

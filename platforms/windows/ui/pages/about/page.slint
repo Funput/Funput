@@ -1,39 +1,21 @@
 // Settings → "Giới thiệu": brand, auto-update flow, links and licences.
 
 import { Theme, Section, GhostButton } from "../../theme/mod.slint";
+import { About } from "state.slint";
 import { AboutHero } from "hero.slint";
 import { AboutUpdate } from "update.slint";
 import { AboutLicenses } from "licenses.slint";
 
 export component AboutPage inherits VerticalLayout {
-    in property <string> version;
-    in property <string> update-state: "idle";
-    in property <string> update-version;
-    in property <string> update-message;
-    callback open-link(string);
-    callback check-update();
-    callback install-update();
-    callback relaunch-now();
-
     spacing: Theme.sp-lg;
     width: 100%;
     alignment: start;
 
     AboutHero {
-        version: root.version;
+        version: About.version;
     }
 
-    AboutUpdate {
-        update-state: root.update-state;
-        update-version: root.update-version;
-        update-message: root.update-message;
-        check-update => { root.check-update(); }
-        install-update => { root.install-update(); }
-        relaunch-now => { root.relaunch-now(); }
-        open-changelog => {
-            root.open-link("https://github.com/Funput/Funput/releases/latest");
-        }
-    }
+    AboutUpdate { }
 
     Section {
         title: "Liên kết";
@@ -42,11 +24,11 @@ export component AboutPage inherits VerticalLayout {
             alignment: start;
             GhostButton {
                 text: "GitHub";
-                clicked => { root.open-link("https://github.com/Funput/Funput"); }
+                clicked => { About.open-link("https://github.com/Funput/Funput"); }
             }
             GhostButton {
                 text: "Website";
-                clicked => { root.open-link("https://funput.app/"); }
+                clicked => { About.open-link("https://funput.app/"); }
             }
         }
     }

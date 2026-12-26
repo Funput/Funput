@@ -1,0 +1,64 @@
+// The brand, in parts that scale: funput.app's waves, the light behind the logo, the
+// logo itself, and the wordmark on its ink stroke. Each window arranges them its way.
+
+import { Look } from "look.slint";
+import { Picture } from "picture.slint";
+
+/// The waves, stretched over whatever they are given.
+export component Waves inherits Picture {
+    source: @image-url("art/waves.svg");
+    opacity: Look.waves;
+}
+
+/// The logo in its own light. The light reaches past the component's bounds.
+export component BrandLogo inherits Rectangle {
+    width: root.height * 635 / 790;
+
+    Picture {
+        // The F's weight is on its left, so the light is centred left of its box.
+        x: (root.width - self.width) / 2 - root.height * 6 / 160;
+        width: root.height * 340 / 160;
+        height: root.height * 330 / 160;
+        source: @image-url("art/glow.svg");
+    }
+    Picture {
+        // shadow.svg is the logo's canvas with room for the blur around it.
+        width: root.width * 955 / 635;
+        height: root.height * 1110 / 790;
+        y: (root.height - self.height) / 2 + root.height * 0.09;
+        source: @image-url("art/shadow.svg");
+        colorize: Look.logo-shadow;
+    }
+    Picture {
+        width: 100%;
+        height: 100%;
+        source: @image-url("art/logo.svg");
+    }
+}
+
+/// "Funput" over the ink stroke, 166 x 66 at scale 1.
+export component Wordmark inherits Rectangle {
+    in property <float> scale: 1;
+    // The picture has to be made for the size: the renderer skips pixels of one that it
+    // shrinks to less than half (#802).
+    private property <image> small: @image-url("art/wordmark.png");
+    private property <image> large: @image-url("art/wordmark-large.png");
+
+    width: 166px * root.scale;
+    height: 66px * root.scale;
+
+    Image {
+        accessible-label: "Funput";
+        y: 0px;
+        width: 166px * root.scale;
+        height: 45.5px * root.scale;
+        source: root.scale < 1.2 ? root.small : root.large;
+    }
+    Picture {
+        x: -4px * root.scale;
+        y: 46px * root.scale;
+        width: 176px * root.scale;
+        height: 19px * root.scale;
+        source: @image-url("art/brush.svg");
+    }
+}

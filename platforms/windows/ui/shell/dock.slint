@@ -1,0 +1,103 @@
+// The pages, a key each, down the left edge of the Settings window. The key of the open
+// page is full of light.
+
+import { Look, QuickTint } from "../kit/look.slint";
+import { KeyGlow, Keycap } from "../kit/keys/keycap.slint";
+
+struct Tab {
+    id: string,
+    label: string,
+    tint: QuickTint,
+    icon: image,
+}
+
+component DockKey inherits Rectangle {
+    in property <Tab> to;
+    in property <bool> open;
+    callback clicked;
+
+    accessible-role: tab;
+    accessible-label: root.to.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.open;
+    accessible-action-default => { root.clicked(); }
+
+    cap := Rectangle {
+        y: 0px;
+        width: 48px;
+        height: 42px;
+
+        Rectangle {
+            border-radius: 12px;
+            background: touch.has-hover ? Look.hover : Look.unlit;
+        }
+        lit := Rectangle {
+            opacity: root.open ? 1 : 0;
+            animate opacity { duration: Look.slide; }
+
+            KeyGlow {
+                y: 4px;
+                width: 54px;
+                height: 46px;
+                light: Look.halo(root.to.tint);
+                on: root.open;
+            }
+            Keycap {
+                radius: 12px;
+                rise: 2px;
+                pressed: touch.pressed;
+                face: Look.tint(root.to.tint);
+                edge: #ffffff55;
+            }
+        }
+        Image {
+            accessible-role: none;
+            y: (parent.height - self.height) / 2 + (root.open && touch.pressed ? 2px : 0px);
+            width: 20px;
+            height: 18.75px;
+            source: root.to.icon;
+            colorize: root.open ? white : touch.has-hover ? Look.ink : Look.muted;
+        }
+    }
+    Text {
+        accessible-role: none;
+        y: cap.height + 6px;
+        text: root.to.label;
+        font-size: 11px;
+        font-weight: 600;
+        color: root.open || touch.has-hover ? Look.ink : Look.muted;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Dock inherits Rectangle {
+    in-out property <string> active;
+
+    private property <[Tab]> tabs: [
+        { id: "overview", label: "Tổng quan", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/home.svg") },
+        { id: "typing", label: "Cách gõ", tint: QuickTint.warm, icon: @image-url("../kit/keys/icons/keyboard.svg") },
+        { id: "keyboard", label: "Phím tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/swap.svg") },
+        { id: "shortcuts", label: "Gõ tắt", tint: QuickTint.violet, icon: @image-url("../kit/keys/icons/shortcuts.svg") },
+        { id: "data", label: "Dữ liệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/data.svg") },
+        { id: "about", label: "Giới thiệu", tint: QuickTint.cool, icon: @image-url("../kit/keys/icons/info.svg") },
+    ];
+    private property <length> top: 20px;
+    private property <length> pitch: clamp((root.height - root.top) / root.tabs.length, 68px, 76px);
+
+    width: 92px;
+    accessible-role: tab-list;
+    accessible-label: "Trang";
+
+    for tab[i] in root.tabs: DockKey {
+        x: 4px;
+        y: root.top + i * root.pitch;
+        width: root.width - 8px;
+        height: 62px;
+        to: tab;
+        open: root.active == tab.id;
+        clicked => { root.active = tab.id; }
+    }
+}

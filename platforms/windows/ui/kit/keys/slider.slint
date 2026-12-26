@@ -1,0 +1,96 @@
+// The controls that pick one of several: a groove with a place for each option, and a
+// keycap that slides to the one picked.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look, QuickTint } from "../look.slint";
+import { Place, Track } from "track.slint";
+import { KeyFace, QuickFace } from "face.slint";
+
+export struct QuickOption {
+    name: string,
+    detail: string,
+    face: QuickFace,
+}
+
+/// Options that are a word each, with a smaller line under it if `details` has one.
+export component KeySlider inherits Track {
+    in property <[string]> options;
+    in property <[string]> details;
+    in property <length> font-size: 15px;
+    // For two options that are a switch: a press on either goes to the other one.
+    in property <bool> flips;
+    out property <bool> has-hover: hover.has-hover;
+    callback picked(int);
+
+    count: root.options.length;
+    glow: true;
+
+    // Around the places, so that it is hovered while one of them is.
+    hover := TouchArea {
+        for option[i] in root.options: place := Place {
+            // Empty past the end of the list.
+            private property <string> detail: root.details[i];
+            x: root.inset + i * root.place-w;
+            y: root.inset;
+            width: root.place-w;
+            height: root.place-h;
+            label: self.detail == "" ? option : option + ", " + self.detail;
+            chosen: i == root.current;
+            clicked => {
+                if (!self.chosen) {
+                    root.picked(i);
+                } else if (root.flips) {
+                    root.picked(1 - i);
+                }
+            }
+            Text {
+                accessible-role: none;
+                y: (parent.height - self.height) / 2 - (place.detail == "" ? 0px : root.font-size * 0.34);
+                text: option;
+                font-family: "Be Vietnam Pro";
+                font-size: root.font-size;
+                font-weight: 700;
+                letter-spacing: -0.3px;
+                color: place.chosen ? Look.rainbow : place.has-hover ? Look.ink : Look.muted;
+            }
+            if place.detail != "": Text {
+                accessible-role: none;
+                y: parent.height / 2 + root.font-size * 0.42;
+                text: place.detail;
+                font-size: root.font-size * 0.46;
+                font-weight: 600;
+                color: place.chosen || place.has-hover ? Look.ink : Look.muted;
+            }
+        }
+    }
+}
+
+/// Options that need a picture and a word of explanation, like the quick settings.
+export component FaceSlider inherits Track {
+    in property <[QuickOption]> options;
+    in property <QuickTint> tint;
+    callback picked(int);
+
+    count: root.options.length;
+
+    for option[i] in root.options: place := Place {
+        x: root.inset + i * root.place-w;
+        y: root.inset;
+        width: root.place-w;
+        height: root.place-h;
+        label: option.name + ", " + option.detail;
+        chosen: i == root.current;
+        clicked => {
+            if (!self.chosen) {
+                root.picked(i);
+            }
+        }
+        KeyFace {
+            face: option.face;
+            tint: root.tint;
+            lit: place.chosen;
+            name: option.name;
+            detail: option.detail;
+        }
+    }
+}

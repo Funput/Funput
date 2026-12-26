@@ -1,31 +1,21 @@
-// Overview hero: brand and tagline only — no controls (sidebar already labels).
+// The brand beside the controls of "Tổng quan".
 
-import { Palette } from "std-widgets.slint";
-import { Logo, Theme } from "../../theme/mod.slint";
+import { BrandLogo, Wordmark } from "../../kit/brand.slint";
 
-export component OverviewHero inherits HorizontalLayout {
-    spacing: Theme.sp-md;
-    width: 100%;
-    alignment: start;
+export component OverviewHero inherits Rectangle {
+    // 1 is the size it was drawn at, in a window that opens at its usual size.
+    in property <float> scale: 1;
 
-    Logo {
-        size: 68px;
+    height: logo.height + 22px * root.scale + name.height;
+
+    logo := BrandLogo {
+        // The F's weight is on its left, so the middle of its box looks off centre.
+        x: (root.width - self.width) / 2 + 8px * root.scale;
+        y: 0px;
+        height: 224px * root.scale;
     }
-    VerticalLayout {
-        horizontal-stretch: 1;
-        alignment: center;
-        spacing: 6px;
-        Text {
-            text: "Funput";
-            font-size: 28px;
-            font-weight: 700;
-            color: Palette.foreground;
-        }
-        Text {
-            text: "Gõ tiếng Việt ở mọi ứng dụng trên Windows.";
-            font-size: Theme.font-body;
-            color: Theme.subtle;
-            wrap: word-wrap;
-        }
+    name := Wordmark {
+        y: root.height - self.height;
+        scale: root.scale * 1.27;
     }
 }

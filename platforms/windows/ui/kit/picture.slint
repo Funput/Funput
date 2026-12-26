@@ -1,0 +1,55 @@
+// A vector picture that keeps up with a window being resized.
+
+/// An SVG filling the component. The renderer draws one anew for every size it is shown
+/// at, which a window being dragged larger cannot wait for: until the size has settled,
+/// the last drawing is stretched instead.
+export component Picture inherits Rectangle {
+    in property <image> source;
+    in property <brush> colorize;
+
+    // The size it is drawn at. Assigned, never bound, or it would follow every step.
+    private property <length> drawn-width: 1px;
+    private property <length> drawn-height: 1px;
+    private property <bool> drawn;
+    function draw() {
+        root.drawn = root.width > 0 && root.height > 0;
+        root.drawn-width = max(1px, root.width);
+        root.drawn-height = max(1px, root.height);
+    }
+    function resized() {
+        if !root.drawn {
+            root.draw();
+        } else {
+            // `restart` alone does nothing to a timer that has stopped.
+            settle.start();
+            settle.restart();
+        }
+    }
+
+    init => { root.draw(); }
+    changed width => { root.resized(); }
+    changed height => { root.resized(); }
+    settle := Timer {
+        // Longer than a few slow frames, or it would fire between two steps of a drag.
+        interval: 250ms;
+        running: false;
+        triggered => {
+            self.stop();
+            root.draw();
+        }
+    }
+
+    Image {
+        accessible-role: none;
+        x: 0px;
+        y: 0px;
+        width: root.drawn-width;
+        height: root.drawn-height;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale-x: root.width / root.drawn-width;
+        transform-scale-y: root.height / root.drawn-height;
+        source: root.source;
+        image-fit: fill;
+        colorize: root.colorize;
+    }
+}

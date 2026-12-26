@@ -1,13 +1,9 @@
 // Settings → "Dữ liệu": export/import config, and bringing a UniKey table over.
 
 import { Theme, PageHeader, Section, Row, PrimaryButton, GhostButton } from "../../theme/mod.slint";
+import { DataActions } from "state.slint";
 
 export component DataPage inherits VerticalLayout {
-    callback export-config();
-    callback import-config();
-    callback import-unikey();
-    callback open-convert();
-
     spacing: Theme.sp-lg;
     width: 100%;
     alignment: start;
@@ -25,7 +21,7 @@ export component DataPage inherits VerticalLayout {
             icon: @image-url("../../icons/status/backup.svg");
             GhostButton {
                 text: "Xuất…";
-                clicked => { root.export-config(); }
+                clicked => { DataActions.export-config(); }
             }
         }
         Rectangle { height: 1px; background: Theme.divider; }
@@ -35,7 +31,7 @@ export component DataPage inherits VerticalLayout {
             icon: @image-url("../../icons/status/backup.svg");
             PrimaryButton {
                 text: "Nhập…";
-                clicked => { root.import-config(); }
+                clicked => { DataActions.import-config(); }
             }
         }
     }
@@ -48,7 +44,7 @@ export component DataPage inherits VerticalLayout {
             icon: @image-url("../../icons/status/backup.svg");
             GhostButton {
                 text: "Mở…";
-                clicked => { root.open-convert(); }
+                clicked => { DataActions.open-convert(); }
             }
         }
         Rectangle { height: 1px; background: Theme.divider; }
@@ -58,7 +54,7 @@ export component DataPage inherits VerticalLayout {
             icon: @image-url("../../icons/status/backup.svg");
             GhostButton {
                 text: "Chọn tệp…";
-                clicked => { root.import-unikey(); }
+                clicked => { DataActions.import-unikey(); }
             }
         }
     }

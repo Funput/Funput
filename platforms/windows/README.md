@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>Funput cho Windows</strong> — bộ gõ tiếng Việt miễn phí, chạy nền ở khay hệ thống.<br>
+  <strong>Funput cho Windows</strong>: bộ gõ tiếng Việt miễn phí, chạy nền ở khay hệ thống.<br>
   Đã có trên <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS">Microsoft Store</a> · có bản <code>.exe</code> portable · UI native <a href="https://slint.dev">Slint</a> · link trực tiếp
   <code>funput-engine</code>
 </p>
@@ -30,13 +30,12 @@
 ---
 
 <p align="center">
-  <img
-    src="../../assets/screenshot/windows.png"
-    width="640"
-    alt="Giao diện Cài đặt Funput trên Windows"
-  >
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows.png">
+    <img src="../../assets/screenshot/windows-light.png" width="640" alt="Giao diện Cài đặt Funput trên Windows">
+  </picture>
   <br>
-  <sub>Cửa sổ Cài đặt — Tổng quan, Telex / Telex+ / VNI, khởi động cùng Windows.</sub>
+  <sub>Cửa sổ Cài đặt, trang Tổng quan: EN / VI, Telex / Telex+ / VNI và các phím bật tắt nhanh. Phóng to được.</sub>
 </p>
 
 ## Tính năng
@@ -46,15 +45,15 @@
 | ⌨️ **Ba kiểu gõ** | Telex · **Telex+** (thêm `w` đầu từ và phím tắt `[` `]`) · VNI |
 | 🔤 **Kiểu đặt dấu** | Truyền thống (`hòa`, `khỏe`) hoặc hiện đại (`hoà`, `khoẻ`) |
 | 🧠 **Gõ thông minh** | Tự khôi phục tiếng Anh · khôi phục tức thì · kiểm tra chính tả · tự động viết hoa · phụ âm đầu mở rộng z/f/w/j (chọn từng chữ) |
-| 🗂️ **Nhớ theo ứng dụng** | Bật tiếng Việt ở Word, tắt ở Terminal — Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
-| 🌏 **Tự tắt khi đổi bàn phím** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
+| 🗂️ **Tự nhớ Anh - Việt** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
+| 🌏 **Tự tắt tiếng Việt** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
 | ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nhập được bảng gõ tắt UniKey |
-| 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows — dán văn bản hoặc chuyển cả tệp |
+| 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows: dán văn bản hoặc chuyển cả tệp |
 | 🔠 **Đổi kiểu chữ** | CHỮ HOA · chữ thường · bỏ dấu · viết hoa đầu câu · Viết Hoa Đầu Mỗi Từ, cộng dồn được, ngay trong cửa sổ Chuyển mã |
 | 💾 **Xuất / nhập cấu hình** | Mang toàn bộ tuỳ chọn và gõ tắt sang máy khác bằng một tệp |
-| 🚀 **Khởi động cùng Windows** | Tuỳ chọn; bản Store dùng Startup Task của Windows, bản portable dùng registry `HKCU\…\Run` |
+| 🚀 **Tự khởi động** | Chạy cùng Windows, tuỳ chọn; bản Store dùng Startup Task của Windows, bản portable dùng registry `HKCU\…\Run` |
 
-Không cần thêm Input Source như macOS hay Linux — Funput hoạt động ngay qua keyboard hook toàn cục.
+Không cần thêm Input Source như macOS hay Linux, Funput hoạt động ngay qua keyboard hook toàn cục.
 
 ## Yêu cầu
 
@@ -69,8 +68,11 @@ Không cần thêm Input Source như macOS hay Linux — Funput hoạt động n
 > **Vì sao là build 17763?** Đó là mốc `window-vibrancy` cần để dựng nền Acrylic cho Control Center.
 > Bản Windows cũ hơn không bị chặn chạy, nhưng không được thử nghiệm và flyout sẽ mất hiệu ứng nền.
 >
-> **Mica là Win11.** Trên Windows 10, cửa sổ Cài đặt dùng nền đục — cố ý như vậy, không phải lỗi:
-> đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/mica.rs`](src/ui/mica.rs)).
+> **Mica là Win11.** Cửa sổ Chào mừng và Chuyển mã dùng Mica trên Windows 11, và nền đục trên Windows 10.
+> Cố ý như vậy, không phải lỗi: đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/mica.rs`](src/ui/mica.rs)).
+>
+> Cửa sổ Cài đặt không dùng Mica: nó vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
+> Windows 10 không cho tô nên giữ thanh tiêu đề sáng/tối mặc định.
 
 ## Cài đặt
 
@@ -90,11 +92,11 @@ Nếu đang dùng bản portable hoặc bộ gõ tiếng Việt khác, thoát b�
 Các bước về thư mục, đổi tên file và SmartScreen dưới đây chỉ dành cho bản portable.
 
 1. Tải `Funput-<version>.exe` từ [GitHub Releases](https://github.com/Funput/Funput/releases/latest).
-2. Đặt file ở vị trí cố định, ví dụ `%LOCALAPPDATA%\Programs\Funput\` — **đừng để trong Downloads**.
+2. Đặt file ở vị trí cố định, ví dụ `%LOCALAPPDATA%\Programs\Funput\`, **đừng để trong Downloads**.
 3. Double-click. Icon **f** của Funput xuất hiện ở khay hệ thống.
 4. Lần đầu chạy sẽ mở **Onboarding**; xong là gõ được ngay trên mọi ứng dụng.
 
-Kiểm tra toàn vẹn file trước khi chạy — so kết quả với asset `.sha256` cùng bản phát hành:
+Kiểm tra toàn vẹn file trước khi chạy: so kết quả với asset `.sha256` cùng bản phát hành:
 
 ```powershell
 Get-FileHash .\Funput-*.exe -Algorithm SHA256
@@ -116,7 +118,7 @@ Get-FileHash .\Funput-*.exe -Algorithm SHA256
 
 | Thao tác | Chức năng |
 |---|---|
-| **Click trái** | Mở / đóng **Control Center** — trượt EN / VI, chọn kiểu gõ, bật tắt nhanh viết hoa / chính tả / tự khôi phục tiếng Anh / gõ tắt, đổi kiểu đặt dấu. Mũi tên trên phím **Gõ tắt** mở thẳng tab Gõ tắt |
+| **Click trái** | Mở / đóng **Control Center**: trượt EN / VI, chọn kiểu gõ, bật tắt nhanh viết hoa / chính tả / tự khôi phục tiếng Anh / gõ tắt, đổi kiểu đặt dấu. Mũi tên trên phím **Gõ tắt** mở thẳng tab Gõ tắt |
 | **Click phải** | Cài đặt… · Chuyển mã… · Khởi động lại bộ gõ · Thoát; bản portable có thêm Kiểm tra cập nhật… |
 
 Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liếc một cái là biết đang gõ kiểu gì.
@@ -128,7 +130,7 @@ Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liế
   </picture>
 </p>
 
-Bật **Khởi động cùng Windows** trong **Cài đặt → Tổng quan** để bộ gõ sẵn sàng khi đăng nhập.
+Bật **Tự khởi động** trong **Cài đặt → Tổng quan** để bộ gõ sẵn sàng khi đăng nhập.
 Với bản Store, nếu Windows đã tắt quyền khởi động, kiểm tra **Settings → Apps → Startup**;
 Funput không thể ghi đè thiết lập bị người dùng hoặc tổ chức chặn.
 
@@ -136,7 +138,7 @@ Funput không thể ghi đè thiết lập bị người dùng hoặc tổ chứ
 
 | Phím | Việc |
 |---|---|
-| **`Ctrl` + `` ` ``** | Bật / tắt tiếng Việt *(mặc định — đổi được sang `Ctrl Space` hoặc `Alt Shift`)* |
+| **`Ctrl` + `` ` ``** | Bật / tắt tiếng Việt *(mặc định, đổi được sang `Ctrl Space` hoặc `Alt Shift`)* |
 | **`Ctrl` `Shift` `Z`** | Lật lại từ vừa gõ *(mặc định tắt; bật trong **Cài đặt → Phím tắt**)* |
 
 ### Thử nhanh
@@ -153,7 +155,7 @@ Với **bản portable**, cấu hình ưu tiên nằm cạnh file exe để cả
 | Thứ tự | Vị trí | Khi nào dùng |
 |---|---|---|
 | 1 | `%FUNPUT_CONFIG%` | Khi biến môi trường này được đặt |
-| 2 | `<thư mục chứa Funput.exe>\settings.json` | **Mặc định** — khi thư mục đó ghi được |
+| 2 | `<thư mục chứa Funput.exe>\settings.json` | **Mặc định** khi thư mục đó ghi được |
 | 3 | `%APPDATA%\Funput\settings.json` | Dự phòng, khi thư mục exe chỉ đọc (ví dụ đặt trong `C:\Program Files\`) |
 
 Với **bản Microsoft Store**, Windows quản lý thư mục cài đặt. Không di chuyển hoặc sửa file trong
@@ -188,7 +190,7 @@ có mục **Kiểm tra cập nhật…** ở menu tray và không tự thay file
 
 Tray → **Kiểm tra cập nhật…**. Funput đọc manifest `funput-windows.json` từ GitHub Releases, tải
 `.exe` mới, **xác minh chữ ký Ed25519** (cùng public key với Sparkle trên macOS), thay file đang
-chạy tại chỗ rồi tự khởi động lại — không cần đăng xuất.
+chạy tại chỗ rồi tự khởi động lại, không cần đăng xuất.
 
 ## Gỡ cài đặt
 
@@ -214,7 +216,7 @@ Remove-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name 
 Remove-Item -Recurse "$env:APPDATA\Funput" -EA SilentlyContinue
 ```
 
-Hướng dẫn đầy đủ hơn: [docs.funput.app — Windows](https://docs.funput.app/docs/install/windows).
+Hướng dẫn đầy đủ hơn: [docs.funput.app, mục Windows](https://docs.funput.app/docs/install/windows).
 
 ---
 
@@ -223,7 +225,7 @@ Hướng dẫn đầy đủ hơn: [docs.funput.app — Windows](https://docs.fun
 ### Kiến trúc
 
 Package độc lập `funput-windows`, **nằm ngoài Cargo workspace** của repo: nó kéo Slint và crate
-`windows`, vốn chỉ build trên target Windows. Hệ quả cần nhớ — package này **không** thừa kế
+`windows`, vốn chỉ build trên target Windows. Hệ quả cần nhớ: package này **không** thừa kế
 `[profile.release]` lẫn `[lints]` của workspace, nên giữ bản sao tương đương trong `Cargo.toml`
 của chính nó.
 
@@ -250,7 +252,7 @@ Process UI    sinh theo yêu cầu · sống ngắn · chọn bằng cờ dòng 
 └── Slint (style Fluent · renderer Skia) · window-vibrancy
 ```
 
-Cả **ba** hook chạy trên main thread của process nền — `WH_KEYBOARD_LL` bắt buộc phải có message
+Cả **ba** hook chạy trên main thread của process nền: `WH_KEYBOARD_LL` bắt buộc phải có message
 loop, và tray dùng chung vòng lặp đó. Mọi sự kiện synthesize ra bằng `SendInput` đều mang
 `INJECT_TAG` trong `dwExtraInfo` để chính hook bỏ qua, tránh đệ quy.
 
@@ -272,13 +274,14 @@ thứ hai không tự dựng tray: nó báo bản gốc mở Cài đặt rồi t
 
 ```text
 platforms/windows/
-  Cargo.toml · build.rs · ui/
+  Cargo.toml · build.rs
+  ui/            Giao diện Slint: kit/ (màu, logo, hình, phím nổi, thanh trượt dùng chung) · shell/ (khung Cài đặt) · pages/ · control_center/
   icons/         logo.svg (logo vector, cắt sát chữ F) · icon.ico (vẽ từ logo.svg bằng examples/render-icon.rs)
   src/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
     background/    hook/ (input: keyboard · mouse; foreground) · hotkey/ · inject/ · keymap · tray/
     shared/        shell/ · commands/ · update/ · packaged/ (MSIX · startup_task) · canonical_exe
-    ui/            Cửa sổ Slint · control_center/ · mica.rs
+    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · mica.rs
   msix/          AppxManifest template · Assets/ (Icons · Tiles, sinh bằng render-assets.ps1 từ assets/logo.png)
   scripts/
     build-release.ps1 · build-release.sh
@@ -289,9 +292,9 @@ platforms/windows/
 
 | | |
 |---|---|
-| Rust | `1.99.1` ([`rust-toolchain.toml`](../../rust-toolchain.toml)) — Slint 1.17 cần ≥ 1.92 |
+| Rust | `1.99.1` ([`rust-toolchain.toml`](../../rust-toolchain.toml)), Slint 1.17 cần ≥ 1.92 |
 | Slint | `1.17` · winit · renderer **Skia** · style Fluent *(chọn trong [`build.rs`](build.rs))* |
-| Win32 | `windows` 0.62 · `window-vibrancy` 0.8 — Mica (Win11) / Acrylic (Win10 1809+) |
+| Win32 | `windows` 0.62 · `window-vibrancy` 0.8: Mica (Win11) / Acrylic (Win10 1809+) |
 | Tray | `tray-icon` 0.24 *(không WebView2)* |
 | Cập nhật | `ureq` · `ed25519-dalek` · `self-replace` |
 
@@ -305,10 +308,10 @@ Crate dùng chung: [`funput-engine`](../../crates/funput-engine) ·
 ### Build
 
 Cần **Windows** + MSVC (workload “Desktop development with C++”). Skia chỉ có binary dựng sẵn cho
-`*-windows-msvc` — cross-compile `windows-gnu` từ macOS/Linux sẽ thất bại.
+`*-windows-msvc`: cross-compile `windows-gnu` từ macOS/Linux sẽ thất bại.
 
 ```powershell
-# Vòng lặp phát triển — profile dev, giống hệt job `windows` của CI
+# Vòng lặp phát triển: profile dev, giống hệt job `windows` của CI
 cargo clippy --all-targets -- -D warnings
 cargo test
 ```
@@ -344,7 +347,7 @@ Artifact trong `build/release/`:
 | `Funput.exe` | Tên ổn định, dùng cho autostart và chạy thử tại chỗ |
 | `Funput-<version>.exe.sha256` | Checksum |
 
-Test cần trỏ cấu hình đi chỗ khác thì đặt `FUNPUT_CONFIG` — nó thắng mọi lựa chọn vị trí khác.
+Test cần trỏ cấu hình đi chỗ khác thì đặt `FUNPUT_CONFIG`, nó thắng mọi lựa chọn vị trí khác.
 
 ### CI
 
@@ -358,7 +361,7 @@ Test cần trỏ cấu hình đi chỗ khác thì đặt `FUNPUT_CONFIG` — nó
 
 ## Giấy phép
 
-MIT — [`LICENSE`](../../LICENSE).
+MIT: [`LICENSE`](../../LICENSE).
 
 <p align="center">
   <sub>

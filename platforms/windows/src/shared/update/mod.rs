@@ -87,7 +87,7 @@ impl std::fmt::Display for Error {
             Error::Network(_) => write!(f, "Không kết nối được máy chủ cập nhật."),
             Error::BadManifest(_) => write!(f, "Dữ liệu cập nhật không hợp lệ."),
             Error::SizeMismatch { .. } => write!(f, "Tải bản cập nhật bị lỗi, vui lòng thử lại."),
-            Error::BadSignature => write!(f, "Chữ ký bản cập nhật không hợp lệ — đã huỷ."),
+            Error::BadSignature => write!(f, "Chữ ký bản cập nhật không hợp lệ, đã huỷ."),
             Error::Replace(_) => write!(f, "Không thay được tệp chương trình. Hãy tải thủ công."),
         }
     }

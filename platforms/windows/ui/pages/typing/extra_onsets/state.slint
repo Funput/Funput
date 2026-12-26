@@ -1,4 +1,4 @@
-// "Phụ âm đầu mở rộng" state, owned by Rust (settings_callbacks/extra_onsets.rs).
+// "Phụ âm đầu mở rộng" state, owned by Rust (src/ui/settings/callbacks/extra_onsets.rs).
 // A global rather than window properties, so the feature does not have to be
 // threaded through SettingsWindow → SettingsContent → TypingPage.
 
@@ -15,7 +15,7 @@ export global ExtraOnsetsState {
     in-out property <bool> enabled;
     // Every letter, in settings order, with whether it is admitted.
     in property <[OnsetChoice]> letters;
-    // `w` is admitted — Telex nâng cao then needs the `ww` hint.
+    // `w` is admitted: Telex nâng cao then needs the `ww` hint.
     in property <bool> w-admitted;
 
     // The switch: on admits every letter (UniKey's behaviour), off admits none.

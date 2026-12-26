@@ -63,4 +63,4 @@ $bytes = (Get-Item $Dest).Length
 Write-Host "Staged: $Dest ($bytes bytes)"
 Write-Host "Also:   $(Join-Path $Out 'Funput.exe') (stable name for local/autostart)"
 Write-Host "SHA256:  $hash"
-Write-Host "Run Funput.exe (or Funput-$Version.exe once — it normalizes to Funput.exe)."
+Write-Host "Run Funput.exe (or Funput-$Version.exe once; it normalizes to Funput.exe)."

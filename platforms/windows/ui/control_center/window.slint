@@ -2,10 +2,11 @@
 // bar; Esc or a click elsewhere closes it.
 
 import { Theme } from "../theme/mod.slint";
-import { Look } from "look.slint";
+import { Look } from "../kit/look.slint";
+import { IconButton } from "../kit/button.slint";
 import { Brand } from "brand.slint";
-import { KeySlider } from "slider.slint";
-import { QuickChoice, QuickKey, QuickSettings } from "quick.slint";
+import { KeySlider } from "../kit/keys/slider.slint";
+import { QuickChoice, QuickKey, QuickSettings } from "../kit/keys/quick.slint";
 
 export component ControlCenterWindow inherits Window {
     title: "Funput";
@@ -97,27 +98,17 @@ export component ControlCenterWindow inherits Window {
             opacity: language.has-hover ? 1 : 0;
             animate opacity { duration: Look.quick; }
         }
-        settings := Rectangle {
+        settings := IconButton {
             x: root.width - self.width - root.gutter + 6px;
             y: language.y + 6px;
             width: 32px;
             height: 32px;
             border-radius: 10px;
-            background: gear.has-hover ? Look.hover : transparent;
-            accessible-role: button;
-            accessible-label: "Mở cài đặt";
-            accessible-action-default => { root.open-settings(); }
-            Image {
-                accessible-role: none;
-                width: 20px;
-                height: 18.75px;
-                source: @image-url("keys/settings.svg");
-                colorize: gear.has-hover ? Look.ink : Look.muted;
-            }
-            gear := TouchArea {
-                mouse-cursor: pointer;
-                clicked => { root.open-settings(); }
-            }
+            icon: @image-url("../kit/keys/icons/settings.svg");
+            icon-width: 20px;
+            icon-height: 18.75px;
+            label: "Mở cài đặt";
+            clicked => { root.open-settings(); }
         }
 
         methods := KeySlider {

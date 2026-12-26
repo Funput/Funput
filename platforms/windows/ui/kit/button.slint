@@ -1,0 +1,29 @@
+// A picture to press that stays out of the way until it is hovered.
+
+import { Look } from "look.slint";
+
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <length> icon-width: 14px;
+    in property <length> icon-height: root.icon-width;
+    in property <string> label;
+    callback clicked;
+
+    border-radius: 9px;
+    background: touch.has-hover ? Look.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    Image {
+        accessible-role: none;
+        width: root.icon-width;
+        height: root.icon-height;
+        source: root.icon;
+        colorize: touch.has-hover ? Look.ink : Look.muted;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

@@ -1,9 +1,8 @@
 // A result notice drawn inside the window, replacing the Win32 message box the
 // config actions used to raise. A `rfd::MessageDialog` is a system dialog: square
-// corners, system font, its own grey — none of the Fluent tokens the rest of this
-// window is built from, and it ignores the Mica backdrop entirely.
+// corners, system font, its own grey, nothing like the rest of this window.
 //
-// Sits directly under `Window` so it covers the sidebar too, gated by `if` at the
+// Sits directly under `Window` so it covers the dock too, gated by `if` at the
 // call site rather than `visible` so it costs nothing and takes no hits when closed.
 
 import { Palette } from "std-widgets.slint";
@@ -12,7 +11,7 @@ import { Theme, PrimaryButton } from "../theme/mod.slint";
 export component Notice inherits Rectangle {
     in property <string> title;
     in property <string> body;
-    /// Paints the title in the danger colour — a failure the user has to read,
+    /// Paints the title in the danger colour: a failure the user has to read,
     /// rather than a summary they can wave away.
     in property <bool> danger;
     callback dismissed();

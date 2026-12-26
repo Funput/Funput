@@ -65,8 +65,9 @@ pub(super) fn open() {
 }
 
 /// Request a DWM backdrop once the loop has created the native window, then reveal
-/// it by flipping to a transparent background. See the Settings equivalent for why
-/// this is deferred and why the window must start opaque.
+/// it by flipping to a transparent background. See
+/// [`mica`](crate::ui::mica) for why this is deferred and why the window must start
+/// opaque.
 fn schedule_backdrop(weak: Weak<OnboardingWindow>) {
     let _ = slint::invoke_from_event_loop(move || {
         if let Some(window) = weak.upgrade() {

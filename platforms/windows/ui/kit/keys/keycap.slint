@@ -1,0 +1,60 @@
+// The raised key every control is made of, and the light under it.
+
+import { Look } from "../look.slint";
+import { Picture } from "../picture.slint";
+
+/// The key alone. What it carries goes in as children and moves with the face.
+export component Keycap inherits Rectangle {
+    in property <length> radius: 15px;
+    // How far the face stands above its first step; the second is 2px below that.
+    in property <length> rise: 4px;
+    in property <bool> pressed;
+    in property <brush> face: Look.face;
+    in property <color> edge: Look.edge;
+    // How far the face is down, for what lies on the key without being its child.
+    out property <length> sink: root.pressed ? root.rise : 0px;
+    animate sink { duration: Look.quick; }
+
+    Rectangle {
+        y: root.rise + 2px;
+        border-radius: root.radius;
+        background: Look.step-2;
+        drop-shadow-offset-y: 5px;
+        drop-shadow-blur: 14px;
+        drop-shadow-color: Look.drop;
+    }
+    Rectangle {
+        y: root.rise;
+        border-radius: root.radius;
+        background: Look.step-1;
+    }
+    Rectangle {
+        y: root.sink;
+        height: root.height;
+        border-radius: root.radius;
+        border-width: 1px;
+        border-color: root.edge;
+        background: root.face;
+        inner-shadow-offset-y: 1.5px;
+        inner-shadow-blur: 2px;
+        inner-shadow-color: Look.shine;
+        @children
+    }
+}
+
+/// Light spilling out from under a key. Give it the size of the bright part; the
+/// blur reaches past it. Drawn before the keys, or it would lie on the ones beside.
+export component KeyGlow inherits Rectangle {
+    in property <brush> light;
+    in property <bool> on: true;
+
+    Picture {
+        // key-glow.svg is 160 x 100 around a bright part of 108 x 48.
+        width: root.width * 160 / 108;
+        height: root.height * 100 / 48;
+        source: @image-url("../art/key-glow.svg");
+        colorize: root.light;
+        opacity: root.on ? Look.glow : 0;
+        animate opacity { duration: Look.slide; }
+    }
+}

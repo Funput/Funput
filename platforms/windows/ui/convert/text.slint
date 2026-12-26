@@ -45,7 +45,7 @@ export component ConvertText inherits VerticalLayout {
             VerticalLayout {
                 alignment: center;
                 Text {
-                    text: root.source-index >= 0 ? "Đây là" : "Chưa đoán được — chọn bảng mã:";
+                    text: root.source-index >= 0 ? "Đây là" : "Chưa đoán được, hãy chọn bảng mã:";
                     font-size: Theme.font-body;
                     color: root.source-index >= 0 ? Theme.subtle : Theme.warn;
                 }
