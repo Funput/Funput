@@ -119,8 +119,8 @@
         <br><sub><strong>macOS</strong></sub>
       </td>
       <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/windows.png">
-          <img src="assets/screenshot/windows.png" alt="Funput trên Windows" height="200">
+        <a href="assets/screenshot/windows/windows.png">
+          <img src="assets/screenshot/windows/windows.png" alt="Funput trên Windows" height="200">
         </a>
         <br><sub><strong>Windows</strong></sub>
       </td>
