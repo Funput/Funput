@@ -9,20 +9,22 @@ import { Halo } from "../parts/halo.slint";
 
 export enum Sky { blue, pink, violet }
 
-/// Part of the text over the bay.
-component Words inherits Rectangle {
+/// Part of the text over a picture of the bay.
+export component Words inherits Rectangle {
     in property <string> text;
     // The word being typed.
     in property <bool> underlined;
     in property <bool> caret;
+    in property <length> size: 37px;
 
     width: letters.preferred-width + (root.caret ? 7px : 0px);
+    height: root.size * 1.3;
 
     letters := BrandText {
         x: 0px;
         text: root.text;
-        font-size: 37px;
-        letter-spacing: -1px;
+        font-size: root.size;
+        letter-spacing: root.size * -0.027;
         color: white;
     }
     if root.underlined: Rectangle {
@@ -35,7 +37,7 @@ component Words inherits Rectangle {
     if root.caret: Rectangle {
         x: parent.width - 2px;
         width: 2px;
-        height: 38px;
+        height: root.size * 1.03;
         background: white;
     }
 }

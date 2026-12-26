@@ -64,6 +64,23 @@
   <sub>Các trang Tiếng Việt, Anh - Việt và Funput: mỗi cài đặt có một hình cho thấy nó làm gì.</sub>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-hello.png">
+    <img src="../../assets/screenshot/windows-welcome-hello-light.png" width="270" alt="Bước chào của Funput trên Windows">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-method.png">
+    <img src="../../assets/screenshot/windows-welcome-method-light.png" width="270" alt="Bước chọn kiểu gõ của Funput trên Windows">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-try.png">
+    <img src="../../assets/screenshot/windows-welcome-try-light.png" width="270" alt="Bước gõ thử của Funput trên Windows">
+  </picture>
+  <br>
+  <sub>Lần đầu mở Funput: lời chào, chọn kiểu gõ, rồi gõ thử bằng chính bộ gõ.</sub>
+</p>
+
 ## Tính năng
 
 | | |
@@ -94,10 +111,10 @@ Không cần thêm Input Source như macOS hay Linux, Funput hoạt động ngay
 > **Vì sao là build 17763?** Đó là mốc `window-vibrancy` cần để dựng nền Acrylic cho Control Center.
 > Bản Windows cũ hơn không bị chặn chạy, nhưng không được thử nghiệm và flyout sẽ mất hiệu ứng nền.
 >
-> **Mica là Win11.** Cửa sổ Chào mừng và Chuyển mã dùng Mica trên Windows 11, và nền đục trên Windows 10.
-> Cố ý như vậy, không phải lỗi: đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/mica.rs`](src/ui/mica.rs)).
+> **Mica là Win11.** Cửa sổ Chuyển mã dùng Mica trên Windows 11, và nền đục trên Windows 10.
+> Cố ý như vậy, không phải lỗi: đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/common/look/mica.rs`](src/ui/common/look/mica.rs)).
 >
-> Cửa sổ Cài đặt không dùng Mica: nó vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
+> Cửa sổ Cài đặt và Chào mừng không dùng Mica: chúng vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
 > Windows 10 không cho tô nên giữ thanh tiêu đề sáng/tối mặc định.
 
 ## Cài đặt
@@ -315,7 +332,7 @@ platforms/windows/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
     background/    hook/ (input: keyboard · mouse; foreground) · hotkey/ · inject/ · keymap · tray/
     shared/        shell/ · commands/ · update/ · packaged/ (MSIX · startup_task) · canonical_exe
-    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · mica.rs
+    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · onboarding/
   msix/          AppxManifest template · Assets/ (Icons · Tiles, sinh bằng render-assets.ps1 từ assets/logo.png)
   scripts/
     build-release.ps1 · build-release.sh

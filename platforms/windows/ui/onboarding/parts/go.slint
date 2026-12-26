@@ -1,0 +1,44 @@
+// The key that goes on to the next step.
+
+import { BrandText } from "../../kit/text.slint";
+import { Pressable } from "../../kit/buttons/pressable.slint";
+
+/// Its colours are those of the picture it lies on, the same in light and dark.
+export component GoKey inherits Pressable {
+    in property <bool> large;
+    private property <length> radius: root.large ? 19px : 15px;
+    private property <length> lift: root.pressed ? 3px : root.has-hover ? -2px : 0px;
+    animate lift { duration: 120ms; }
+
+    width: name.preferred-width + (root.large ? 80px : 52px);
+    height: root.large ? 58px : 46px;
+
+    Rectangle {
+        y: 5px;
+        border-radius: root.radius;
+        background: #35105f;
+        drop-shadow-offset-y: 5px;
+        drop-shadow-blur: 26px;
+        drop-shadow-color: #ff3f8a66;
+    }
+    Rectangle {
+        y: 2px;
+        border-radius: root.radius;
+        background: #4c1583;
+    }
+    Rectangle {
+        y: root.lift;
+        height: root.height;
+        border-radius: root.radius;
+        background: @linear-gradient(115deg, #f56a1c, #f0246f 42%, #9430e6);
+        inner-shadow-offset-y: 1.5px;
+        inner-shadow-blur: 2px;
+        inner-shadow-color: #ffffff88;
+        name := BrandText {
+            y: (parent.height - self.height) / 2 - 1px;
+            text: root.label;
+            font-size: root.large ? 17px : 15px;
+            color: white;
+        }
+    }
+}

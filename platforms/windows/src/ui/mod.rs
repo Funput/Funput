@@ -23,8 +23,8 @@ mod models;
 mod onboarding;
 mod quick;
 mod settings;
+mod trial;
 
-pub mod mica;
 pub mod recorder;
 pub mod system_accent;
 

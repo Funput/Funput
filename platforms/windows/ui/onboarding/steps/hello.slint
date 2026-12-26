@@ -1,0 +1,48 @@
+// Before dawn: the logo, and "Xin chào" typed key by key.
+
+import { Look } from "../../kit/look.slint";
+import { BrandLogo } from "../../kit/brand.slint";
+import { Words } from "../../kit/page/scene.slint";
+import { GoKey } from "../parts/go.slint";
+import { TypedKeys } from "../parts/keys.slint";
+import { Stage } from "../parts/stage.slint";
+import { Welcome } from "../state.slint";
+
+export component HelloStep inherits Stage {
+    callback on();
+
+    // The keys pressed so far. All of them at once when Windows wants nothing to move.
+    private property <int> pressed;
+    private property <int> count: Welcome.greeting.length - 1;
+    private property <int> shown: Look.motion ? root.pressed : root.count;
+    Timer {
+        interval: 190ms;
+        running: root.shown < root.count;
+        triggered => { root.pressed += 1; }
+    }
+
+    BrandLogo {
+        y: 34px;
+        height: 84px;
+    }
+    Words {
+        y: 140px;
+        size: 58px;
+        text: Welcome.greeting[root.shown];
+        caret: true;
+        accessible-role: text;
+        accessible-label: "Xin chào";
+    }
+    TypedKeys {
+        y: 356px;
+        width: 100%;
+        keys: Welcome.greeting-keys;
+        pressed: root.shown;
+    }
+    GoKey {
+        y: 438px;
+        large: true;
+        label: "Bắt đầu";
+        clicked => { root.on(); }
+    }
+}

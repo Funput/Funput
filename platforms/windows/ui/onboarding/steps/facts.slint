@@ -1,0 +1,114 @@
+// The three cards under the word to try: the keys that switch, where Funput stays, and
+// whether it starts with Windows.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Icon, Picture } from "../../kit/picture.slint";
+import { Card } from "../../kit/page/card.slint";
+import { Keycap } from "../../kit/keys/keycap.slint";
+import { KeySlider } from "../../kit/keys/slider.slint";
+import { Combo } from "../../kit/parts/caps.slint";
+import { Well } from "../../kit/parts/well.slint";
+import { Welcome } from "../state.slint";
+
+export component ToggleCard inherits Card {
+    title: "Phím chuyển Anh - Việt";
+    tint: QuickTint.violet;
+
+    HorizontalLayout {
+        y: 6px;
+        height: 40px;
+        cross-axis-alignment: center;
+        alignment: space-between;
+        Combo { keys: Welcome.toggle-keys; }
+        // Three keys leave no room for it.
+        if Welcome.toggle-keys.length < 3: HorizontalLayout {
+            cross-axis-alignment: center;
+            spacing: 8px;
+            BrandText {
+                text: "EN";
+                font-size: 19px;
+            }
+            Icon {
+                size: 18px;
+                source: @image-url("../../kit/keys/icons/swap.svg");
+            }
+            BrandText {
+                text: "VI";
+                font-size: 19px;
+                color: Look.tint-ink(QuickTint.violet);
+            }
+        }
+    }
+}
+
+export component TrayCard inherits Card {
+    title: "Biểu tượng ở khay";
+    tint: QuickTint.warm;
+
+    // The corner of the taskbar, drawn.
+    Well {
+        y: 6px;
+        height: 40px;
+        radius: 13px;
+        HorizontalLayout {
+            padding-left: 9px;
+            padding-right: 12px;
+            spacing: 9px;
+            cross-axis-alignment: center;
+            Icon {
+                size: 16px;
+                source: @image-url("../../kit/keys/icons/more.svg");
+            }
+            Rectangle {
+                width: 30px;
+                height: 28px;
+                Keycap {
+                    radius: 9px;
+                    rise: 1px;
+                }
+                Picture {
+                    width: 13px;
+                    height: 16px;
+                    source: @image-url("../../kit/art/logo.svg");
+                }
+            }
+            Icon {
+                size: 17px;
+                source: @image-url("../../kit/keys/icons/wifi.svg");
+            }
+            Icon {
+                size: 17px;
+                source: @image-url("../../kit/keys/icons/sound.svg");
+            }
+            Text {
+                accessible-role: none;
+                horizontal-stretch: 1;
+                horizontal-alignment: right;
+                text: "07:30";
+                font-size: 13px;
+                font-weight: 600;
+                color: Look.muted;
+            }
+        }
+    }
+}
+
+export component AutostartCard inherits Card {
+    title: "Tự khởi động";
+    tint: QuickTint.cool;
+    lit: Welcome.launch-at-login;
+
+    KeySlider {
+        y: 6px;
+        height: 40px;
+        radius: 13px;
+        inset: 4px;
+        font-size: 13.5px;
+        label: root.title;
+        options: ["Tắt", "Bật"];
+        flips: true;
+        current: Welcome.launch-at-login ? 1 : 0;
+        picked(i) => { Welcome.set-launch(i == 1); }
+    }
+}

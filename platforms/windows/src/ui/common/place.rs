@@ -15,10 +15,9 @@ mod opening;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{LogicalSize, PhysicalPosition};
-use windows::Win32::Foundation::{HWND, POINT, RECT};
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
+use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
 
-use crate::shared::monitor;
 use frame::Frame;
 use opening::Opening;
 
@@ -37,12 +36,7 @@ use opening::Opening;
 /// move it. Only a weak handle waits for that turn, so a window closed before then
 /// is skipped rather than kept alive.
 pub(crate) fn center_on_open<C: Opening>(component: &C) {
-    let target = monitor::at(cursor());
-    let work = monitor::work_area(target);
-    let frame = Frame {
-        scale: monitor::scale(target),
-        dpi: monitor::dpi(target),
-    };
+    let (frame, work) = Frame::under_cursor();
     let wanted = component.open_size();
     let size = frame.fit(wanted, work);
     if size != wanted {
@@ -110,12 +104,12 @@ fn outer_size(hwnd: HWND) -> Option<(i32, i32)> {
     (width > 0 && height > 0).then_some((width, height))
 }
 
-fn cursor() -> POINT {
-    let mut point = POINT::default();
-    // SAFETY: `point` is a valid out-pointer. On failure it stays at the origin,
-    // which resolves to the primary monitor.
-    let _ = unsafe { GetCursorPos(&mut point) };
-    point
+/// How much of its size, at most all of it, a window that is drawn at one size only may
+/// have to fit on the screen it will open on.
+pub(crate) fn shrink_to_fit(wanted: (f32, f32)) -> f32 {
+    let (frame, work) = Frame::under_cursor();
+    let (width, height) = frame.fit(wanted, work);
+    (width / wanted.0).min(height / wanted.1)
 }
 
 /// Top-left of a window of outer `size` centred in `work`, physical pixels.

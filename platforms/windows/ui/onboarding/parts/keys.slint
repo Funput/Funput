@@ -1,0 +1,28 @@
+// The keys that type the words over the bay.
+
+import { QuickTint } from "../../kit/look.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { TypedKey } from "../state.slint";
+
+/// Lit from warm to cool along the row. Decoration to a screen reader.
+export component TypedKeys inherits HorizontalLayout {
+    in property <[TypedKey]> keys;
+    // How many of the keys may be lit; all of them unless told.
+    in property <int> pressed: root.keys.length;
+
+    height: 40px;
+    alignment: center;
+    spacing: 7px;
+
+    for key[i] in root.keys: ArtKey {
+        width: key.text == "" ? 14px : 40px;
+        visible: key.text != "";
+        radius: 12px;
+        font-size: 15.5px;
+        text: key.text;
+        lit: key.lit && i < root.pressed;
+        tint: i * 3 < root.keys.length ? QuickTint.warm
+            : i * 3 < root.keys.length * 2 ? QuickTint.violet
+            : QuickTint.cool;
+    }
+}

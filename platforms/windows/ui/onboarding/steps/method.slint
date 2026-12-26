@@ -1,0 +1,51 @@
+// Dawn: the typing method, and how each types the word over the bay.
+
+import { QuickTint } from "../../kit/look.slint";
+import { Words } from "../../kit/page/scene.slint";
+import { MethodChoice } from "../parts/choice.slint";
+import { TypedKeys } from "../parts/keys.slint";
+import { Stage } from "../parts/stage.slint";
+import { Welcome } from "../state.slint";
+
+export component MethodStep inherits Stage {
+    private property <[QuickTint]> tints: [QuickTint.warm, QuickTint.violet, QuickTint.cool];
+
+    asks: "Bạn quen gõ kiểu nào?";
+
+    HorizontalLayout {
+        y: 62px;
+        x: (parent.width - self.width) / 2;
+        width: self.preferred-width;
+        spacing: 13px;
+        Words {
+            size: 50px;
+            text: "Non";
+        }
+        Words {
+            size: 50px;
+            text: "nước";
+            underlined: true;
+            caret: true;
+        }
+    }
+    TypedKeys {
+        y: 150px;
+        width: 100%;
+        keys: Welcome.sample-keys;
+    }
+    HorizontalLayout {
+        accessible-role: groupbox;
+        accessible-label: "Kiểu gõ";
+        x: 60px;
+        y: 322px;
+        width: parent.width - 120px;
+        height: 132px;
+        spacing: 16px;
+        for option[i] in Welcome.methods: MethodChoice {
+            option: option;
+            tint: root.tints[i];
+            chosen: i == Welcome.method;
+            picked => { Welcome.pick-method(i); }
+        }
+    }
+}

@@ -1,76 +1,87 @@
-// First-run onboarding: flat on Mica — brand-first welcome through ready.
+// The welcome window, on the first run: hello, the typing method, and a word to try, over
+// a bay where the sun comes up. Rust (src/ui/onboarding/) fills `Welcome`.
 
-import { Theme, Dot, PrimaryButton, GhostButton } from "../theme/mod.slint";
-import { Backdrop } from "../shell/backdrop.slint";
-import { WelcomeStep } from "welcome.slint";
-import { OnboardingMethodStep } from "method/step.slint";
-import { HowItWorksStep } from "how.slint";
-import { ReadyStep } from "ready.slint";
+import { Theme } from "../theme/mod.slint";
+import { Bay } from "bay/sky.slint";
+import { Foot } from "parts/foot.slint";
+import { HelloStep } from "steps/hello.slint";
+import { MethodStep } from "steps/method.slint";
+import { TryStep } from "steps/try.slint";
+import { Welcome } from "state.slint";
 
 export component OnboardingWindow inherits Window {
-    title: "Chào mừng đến Funput";
+    // Below 1 on a screen too small for the picture at its own size.
+    in property <float> scale: 1;
+    out property <length> open-width: 880px;
+    out property <length> open-height: 588px;
+
+    title: "Funput";
     icon: @image-url("../../../../assets/svg/funput_logo.svg");
-    width: 520px;
-    height: 600px;
+    width: root.open-width * root.scale;
+    height: root.open-height * root.scale;
     default-font-family: "Segoe UI Variable Text";
-    background: Theme.mica ? transparent : Theme.window-base;
+    background: bay.top;
 
-    in property <string> method;
-    in-out property <bool> launch-at-login;
-    in-out property <int> step: 0;
+    // The title bar goes on with the sky, painted from Rust. Windows gives it back its
+    // own colours when it turns light or dark.
+    out property <color> sky: bay.top;
+    callback look-changed();
+    private property <bool> dark: Theme.dark;
+    changed sky => { root.look-changed(); }
+    changed dark => { root.look-changed(); }
 
-    callback pick-method(string);
-    callback set-launch(bool);
-    callback finish();
+    private property <int> last: 2;
+    function go(step: int) {
+        if step > root.last {
+            Welcome.finish();
+        } else {
+            Welcome.step = max(step, 0);
+            // What had it is gone. The word to try takes it for itself.
+            keys.focus();
+        }
+    }
 
-    if !Theme.mica: Backdrop { }
-
-    VerticalLayout {
-        padding: Theme.sp-xl;
-        spacing: Theme.sp-lg;
-
-        VerticalLayout {
-            vertical-stretch: 1;
-            min-height: 320px;
-            alignment: center;
-            spacing: Theme.sp-sm;
-
-            if root.step == 0: WelcomeStep { }
-            if root.step == 1: OnboardingMethodStep {
-                method: root.method;
-                pick-method(value) => { root.pick-method(value); }
+    forward-focus: keys;
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: root.open-width;
+        height: root.open-height;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale: root.scale;
+        key-pressed(event) => {
+            // While a word is tried, Enter is only a key that does nothing.
+            if event.text == Key.Return && Welcome.step < root.last {
+                root.go(Welcome.step + 1);
+                return accept;
             }
-            if root.step == 2: HowItWorksStep { }
-            if root.step == 3: ReadyStep {
-                launch-at-login <=> root.launch-at-login;
-                set-launch(v) => { root.set-launch(v); }
+            if Welcome.step == 1 && event.text == Key.RightArrow {
+                Welcome.pick-method(min(Welcome.method + 1, Welcome.methods.length - 1));
+                return accept;
             }
+            if Welcome.step == 1 && event.text == Key.LeftArrow {
+                Welcome.pick-method(max(Welcome.method - 1, 0));
+                return accept;
+            }
+            reject
         }
 
-        HorizontalLayout {
-            spacing: Theme.sp-md;
-            if root.step > 0: GhostButton {
-                text: "Quay lại";
-                clicked => { root.step -= 1; }
-            }
-            Rectangle {
-                horizontal-stretch: 1;
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 6px;
-                    for i in [0, 1, 2, 3]: Dot { on: i == root.step; }
-                }
-            }
-            PrimaryButton {
-                text: root.step < 3 ? "Tiếp tục" : "Bắt đầu";
-                clicked => {
-                    if root.step < 3 {
-                        root.step += 1;
-                    } else {
-                        root.finish();
-                    }
-                }
-            }
+        bay := Bay {
+            step: Welcome.step;
+        }
+        if Welcome.step == 0: HelloStep {
+            on => { root.go(1); }
+        }
+        if Welcome.step == 1: MethodStep { }
+        if Welcome.step == 2: TryStep { }
+        if Welcome.step > 0: Foot {
+            x: 60px;
+            y: parent.height - self.height - 24px;
+            width: parent.width - 120px;
+            step: Welcome.step;
+            last: root.last;
+            back => { root.go(Welcome.step - 1); }
+            on => { root.go(Welcome.step + 1); }
         }
     }
 }

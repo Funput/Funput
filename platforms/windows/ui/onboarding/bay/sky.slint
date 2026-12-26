@@ -1,0 +1,117 @@
+// The bay the welcome window opens on. It is before dawn at the first step, dawn at the
+// second and day at the third: the sky changes, the sun climbs and the boat sails on.
+//
+// One set of drawings serves the three: what changes colour is an alpha mask, coloured
+// here. The picture is the same in light and dark.
+
+import { Look } from "../../kit/look.slint";
+import { Sun } from "sun.slint";
+
+struct Hour {
+    // The sky from the top down to the horizon, and the water from there.
+    sky: color,
+    haze: color,
+    horizon: color,
+    water: color,
+    depth: color,
+    hills: color,
+    glow: color,
+    // The middle of the sun, and the left of the boat.
+    sun-x: length,
+    sun-y: length,
+    boat-x: length,
+    stars: float,
+    birds: float,
+}
+
+/// A drawing as large as the whole picture.
+component Layer inherits Image {
+    accessible-role: none;
+    x: 0px;
+    y: 0px;
+    width: 880px;
+    height: 588px;
+}
+
+/// Drawn for 880 by 588.
+export component Bay inherits Rectangle {
+    in property <int> step;
+    // Under the title bar, which is painted to match.
+    out property <color> top: root.sky;
+
+    private property <[Hour]> hours: [
+        { sky: #221466, haze: #6d4fd0, horizon: #f2a08f, water: #7d5fd6, depth: #20175a, hills: #1c1450, glow: #ffbe94, sun-x: 440px, sun-y: 290px, boat-x: 336px, stars: 1, birds: 0 },
+        { sky: #4a1080, haze: #dc52a8, horizon: #ffca93, water: #e264ae, depth: #32105a, hills: #2c0e52, glow: #ffca93, sun-x: 496px, sun-y: 238px, boat-x: 411px, stars: 0.55, birds: 1 },
+        { sky: #1639a2, haze: #4b9df9, horizon: #ffe3b5, water: #5aa8fb, depth: #12367d, hills: #0f2d6b, glow: #ffdfac, sun-x: 776px, sun-y: 104px, boat-x: 477px, stars: 0, birds: 1 },
+    ];
+    private property <Hour> now: root.hours[root.step];
+    private property <duration> turn: Look.motion ? 900ms : 0ms;
+    private property <length> horizon-y: 312px;
+
+    private property <color> sky: root.now.sky;
+    private property <color> haze: root.now.haze;
+    private property <color> horizon: root.now.horizon;
+    private property <color> water: root.now.water;
+    private property <color> depth: root.now.depth;
+    private property <color> hills: root.now.hills;
+    private property <float> stars: root.now.stars;
+    private property <float> birds: root.now.birds;
+    private property <length> boat-x: root.now.boat-x;
+    animate sky, haze, horizon, water, depth, hills, stars, birds { duration: root.turn; easing: ease-in-out; }
+    animate boat-x { duration: root.turn * 1.5; easing: ease-in-out; }
+
+    Rectangle {
+        y: 0px;
+        height: root.horizon-y + 1px;
+        background: @linear-gradient(180deg, root.sky, root.haze 55%, root.horizon);
+        clip: true;
+        Layer {
+            source: @image-url("art/stars.svg");
+            colorize: white.with-alpha(root.stars);
+            visible: root.stars > 0;
+        }
+        Sun {
+            middle-x: root.now.sun-x;
+            middle-y: root.now.sun-y;
+            glow: root.now.glow;
+            turn: root.turn;
+        }
+    }
+    Layer {
+        source: @image-url("art/clouds.svg");
+    }
+    Rectangle {
+        y: root.horizon-y;
+        height: root.height - self.y;
+        background: @linear-gradient(180deg, root.water, root.depth);
+    }
+    Layer {
+        source: @image-url("art/ripples.svg");
+    }
+    Layer {
+        source: @image-url("art/hills.svg");
+        colorize: root.hills;
+    }
+    Image {
+        accessible-role: none;
+        x: root.boat-x;
+        y: 283px;
+        width: 62px;
+        height: 65px;
+        source: @image-url("art/boat.svg");
+    }
+    Image {
+        accessible-role: none;
+        x: 234px;
+        y: 178px;
+        source: @image-url("art/birds.svg");
+        colorize: white.with-alpha(root.birds * 0.8);
+        visible: root.birds > 0;
+    }
+    // Quietens the water for what lies on it.
+    Rectangle {
+        y: 298px;
+        height: root.height - self.y;
+        background: @linear-gradient(180deg, #0a063000, #0a063080);
+    }
+}

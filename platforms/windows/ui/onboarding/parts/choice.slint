@@ -1,0 +1,96 @@
+// A typing method on a card of its own: what it is called, and one letter it types.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Icon } from "../../kit/picture.slint";
+import { CardBody } from "../../kit/page/card.slint";
+import { KeyGlow } from "../../kit/keys/keycap.slint";
+import { Place } from "../../kit/keys/track.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { MethodOption } from "../state.slint";
+
+export component MethodChoice inherits Rectangle {
+    in property <MethodOption> option;
+    in property <QuickTint> tint;
+    in property <bool> chosen;
+    callback picked();
+
+    private property <length> lift: root.chosen ? -8px : touch.has-hover ? -3px : 0px;
+    animate lift { duration: Look.motion ? 280ms : 0ms; easing: cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+    touch := Place {
+        label: root.option.name + ", gõ ra " + root.option.gives;
+        chosen: root.chosen;
+        clicked => {
+            if !self.chosen {
+                root.picked();
+            }
+        }
+    }
+    Rectangle {
+        y: root.lift;
+        height: root.height;
+        KeyGlow {
+            y: parent.height * 0.4;
+            width: parent.width * 0.94;
+            height: parent.height * 0.72;
+            light: Look.halo(root.tint);
+            on: root.chosen;
+        }
+        CardBody {
+            tint: root.tint;
+            lit: root.chosen;
+        }
+        if root.chosen: Rectangle {
+            border-radius: 22px;
+            border-width: 2.5px;
+            border-color: Look.rainbow;
+        }
+        BrandText {
+            x: 20px;
+            y: 22px;
+            text: root.option.name;
+            font-size: 16.5px;
+        }
+        if root.chosen: Rectangle {
+            x: parent.width - self.width - 18px;
+            y: 20px;
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            background: Look.tint(root.tint);
+            Icon {
+                size: 14px;
+                source: @image-url("../../kit/keys/icons/check.svg");
+                ink: Look.on-tint;
+            }
+        }
+        HorizontalLayout {
+            x: 20px;
+            y: 66px;
+            height: 38px;
+            spacing: 7px;
+            cross-axis-alignment: center;
+            for key in root.option.keys: ArtKey {
+                width: 36px;
+                height: 36px;
+                radius: 11px;
+                font-size: 15px;
+                text: key;
+            }
+            Rectangle {
+                width: 26px;
+                height: 20px;
+                Icon {
+                    size: 20px;
+                    source: @image-url("../../kit/keys/icons/gives.svg");
+                }
+            }
+            BrandText {
+                text: root.option.gives;
+                font-size: 27px;
+                color: Look.tint-ink(root.tint);
+            }
+        }
+    }
+}
