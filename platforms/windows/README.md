@@ -371,7 +371,7 @@ platforms/windows/
 
 | | |
 |---|---|
-| Rust | `1.99.1` ([`rust-toolchain.toml`](../../rust-toolchain.toml)), Slint 1.17 cần ≥ 1.92 |
+| Rust | `1.101.0` ([`rust-toolchain.toml`](../../rust-toolchain.toml)), Slint 1.17 cần ≥ 1.92 |
 | Slint | `1.17` · winit · renderer **Skia** · style Fluent *(chọn trong [`build.rs`](build.rs))* |
 | Win32 | `windows` 0.62 · `window-vibrancy` 0.8: nền mờ của Control Center |
 | Tray | `tray-icon` 0.24 *(không WebView2)* |
