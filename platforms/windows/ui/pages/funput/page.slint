@@ -1,6 +1,8 @@
 // Settings → "Funput": whether there is a newer version, and what is done with the app
 // itself rather than with typing.
 
+import { Look } from "../../kit/look.slint";
+import { Icon } from "../../kit/picture.slint";
 import { CardRow, Lead, LeadText, PageFrame } from "../../kit/page/frame.slint";
 import { Scene, Sky } from "../../kit/page/scene.slint";
 import { BackupCard } from "cards/backup.slint";
@@ -15,6 +17,23 @@ export component FunputPage inherits PageFrame {
         LeadText {
             title: "Cập nhật";
             UpdatePanel { }
+            // Windows keeps every keyboard hook out of those.
+            HorizontalLayout {
+                alignment: start;
+                cross-axis-alignment: center;
+                spacing: 8px;
+                Icon {
+                    size: 16px;
+                    source: @image-url("../../kit/keys/icons/warning.svg");
+                }
+                Text {
+                    text: "Không gõ được vào ứng dụng chạy quyền quản trị";
+                    accessible-role: text;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Look.muted;
+                }
+            }
         }
         Scene {
             picture-h: root.picture-h;
