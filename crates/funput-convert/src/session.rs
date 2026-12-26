@@ -21,16 +21,15 @@
 
 mod act;
 mod casing;
-mod job;
+mod pick;
 mod query;
 mod view;
 
 use crate::batch::Entry;
 use crate::casing::Casing;
-use crate::{at, clamp};
 
-pub use job::Job;
-pub use view::{Mode, Row, Unreadable, View};
+pub use act::Job;
+pub use view::{Glance, Mode, Row, Run, Unreadable, View, glance};
 
 /// How many rows a shell is shown at once until it asks for more.
 const WINDOW: usize = 500;
@@ -43,6 +42,9 @@ pub struct Session {
     pub(super) unreadable: Vec<Unreadable>,
     pub(super) window: (usize, usize),
     pub(super) casing: Casing,
+    /// The file of a batch that is being looked at.
+    pub(super) focus: Option<usize>,
+    turned: Option<pick::Turned>,
     view: View,
 }
 
@@ -64,6 +66,8 @@ impl Session {
             unreadable: Vec::new(),
             window: (0, WINDOW),
             casing: Casing::default(),
+            focus: None,
+            turned: None,
             view: View::default(),
         }
     }
@@ -76,33 +80,7 @@ impl Session {
         // A new document is not the old one under a different name: the transforms
         // pressed on the last paragraph belong to it, exactly as its charset did.
         self.casing.clear();
-    }
-
-    /// Clamped on the way in, not on the way out: [`View::target`] is a position a
-    /// shell feeds straight back into its own menu, so it has to be one that exists.
-    /// A host storing the index across releases is exactly why `ALL` is append-only.
-    pub fn set_target(&mut self, index: usize) {
-        self.target = clamp(index);
-    }
-
-    /// The source picker was used.
-    ///
-    /// The same picker serves a pasted paragraph and a single file — they share the
-    /// text shape on screen — so it has to land on whichever one is showing. Getting
-    /// this wrong is invisible: it writes into the slot nobody can see.
-    pub fn pick_source(&mut self, index: Option<usize>) {
-        match self.files.as_mut_slice() {
-            [only] => only.charset = index.map(at),
-            _ => self.source = index.map(clamp),
-        }
-    }
-
-    /// A row's own picker, in the batch shape. `row` counts from the whole batch,
-    /// not from the window.
-    pub fn pick_row_source(&mut self, row: usize, index: usize) {
-        if let Some(entry) = self.files.get_mut(row) {
-            entry.charset = Some(at(index));
-        }
+        self.turned = None;
     }
 
     /// Take the result of a [`crate::scan`].
@@ -115,6 +93,8 @@ impl Session {
         self.input.clear();
         self.source = None;
         self.casing.clear();
+        self.focus = None;
+        self.turned = None;
         self.files = scan.entries;
         self.unreadable = scan.unreadable;
         // Back to the top of the list, but the cap the shell asked for survives: how

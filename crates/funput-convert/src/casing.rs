@@ -14,7 +14,10 @@
 //! button's label is not that. `funput case` never needs one — clap writes English
 //! help — so core would carry Vietnamese for a single caller.
 
-use funput_core::charset::{self, Charset, Rendered};
+mod render;
+
+pub(crate) use render::{read, render};
+
 use funput_core::textcase::{Options, Transform, apply};
 
 /// The five transforms, in the order a window offers them.
@@ -93,6 +96,18 @@ impl Casing {
         self.transforms.clear();
     }
 
+    pub(crate) fn is_empty(&self) -> bool {
+        self.transforms.is_empty()
+    }
+
+    /// The same options with no transform pressed.
+    pub(crate) fn emptied(&self) -> Self {
+        Self {
+            transforms: Vec::new(),
+            options: self.options,
+        }
+    }
+
     pub fn options(&self) -> Options {
         self.options
     }
@@ -119,27 +134,10 @@ impl Casing {
     }
 }
 
-/// Read a document, change its case, and write it out as `to` spells it.
-///
-/// **The only place a conversion happens in this crate.** Four callers need the same
-/// answer — the preview pane, the clipboard, the bytes a file receives, and the
-/// `N chữ sẽ mất` note on a batch row — and the note is the one that proves why:
-/// UPPERCASE makes letters TCVN3 has no room for, so a note counted before the
-/// transform would promise a cost the file will not keep to.
-pub(crate) fn render(text: &str, from: Charset, casing: &Casing, to: Charset) -> Rendered {
-    let mut pivoted = charset::read(text, from);
-    if !casing.transforms.is_empty() {
-        // Assigned rather than rebuilt: `Pivoted` is `#[non_exhaustive]`, and the two
-        // counters beside the text describe the *reading* — how much of the source
-        // charset was undefined, how much it respelled — which changing the case
-        // neither adds to nor excuses.
-        pivoted.text = casing.run(&pivoted.text);
-    }
-    charset::render(&pivoted, to)
-}
-
 #[cfg(test)]
 mod tests {
+    use funput_core::charset::Charset;
+
     use super::*;
 
     /// A shell stores a menu position, so every position has to mean one transform

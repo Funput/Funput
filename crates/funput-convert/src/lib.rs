@@ -42,8 +42,8 @@ pub use funput_core::charset;
 use funput_core::charset::Charset;
 
 pub use batch::{OUT_DIR, Outcome, Scan, report};
-pub use session::{Job, Mode, Row, Session, Unreadable, View};
-pub use text::{capped, unreadable_line, warning};
+pub use session::{Glance, Job, Mode, Row, Run, Session, Unreadable, View, glance};
+pub use text::{brief, capped, unreadable_line, warning};
 
 /// The charset a menu position names, clamped.
 ///

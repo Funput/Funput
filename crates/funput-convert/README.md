@@ -41,11 +41,14 @@ pub use funput_core::charset;   // để consumer chỉ cần MỘT dependency
 // Một kiểu, một truy vấn
 pub struct Session;
 impl Session {
-    // sáu lệnh sửa — tám luật, mỗi luật một chỗ duy nhất
-    fn set_input(&mut self, text: String);
+    // các lệnh sửa, mỗi luật một chỗ duy nhất
+    fn set_input(&mut self, text: String);      // văn bản mới, nhận diện lại
+    fn amend_input(&mut self, text: String);    // sửa tay, giữ những gì đã chọn
     fn set_target(&mut self, index: usize);
     fn pick_source(&mut self, index: Option<usize>);
     fn pick_row_source(&mut self, row: usize, index: usize);
+    fn focus(&mut self, row: Option<usize>);    // xem một tệp của lô
+    fn turn(&mut self);                         // đảo chiều; hai lần là về bản gốc
     fn adopt(&mut self, scan: Scan);
     fn set_row_window(&mut self, first: usize, len: usize);
     fn reset(&mut self);
@@ -56,21 +59,31 @@ impl Session {
     fn batch_job(&self) -> Job;             // lô, để mang ra khỏi luồng UI
     fn result_text(&self) -> Option<String>; // chép — TOÀN VĂN, không cắt
     fn save_bytes(&self) -> Option<Vec<u8>>;
+
+    // vài chữ của tài liệu, cho nơi không đủ chỗ hiện cả trang
+    fn glance(&self) -> Glance;                 // mấy từ đầu, trước và sau
+    fn read_as_each(&self) -> Vec<String>;      // một dòng, đọc theo từng bảng mã
+    fn written_as_each(&self) -> Vec<String>;   // một dòng, viết theo từng bảng mã
+    fn marked(&self) -> Vec<Run>;               // kết quả, tách riêng chữ bị đổi
 }
 
 #[non_exhaustive] pub struct View { mode, target, source, from_file, file_name,
-    input_preview: Option<String>, output_preview, warning,
+    input_preview: Option<String>, output_preview, warning, brief,
     rows: Vec<Row>, rows_first, rows_total, out_dir, ready, unreadable }
-#[non_exhaustive] pub struct Row { name, charset: Option<usize>, note }
+#[non_exhaustive] pub struct Row { name, charset: Option<usize>, note, snippet }
 #[non_exhaustive] pub struct Unreadable { name, reason }
+#[non_exhaustive] pub struct Glance { before, after }
+#[non_exhaustive] pub struct Run { text, lost }
 pub enum Mode { Empty, Text, Files }
 
 // Việc I/O, trao ra để shell chọn luồng
 pub fn scan(paths: &[PathBuf]) -> Scan;
-pub struct Job;  impl Job { fn run(self) -> Outcome; }
+pub struct Job;  impl Job { fn run(self) -> Outcome; fn run_with(self, on_file: impl FnMut(usize)) -> Outcome; }
 
 // Câu chữ
 pub fn warning(cost: &Cost, from: Charset, to: Charset) -> String;
+pub fn brief(cost: &Cost, to: Charset) -> String;
+pub fn glance(text: &str) -> Option<Glance>;   // clipboard có chữ mã cũ không
 pub fn unreadable_line(files: &[Unreadable]) -> String;
 pub fn capped(text: &str) -> String;
 
@@ -114,7 +127,7 @@ sáu chữ: một con số nói cho người ta biết có gì đó sai mà khô
 
 ## Test
 
-15 test colocated, chạy bằng `cargo test -p funput-convert` (và bằng
+Test colocated, chạy bằng `cargo test -p funput-convert` (và bằng
 `cargo test --workspace` ở CI). Chúng ghim những phán quyết dễ mất khi viết lại: thứ tự ưu
 tiên của hai câu cảnh báo, luật đặt tên chống đè, "một cấp, không đệ quy" của `collect`, và
 việc `normalized` **không** được đếm là mất mát.

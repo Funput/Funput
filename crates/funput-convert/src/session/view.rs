@@ -7,14 +7,19 @@
 //!
 //! Charsets are indices; paths are names. Both for the same reason.
 
-use crate::batch;
+use crate::batch::{self, Entry};
 use crate::casing;
 use crate::text;
 
-use super::{Session, at};
+use super::Session;
+use crate::at;
 
+mod marks;
+mod peek;
 mod rows;
 
+pub use marks::Run;
+pub use peek::{Glance, glance};
 pub use rows::Row;
 
 /// Which of the three shapes the window is in.
@@ -63,6 +68,8 @@ pub struct View {
     pub input_preview: Option<String>,
     pub output_preview: String,
     pub warning: String,
+    /// The same in a few words, for a shell that also shows where: see [`Session::marked`].
+    pub brief: String,
     /// The rows in the current window — see [`Session::set_row_window`].
     pub rows: Vec<Row>,
     pub rows_first: usize,
@@ -86,23 +93,28 @@ pub(super) fn build(session: &Session) -> View {
         Some((text, from, to)) => (text, Some(casing::render(text, from, &session.casing, to))),
         None => (session.text(), None),
     };
-    let single = session.files.len() == 1;
+    let open = session.open_file();
+    let (warning, brief) = match (&rendered, session.source_index()) {
+        (Some(r), Some(from)) => (
+            text::warning(&r.cost, at(from), target),
+            text::brief(&r.cost, target),
+        ),
+        _ => Default::default(),
+    };
     View {
         mode: session.mode(),
         target: session.target,
         source: session.source_index(),
-        from_file: single,
-        file_name: single.then(|| session.files[0].name()),
+        from_file: open.is_some(),
+        file_name: open.map(Entry::name),
         // A pasted paragraph is the shell's; a file's text is ours to show.
-        input_preview: single.then(|| text::capped(text)),
+        input_preview: open.map(|_| text::capped(text)),
         // With nothing settled, show the document back rather than convert it under
         // a guess — a wrong guess dressed up as a result is what this window exists
         // to prevent.
         output_preview: text::capped(rendered.as_ref().map_or(text, |r| &r.text)),
-        warning: match (&rendered, session.conversion()) {
-            (Some(r), Some((_, from, _))) => text::warning(&r.cost, from, target),
-            _ => String::new(),
-        },
+        warning,
+        brief,
         rows: rows::rows(session, target),
         rows_first: session.window.0,
         rows_total: session.files.len(),
