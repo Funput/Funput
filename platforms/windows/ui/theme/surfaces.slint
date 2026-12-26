@@ -1,4 +1,4 @@
-// The page heading and the logo.
+// The page heading.
 
 import { Palette } from "std-widgets.slint";
 import { Theme } from "tokens.slint";
@@ -21,28 +21,5 @@ export component PageHeader inherits VerticalLayout {
         font-size: Theme.font-caption;
         color: Theme.subtle;
         wrap: word-wrap;
-    }
-}
-
-/// The Funput logo in a square of `size`, the F placed as in assets/logo.png.
-///
-/// Drawn from the vector file: the renderer scales a PNG down by sampling a few
-/// pixels and skipping the rest, which left the curves jagged (#802). Two things
-/// keep the drawing from being resampled after all:
-///   * logo.svg is cropped to the F, so the F's straight edges start at the
-///     image's origin, which the renderer puts on a whole pixel.
-///   * The image is a multiple of 4px wide, which is a whole number of pixels at
-///     125 %, 150 % and 175 % as well.
-export component Logo inherits Rectangle {
-    in property <length> size;
-    width: root.size;
-    height: root.size;
-
-    Image {
-        source: @image-url("../../icons/logo.svg");
-        x: root.size * 261 / 1024;
-        y: root.size * 144 / 1024;
-        width: ceil(root.size * 0.75 / 4px) * 4px;
-        height: self.width;
     }
 }

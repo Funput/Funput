@@ -1,0 +1,24 @@
+// The sun over the bay, and its light on the sky around it.
+
+/// As large as the light reaches; placed by its middle.
+export component Sun inherits Rectangle {
+    in property <length> middle-x;
+    in property <length> middle-y;
+    in property <color> glow;
+    in property <duration> turn;
+
+    x: root.middle-x - 210px;
+    y: root.middle-y - 210px;
+    width: 420px;
+    height: 420px;
+    // The gradient ends in the corners, which are 1.4 times as far as the sides.
+    background: @radial-gradient(circle, root.glow.with-alpha(0.8), root.glow.with-alpha(0) 70%);
+    animate x, y { duration: root.turn * 1.2; easing: ease-in-out; }
+
+    Rectangle {
+        width: 88px;
+        height: 88px;
+        border-radius: 44px;
+        background: #fff9d9;
+    }
+}

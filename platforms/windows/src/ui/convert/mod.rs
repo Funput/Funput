@@ -23,7 +23,8 @@ use std::path::PathBuf;
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 
-use crate::ui::{common, mica, system_accent};
+use crate::ui::common::{self, look::mica};
+use crate::ui::system_accent;
 use crate::{ConvertWindow, Theme};
 
 use view::{WINDOW, ask, current, edit};

@@ -1,0 +1,83 @@
+// Day: a word to try, typed by the engine the keyboard uses, and what is worth knowing
+// before the window closes.
+
+import { Look } from "../../kit/look.slint";
+import { Words } from "../../kit/page/scene.slint";
+import { BrandText } from "../../kit/text.slint";
+import { AutostartCard, ToggleCard, TrayCard } from "facts.slint";
+import { TypedKeys } from "../parts/keys.slint";
+import { Stage } from "../parts/stage.slint";
+import { Welcome } from "../state.slint";
+
+/// Glass over the sky. The hook does not reach Funput's own windows, so Rust types here.
+component TryField inherits FocusScope {
+    accessible-role: text-input;
+    accessible-label: "Gõ thử";
+    accessible-value: Welcome.trial;
+    private property <bool> empty: Welcome.trial == "";
+
+    init => { self.focus(); }
+    key-pressed(event) => {
+        if event.modifiers.control || event.modifiers.alt || event.modifiers.meta
+            || event.text == Key.Tab || event.text == Key.Escape || event.text == Key.Return {
+            return reject;
+        }
+        // One line, and nothing scrolls: a longer one is not taken.
+        if words.width < root.width - 70px || event.text == Key.Backspace {
+            Welcome.try-key(event.text);
+        }
+        return accept;
+    }
+
+    Rectangle {
+        border-radius: 24px;
+        border-width: Welcome.trial-done ? 2.5px : root.has-focus ? 1.5px : 1px;
+        border-color: Welcome.trial-done ? white : root.has-focus ? #ffffff9c : #ffffff50;
+        background: Welcome.trial-done ? #ffffff40 : #ffffff26;
+        animate background, border-color { duration: Look.slide; }
+    }
+    TouchArea {
+        mouse-cursor: text;
+        clicked => { root.focus(); }
+    }
+    words := Words {
+        // Before what stands there until something is typed.
+        x: (parent.width - (root.empty ? hint.width + 24px : self.width)) / 2;
+        y: (parent.height - self.height) / 2 - 2px;
+        size: 40px;
+        text: Welcome.trial;
+        caret: root.has-focus;
+    }
+    hint := BrandText {
+        x: (parent.width - self.width) / 2 + 6px;
+        visible: root.empty;
+        text: "Gõ ở đây";
+        font-size: 19px;
+        color: #ffffffd0;
+    }
+}
+
+export component TryStep inherits Stage {
+    asks: Welcome.trial-done ? "Gõ được rồi đó!" : "Gõ thử chữ “Chào”";
+
+    TryField {
+        y: 66px;
+        width: 480px;
+        height: 84px;
+    }
+    TypedKeys {
+        y: 176px;
+        width: 100%;
+        keys: Welcome.trial-keys;
+    }
+    HorizontalLayout {
+        x: 60px;
+        y: 322px;
+        width: parent.width - 120px;
+        height: 132px;
+        spacing: 16px;
+        ToggleCard { }
+        TrayCard { }
+        AutostartCard { }
+    }
+}

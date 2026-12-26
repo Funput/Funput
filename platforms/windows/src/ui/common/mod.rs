@@ -9,4 +9,4 @@ mod place;
 
 pub(crate) use follow::follow_vi_en;
 pub(crate) use icon::{follow_monitor, set_icon, set_icon_per_monitor};
-pub(crate) use place::center_on_open;
+pub(crate) use place::{center_on_open, shrink_to_fit};

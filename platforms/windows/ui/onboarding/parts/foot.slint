@@ -1,0 +1,74 @@
+// Under every step but the first: the way back, how far along it is, and the way on.
+
+import { Look } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Icon } from "../../kit/picture.slint";
+import { Pressable } from "../../kit/buttons/pressable.slint";
+import { GoKey } from "go.slint";
+
+component BackKey inherits Pressable {
+    width: 112px;
+    height: 44px;
+    border-radius: 14px;
+    background: root.has-hover ? #ffffff1f : transparent;
+
+    HorizontalLayout {
+        padding-left: 8px;
+        spacing: 5px;
+        cross-axis-alignment: center;
+        Icon {
+            size: 20px;
+            source: @image-url("../../kit/keys/icons/back.svg");
+            ink: white;
+        }
+        BrandText {
+            text: root.label;
+            font-size: 14px;
+            color: white;
+        }
+    }
+}
+
+export component Foot inherits Rectangle {
+    in property <int> step;
+    // Steps after the first one, which has no foot.
+    in property <int> last;
+    callback back();
+    callback on();
+
+    height: 46px;
+
+    BackKey {
+        x: 0px;
+        label: "Quay lại";
+        clicked => { root.back(); }
+    }
+    Rectangle {
+        accessible-role: progress-indicator;
+        accessible-label: "Bước " + root.step + " trên " + root.last;
+        accessible-value: root.step;
+        accessible-value-minimum: 0;
+        accessible-value-maximum: root.last;
+        width: 104px;
+        height: 8px;
+        border-radius: 4px;
+        background: #ffffff2b;
+        Rectangle {
+            x: 0px;
+            width: parent.width * root.step / root.last;
+            border-radius: 4px;
+            clip: true;
+            animate width { duration: Look.slide; easing: ease-out; }
+            Rectangle {
+                x: 0px;
+                width: 104px;
+                background: Look.rainbow;
+            }
+        }
+    }
+    GoKey {
+        x: parent.width - self.width;
+        label: root.step == root.last ? "Xong" : "Tiếp tục";
+        clicked => { root.on(); }
+    }
+}

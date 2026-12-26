@@ -7,44 +7,92 @@
 use slint::{Color, ComponentHandle, Weak};
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::Graphics::Dwm::{
-    DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWINDOWATTRIBUTE, DwmSetWindowAttribute,
+    DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWINDOWATTRIBUTE,
+    DwmSetWindowAttribute,
 };
+use windows::core::BOOL;
 
 use crate::ui::common::place;
-use crate::{Look, SettingsWindow};
+use crate::{Look, OnboardingWindow, SettingsWindow};
 
-/// Colour the title bar of `window`, now and whenever Windows switches between light
-/// and dark. Call right after `show()`; it waits for the event-loop turn that creates
-/// the native window.
-pub(crate) fn tint(window: &SettingsWindow) {
+/// A window whose title bar is painted. It says when to paint it again through its
+/// `look-changed` callback.
+pub(crate) trait Captioned: ComponentHandle + 'static {
+    fn on_look_changed(&self, paint: impl Fn() + 'static);
+    fn caption(&self) -> Caption;
+}
+
+/// The colours of a title bar.
+pub(crate) struct Caption {
+    back: Color,
+    text: Color,
+    /// Dark in a light Windows too: the buttons on it have to stay light.
+    always_dark: bool,
+}
+
+impl Captioned for SettingsWindow {
+    fn on_look_changed(&self, paint: impl Fn() + 'static) {
+        self.on_look_changed(paint);
+    }
+
+    fn caption(&self) -> Caption {
+        let look = self.global::<Look>();
+        Caption {
+            back: look.get_base(),
+            text: look.get_muted(),
+            always_dark: false,
+        }
+    }
+}
+
+impl Captioned for OnboardingWindow {
+    fn on_look_changed(&self, paint: impl Fn() + 'static) {
+        self.on_look_changed(paint);
+    }
+
+    fn caption(&self) -> Caption {
+        Caption {
+            back: self.get_sky(),
+            text: Color::from_rgb_u8(0xe9, 0xe6, 0xf5),
+            always_dark: true,
+        }
+    }
+}
+
+/// Colour the title bar of `window`, now and whenever its colour changes. Call right
+/// after `show()`; it waits for the event-loop turn that creates the native window.
+pub(crate) fn tint<C: Captioned>(window: &C) {
     let weak = window.as_weak();
     window.on_look_changed(move || apply(&weak));
     let weak = window.as_weak();
     let _ = slint::invoke_from_event_loop(move || apply(&weak));
 }
 
-fn apply(window: &Weak<SettingsWindow>) {
+fn apply<C: Captioned>(window: &Weak<C>) {
     let Some(window) = window.upgrade() else {
         return;
     };
     let Some(hwnd) = place::hwnd(window.window()) else {
         return;
     };
-    let look = window.global::<Look>();
-    set(hwnd, DWMWA_CAPTION_COLOR, look.get_base());
-    set(hwnd, DWMWA_TEXT_COLOR, look.get_muted());
+    let caption = window.caption();
+    set(hwnd, DWMWA_CAPTION_COLOR, &colorref(caption.back));
+    set(hwnd, DWMWA_TEXT_COLOR, &colorref(caption.text));
+    if caption.always_dark {
+        set(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &BOOL::from(true));
+    }
 }
 
-fn set(hwnd: HWND, attribute: DWMWINDOWATTRIBUTE, color: Color) {
-    let color = colorref(color);
-    // SAFETY: `hwnd` is the live window Slint just handed out, and `color` is the
-    // COLORREF both attributes take. An error only means the default colour stays.
+/// `value` is of the type that `attribute` takes.
+fn set<T>(hwnd: HWND, attribute: DWMWINDOWATTRIBUTE, value: &T) {
+    // SAFETY: `hwnd` is the live window Slint just handed out, and `value` is read for
+    // no more than its size. An error only means that the default stays.
     let _ = unsafe {
         DwmSetWindowAttribute(
             hwnd,
             attribute,
-            std::ptr::from_ref(&color).cast(),
-            size_of::<COLORREF>() as u32,
+            std::ptr::from_ref(value).cast(),
+            size_of::<T>() as u32,
         )
     };
 }

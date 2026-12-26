@@ -5,7 +5,7 @@
 //! window is told to accept files and its message loop is subclassed, which is the
 //! one place this package reaches past Slint to Win32 for an input event.
 //!
-//! The HWND comes out of the Slint window the same way [`crate::ui::mica`] gets it.
+//! The HWND comes out of the Slint window the same way [`crate::ui::common::look::mica`] gets it.
 
 use std::path::PathBuf;
 

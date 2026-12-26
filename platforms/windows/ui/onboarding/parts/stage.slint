@@ -1,0 +1,30 @@
+// What a step has over the bay: a line that asks something, and room for the rest.
+
+import { Look } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+
+/// Comes in as the bay turns to its hour. The children are placed by hand, as the picture
+/// behind them is.
+export component Stage inherits Rectangle {
+    in property <string> asks;
+    private property <bool> here;
+
+    opacity: root.here ? 1 : 0;
+    animate opacity { duration: Look.motion ? 380ms : 0ms; easing: ease-out; }
+    // A property set while the component is made does not animate.
+    Timer {
+        interval: 16ms;
+        running: !root.here;
+        triggered => { root.here = true; }
+    }
+
+    if root.asks != "": BrandText {
+        y: 27px;
+        text: root.asks;
+        font-size: 17px;
+        color: white;
+        accessible-role: text;
+        accessible-live-region: polite;
+    }
+    @children
+}

@@ -11,8 +11,9 @@ use slint::winit_030::{EventResult, WinitWindowAccessor};
 use slint::{ComponentHandle, PhysicalPosition, Weak};
 
 use crate::shared::shell;
+use crate::ui::common::{self, look::mica};
+use crate::ui::models;
 use crate::ui::quick::{Choice, Key};
-use crate::ui::{common, mica, models};
 use crate::{ControlCenterWindow, Look, Theme};
 use quick::{CHOICES, KEYS};
 
@@ -41,7 +42,7 @@ fn populate(window: &ControlCenterWindow) {
     window.set_method(models::method_index(s.method));
     window.set_keys(Key::show(KEYS));
     window.set_choices(Choice::show(CHOICES));
-    window.set_hotkey_label(hotkey_label(&s).into());
+    window.set_hotkey_label(models::toggle_caps(&s).join("+").into());
     window.set_room(placement::room(tray()) as f32);
 }
 
@@ -94,12 +95,4 @@ fn env_f64(key: &str) -> f64 {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(0.0)
-}
-
-fn hotkey_label(s: &funput_config::Settings) -> String {
-    if let Some(combo) = &s.toggle_combo {
-        combo.caps().join("+")
-    } else {
-        s.toggle_hotkey.caps().join("+")
-    }
 }

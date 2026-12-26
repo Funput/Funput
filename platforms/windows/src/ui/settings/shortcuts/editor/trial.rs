@@ -4,11 +4,11 @@ use std::cell::RefCell;
 
 use funput_desktop::Trial;
 use slint::ComponentHandle;
-use slint::platform::Key;
 
 use super::super::{settle, with};
 use super::read;
 use crate::shared::shell;
+use crate::ui::trial::press;
 use crate::{SettingsWindow, Shortcuts};
 
 thread_local! {
@@ -23,20 +23,12 @@ pub(in crate::ui::settings::shortcuts) fn clear(window: &SettingsWindow) {
 }
 
 pub(in crate::ui::settings::shortcuts) fn key(window: &SettingsWindow, text: &str) {
-    let Some(c) = text.chars().next() else {
-        return;
-    };
     settle(window);
     TRIAL.with_borrow_mut(|trial| {
         let trial = trial.get_or_insert_with(|| start(window));
-        match c {
-            c if c == char::from(Key::Backspace) => trial.backspace(),
-            c if c == char::from(Key::Return) => trial.enter(),
-            // Arrows, F-keys and the like: Slint gives them private-use characters.
-            c if c.is_control() || ('\u{e000}'..='\u{f8ff}').contains(&c) => return,
-            c => trial.key(c),
+        if press(trial, text) {
+            window.global::<Shortcuts>().set_trial(trial.text().into());
         }
-        window.global::<Shortcuts>().set_trial(trial.text().into());
     });
 }
 

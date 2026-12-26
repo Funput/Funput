@@ -1,0 +1,42 @@
+// What the welcome window shows, owned by Rust (src/ui/onboarding/), as every page of
+// Settings has a global of its own.
+
+/// A key in a picture of typing. Without a letter it is the space between two words.
+export struct TypedKey {
+    text: string,
+    lit: bool,
+}
+
+/// A typing method to pick, with the shortest thing that tells it from the others.
+export struct MethodOption {
+    name: string,
+    keys: [string],
+    gives: string,
+}
+
+export global Welcome {
+    // Which of the three it is at: hello, the typing method, trying it.
+    in-out property <int> step;
+
+    // What the greeting reads after each of its keys, starting from nothing.
+    in property <[string]> greeting;
+    in property <[TypedKey]> greeting-keys;
+
+    in property <[MethodOption]> methods;
+    in property <int> method;
+    // The keys that type "nước", with those that make its marks lit.
+    in property <[TypedKey]> sample-keys;
+    callback pick-method(int);
+
+    // What has been typed, and the keys asked for, lit as far as they have been pressed.
+    in property <string> trial;
+    in property <[TypedKey]> trial-keys;
+    in property <bool> trial-done;
+    callback try-key(string);
+
+    in property <[string]> toggle-keys;
+    in property <bool> launch-at-login;
+    callback set-launch(bool);
+
+    callback finish();
+}

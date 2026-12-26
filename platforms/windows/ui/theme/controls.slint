@@ -1,36 +1,6 @@
-// Shared interactive chrome: keycaps, progress dots, the switch.
+// Shared interactive chrome: the switch.
 
-import { Palette } from "std-widgets.slint";
 import { Theme } from "tokens.slint";
-
-export component KeyCap inherits Rectangle {
-    in property <string> label;
-    height: 24px;
-    border-radius: 8px;
-    background: Theme.field-bg;
-    border-width: 1px;
-    border-color: Theme.card-border;
-    HorizontalLayout {
-        padding-left: 8px;
-        padding-right: 8px;
-        Text {
-            text: root.label;
-            vertical-alignment: center;
-            font-size: Theme.font-caption;
-            font-weight: 600;
-            color: Palette.foreground;
-        }
-    }
-}
-
-export component Dot inherits Rectangle {
-    in property <bool> on;
-    width: root.on ? 20px : 6px;
-    height: 6px;
-    border-radius: 3px;
-    background: root.on ? Theme.accent : Theme.track;
-    animate width { duration: 160ms; easing: ease-in-out; }
-}
 
 /// Win11-style toggle that paints Theme.accent when on (std-widgets Switch does not).
 export component AccentSwitch inherits Rectangle {

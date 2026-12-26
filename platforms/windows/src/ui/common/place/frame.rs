@@ -3,12 +3,14 @@
 //! Slint sizes the content from its logical size and the monitor's scale. Windows
 //! adds the frame winit asked for, drawn at the monitor's DPI.
 
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::UI::HiDpi::AdjustWindowRectExForDpi;
 use windows::Win32::UI::WindowsAndMessaging::{
-    WINDOW_STYLE, WS_BORDER, WS_CAPTION, WS_CLIPSIBLINGS, WS_EX_WINDOWEDGE, WS_MAXIMIZEBOX,
-    WS_MINIMIZEBOX, WS_SIZEBOX, WS_SYSMENU,
+    GetCursorPos, WINDOW_STYLE, WS_BORDER, WS_CAPTION, WS_CLIPSIBLINGS, WS_EX_WINDOWEDGE,
+    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SIZEBOX, WS_SYSMENU,
 };
+
+use crate::shared::monitor;
 
 /// How the monitor a window opens on frames its content.
 pub(super) struct Frame {
@@ -19,6 +21,16 @@ pub(super) struct Frame {
 }
 
 impl Frame {
+    /// Of the monitor the pointer is on, with its work area.
+    pub fn under_cursor() -> (Self, RECT) {
+        let target = monitor::at(cursor());
+        let frame = Self {
+            scale: monitor::scale(target),
+            dpi: monitor::dpi(target),
+        };
+        (frame, monitor::work_area(target))
+    }
+
     /// Outer size in physical pixels, frame included, of a window whose content is
     /// `width` x `height` logical pixels.
     pub fn outer_size(&self, (width, height): (f32, f32)) -> (i32, i32) {
@@ -45,6 +57,14 @@ impl Frame {
             height.min(room(work.bottom - work.top, top)),
         )
     }
+}
+
+fn cursor() -> POINT {
+    let mut point = POINT::default();
+    // SAFETY: `point` is a valid out-pointer. On failure it stays at the origin,
+    // which resolves to the primary monitor.
+    let _ = unsafe { GetCursorPos(&mut point) };
+    point
 }
 
 /// The styles winit 0.30 gives a decorated window that can be resized, which every

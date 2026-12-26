@@ -3,7 +3,7 @@
 use slint::{ModelRc, SharedString, VecModel};
 
 use crate::TypingMethod;
-use funput_config::Method;
+use funput_config::{Method, Settings};
 
 /// The typing methods in the order the sliders show them.
 pub(super) const METHODS: [Method; 3] = [Method::Telex, Method::TelexAdvanced, Method::Vni];
@@ -45,4 +45,17 @@ pub(super) fn letter_caps(typed: &str) -> ModelRc<SharedString> {
 /// A key combination, a cap for each key.
 pub(super) fn keycaps(caps: &[String]) -> ModelRc<SharedString> {
     ModelRc::new(VecModel::from_iter(caps.iter().map(SharedString::from)))
+}
+
+/// The keys that switch between English and Vietnamese, as they are set.
+pub(super) fn toggle_caps(settings: &Settings) -> Vec<String> {
+    match &settings.toggle_combo {
+        Some(combo) => combo.caps(),
+        None => settings
+            .toggle_hotkey
+            .caps()
+            .iter()
+            .map(ToString::to_string)
+            .collect(),
+    }
 }
