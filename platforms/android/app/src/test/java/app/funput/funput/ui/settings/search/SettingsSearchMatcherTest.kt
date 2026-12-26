@@ -33,6 +33,8 @@ class SettingsSearchMatcherTest {
         assertTrue("Rung khi nhấn phím" in titles("RUNG KHI NHAN"))
         assertTrue("Kiểu đặt dấu" in titles("dat dau"))
         assertTrue("Kiểu đặt dấu" in titles("đặt dấu"))
+        assertTrue("Cỡ dấu trên phím" in titles("co dau"))
+        assertTrue("Cỡ dấu trên phím" in titles("hint"))
     }
 
     @Test

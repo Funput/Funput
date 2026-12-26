@@ -28,6 +28,7 @@ internal fun LazyListScope.keyboardHubItems(
             descriptor = state.keyboardTheme,
             inputMethod = state.inputMethod,
             sizingProfile = state.keySizeProfile,
+            keyHintSize = state.keyHintSize,
             showsNumberRow = state.showsNumberRow,
             onOpenAppearance = state.onOpenAppearance,
             modifier = Modifier.testTag(SettingsHeroTag),

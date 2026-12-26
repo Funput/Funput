@@ -12,6 +12,7 @@ import app.funput.funput.keyboard.interaction.PressedKeyState
 import app.funput.funput.keyboard.KeyboardClipboardHint
 import app.funput.funput.keyboard.layout.ResolvedKeyboard
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
@@ -32,6 +33,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     private val suggestionBarRenderer = SuggestionBarRenderer(metrics)
     private val backgroundImageRenderer = KeyboardBackgroundImageRenderer()
     private val liquidGlassBackdrop = LiquidGlassBackdropPainter()
+    var keyHintSize: KeyHintSize by keyRenderer::hintSize
     private var theme: KeyboardTheme = LocalKeyboardThemeCatalog.defaultTheme.theme
 
     fun updateTheme(theme: KeyboardTheme, width: Int, height: Int) {

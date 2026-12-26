@@ -49,6 +49,7 @@ internal fun rememberSettingsScreenState(
         showsNumberRow = settings.showsNumberRow,
         toneStyle = settings.toneStyle,
         keySizeProfile = settings.keySizeProfile,
+        keyHintSize = settings.keyHintSize,
         placement = settings.placement,
         hapticsEnabled = settings.feedback.hapticsEnabled,
         hapticStrength = settings.feedback.hapticStrength,
@@ -75,6 +76,9 @@ internal fun rememberSettingsScreenState(
         },
         onKeySizeSelected = { profile ->
             scope.launch { settings.sizing.setProfile(profile) }
+        },
+        onKeyHintSizeSelected = { size ->
+            scope.launch { settings.keyHintSizeStore.setSize(size) }
         },
         onPlacementModeSelected = { mode ->
             scope.launch { settings.placementStore.setMode(mode) }

@@ -64,6 +64,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     /** False while the background image set last is still decoding; a frame drawn after it is final. */
     val isBackgroundImageSettled: Boolean get() = render.isBackgroundImageSettled
     var sizingProfile: KeyboardSizingProfile by render::sizingProfile
+    var keyHintSize by render::keyHintSize
     var suggestions: List<SuggestionChip>
         get() = render.suggestions
         set(value) = suggestionState.update(value)

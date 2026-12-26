@@ -32,6 +32,8 @@ private val pickers = listOf(
     entry(R.string.settings_keyboard_mode_title, FunputIcons.Placement, SettingsPage.LAYOUT,
         "mot tay", "tren cao", "one handed", "che do"),
     entry(R.string.settings_key_size_title, FunputIcons.KeySize, SettingsPage.LAYOUT, "size", "co phim", "height"),
+    entry(R.string.settings_key_hint_size_title, FunputIcons.ToneMarks, SettingsPage.LAYOUT,
+        "hint", "dau", "chu to", "lon"),
     entry(R.string.settings_clipboard_expiry_title, FunputIcons.ClipboardExpiry, SettingsPage.CLIPBOARD,
         "het han", "expiry", "clipboard"),
 )

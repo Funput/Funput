@@ -1,19 +1,19 @@
 package app.funput.funput.keyboard.layout.letters
 
+import app.funput.funput.keyboard.layout.hints.VietnameseKeyMark
+
 /** Tone and clear-key secondary hints for Telex-family letter keys (iOS parity). */
 internal object TelexKeyHints {
-    data class Hint(val glyph: String, val description: String)
-
     private val ByCharacter = mapOf(
-        's' to Hint("´", "dấu sắc"),
-        'f' to Hint("`", "dấu huyền"),
-        'r' to Hint("̉", "dấu hỏi"),
-        'x' to Hint("˜", "dấu ngã"),
-        'j' to Hint("̣", "dấu nặng"),
-        'z' to Hint("×", "xóa dấu"),
+        's' to VietnameseKeyMark.ACUTE,
+        'f' to VietnameseKeyMark.GRAVE,
+        'r' to VietnameseKeyMark.HOOK_ABOVE,
+        'x' to VietnameseKeyMark.TILDE,
+        'j' to VietnameseKeyMark.DOT_BELOW,
+        'z' to VietnameseKeyMark.CLEAR,
     )
 
-    fun hint(character: Char): Hint? = ByCharacter[character.lowercaseChar()]
+    fun hint(character: Char): VietnameseKeyMark? = ByCharacter[character.lowercaseChar()]
 
     fun accessibilityLabel(character: Char): String? {
         val hint = hint(character) ?: return null

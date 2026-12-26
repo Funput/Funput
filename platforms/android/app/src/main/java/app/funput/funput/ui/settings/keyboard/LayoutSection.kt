@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.funput.funput.R
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementMode
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
@@ -23,16 +24,19 @@ import app.funput.funput.ui.settings.sectionTitle
 
 /**
  * The keyboard's shape and place: placement mode (with its own controls when elevated or
- * one-handed), the number row where the input method leaves it optional, and key size.
+ * one-handed), the number row where the input method leaves it optional, and the size of the keys
+ * and of the marks on them.
  */
 @Composable
 internal fun LayoutSection(
     inputMethod: KeyboardInputMethod,
     showsNumberRow: Boolean,
     keySizeProfile: KeyboardSizingProfile,
+    keyHintSize: KeyHintSize,
     placement: KeyboardPlacementPreferences,
     onShowsNumberRowChanged: (Boolean) -> Unit,
     onKeySizeSelected: (KeyboardSizingProfile) -> Unit,
+    onOpenKeyHintSize: () -> Unit,
     onOpenPlacement: () -> Unit,
     onElevationSelected: (Float) -> Unit,
     onOneHandedWidthSelected: (Float) -> Unit,
@@ -98,6 +102,15 @@ internal fun LayoutSection(
             range = KeyboardSizingProfile.MinScale..KeyboardSizingProfile.MaxScale,
             onSettled = { scale -> onKeySizeSelected(KeyboardSizingProfile.scaled(scale)) },
             showsRange = true,
+        )
+        divider()
+        LinkRow(
+            title = stringResource(R.string.settings_key_hint_size_title),
+            summary = stringResource(R.string.settings_key_hint_size_summary),
+            value = keyHintSize.label(),
+            icon = FunputIcons.ToneMarks,
+            tint = FunputTint.BLUE,
+            onClick = onOpenKeyHintSize,
         )
     }
 }

@@ -7,6 +7,7 @@ import app.funput.funput.ime.settings.SmartCompositionPreferences
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.keyboard.KeyboardHapticStrength
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementMode
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
@@ -26,6 +27,7 @@ internal class SettingsScreenState(
     val showsNumberRow: Boolean,
     val toneStyle: ToneStyle,
     val keySizeProfile: KeyboardSizingProfile,
+    val keyHintSize: KeyHintSize = KeyHintSize.Default,
     val placement: KeyboardPlacementPreferences = KeyboardPlacementPreferences.Default,
     val hapticsEnabled: Boolean,
     /** Remembered while vibration is off; see [activeHapticStrength]. */
@@ -47,6 +49,7 @@ internal class SettingsScreenState(
     val speechAvailable: Boolean = false,
     val onToneStyleSelected: (ToneStyle) -> Unit,
     val onKeySizeSelected: (KeyboardSizingProfile) -> Unit,
+    val onKeyHintSizeSelected: (KeyHintSize) -> Unit = {},
     val onPlacementModeSelected: (KeyboardPlacementMode) -> Unit = {},
     val onElevationSelected: (Float) -> Unit = {},
     val onOneHandedWidthSelected: (Float) -> Unit = {},

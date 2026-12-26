@@ -7,6 +7,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import app.funput.funput.theme.KeyboardThemeBackgroundImage
 import app.funput.funput.keyboard.KeyboardSurfaceView
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardEditorMode
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardInputMethod
@@ -23,6 +24,7 @@ internal data class KeyboardThemePreviewConfiguration(
     val language: KeyboardLanguage = KeyboardLanguage.VIETNAMESE,
     val shiftState: ShiftState = ShiftState.OFF,
     val sizingProfile: KeyboardSizingProfile = KeyboardSizingProfile.Normal,
+    val keyHintSize: KeyHintSize = KeyHintSize.Default,
     val suggestionBarEnabled: Boolean = true,
     val showsNumberRow: Boolean = true,
     val suggestions: List<String> = emptyList(),
@@ -72,6 +74,7 @@ private fun KeyboardSurfaceView.applyPreview(
     language = configuration.language
     shiftState = configuration.shiftState
     sizingProfile = configuration.sizingProfile
+    keyHintSize = configuration.keyHintSize
     suggestionBarEnabled = configuration.suggestionBarEnabled
     showsNumberRow = configuration.showsNumberRow
     suggestions = configuration.suggestions.asSuggestionChips()

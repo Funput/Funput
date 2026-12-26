@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.customview)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }
 
 androidComponents.beforeVariants {

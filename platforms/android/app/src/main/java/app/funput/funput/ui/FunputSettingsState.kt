@@ -25,8 +25,10 @@ import app.funput.funput.ime.settings.SmartCompositionSettings
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
+import app.funput.funput.ime.settings.layout.KeyHintSizeSettings
 import app.funput.funput.ime.settings.layout.LetterPageReturnSettings
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 
@@ -40,6 +42,7 @@ import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 internal class FunputSettingsState(
     val input: InputMethodSettings,
     val sizing: KeyboardSizingSettings,
+    val keyHintSizeStore: KeyHintSizeSettings,
     val placementStore: KeyboardPlacementSettings,
     val keyboardTheme: KeyboardThemeSettings,
     val toneStyleStore: ToneStyleSettings,
@@ -54,6 +57,7 @@ internal class FunputSettingsState(
     val inputMethod: KeyboardInputMethod,
     val toneStyle: ToneStyle,
     val keySizeProfile: KeyboardSizingProfile,
+    val keyHintSize: KeyHintSize,
     val placement: KeyboardPlacementPreferences,
     val themeSelection: KeyboardThemeSelection,
     val appearanceMode: AppearanceMode,
@@ -73,6 +77,7 @@ internal fun rememberFunputSettings(): FunputSettingsState {
     val inputMethod by stores.input.inputMethod.collectAsState(InputMethodSettings.DefaultInputMethod)
     val toneStyle by stores.toneStyleStore.toneStyle.collectAsState(ToneStyleSettings.FallbackToneStyle)
     val keySizeProfile by stores.sizing.profile.collectAsState(KeyboardSizingSettings.DefaultProfile)
+    val keyHintSize by stores.keyHintSizeStore.size.collectAsState(KeyHintSize.Default)
     val placement by stores.placement.preferences.collectAsState(KeyboardPlacementSettings.DefaultPreferences)
     val themeSelection by stores.keyboardTheme.selection
         .collectAsState(KeyboardThemeSettings.DefaultSelection)
@@ -93,6 +98,7 @@ internal fun rememberFunputSettings(): FunputSettingsState {
     return FunputSettingsState(
         input = stores.input,
         sizing = stores.sizing,
+        keyHintSizeStore = stores.keyHintSizeStore,
         placementStore = stores.placement,
         keyboardTheme = stores.keyboardTheme,
         toneStyleStore = stores.toneStyleStore,
@@ -107,6 +113,7 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         inputMethod = inputMethod,
         toneStyle = toneStyle,
         keySizeProfile = keySizeProfile,
+        keyHintSize = keyHintSize,
         placement = placement,
         themeSelection = themeSelection,
         appearanceMode = appearanceMode,

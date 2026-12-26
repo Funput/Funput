@@ -74,10 +74,7 @@ class FunputKeyboardView @JvmOverloads constructor(
     var showsNumberRow: Boolean by keyboardSurface::showsNumberRow
     var suggestionBarEnabled: Boolean
         get() = keyboardSurface.suggestionBarEnabled
-        set(value) {
-            keyboardSurface.suggestionBarEnabled = value
-            syncSuggestions()
-        }
+        set(value) { keyboardSurface.suggestionBarEnabled = value; syncSuggestions() }
     var enterAction: KeyboardEnterAction by keyboardSurface::enterAction
     var breaksLineOnEnterHold: Boolean by keyboardSurface::breaksLineOnEnterHold
     var keyboardTheme: KeyboardTheme
@@ -90,6 +87,7 @@ class FunputKeyboardView @JvmOverloads constructor(
         }
     var keyboardThemeBackgroundImage by keyboardSurface::keyboardThemeBackgroundImage
     var sizingProfile: KeyboardSizingProfile by keyboardSurface::sizingProfile
+    var keyHintSize by keyboardSurface::keyHintSize
     var suggestions: List<SuggestionChip> = emptyList()
         set(value) {
             field = value

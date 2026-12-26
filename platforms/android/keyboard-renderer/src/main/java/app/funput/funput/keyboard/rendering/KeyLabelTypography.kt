@@ -27,11 +27,13 @@ internal object KeyLabelTypography {
         KeyboardLabelWeight.BOLD -> LabelFont("sans-serif", Typeface.BOLD)
     }
 
+    fun typeface(weight: KeyboardLabelWeight): Typeface = typefaces.getValue(weight)
+
     /** Letters and other character labels. */
-    fun characterTypeface(theme: KeyboardTheme): Typeface = typefaces.getValue(theme.labelWeight)
+    fun characterTypeface(theme: KeyboardTheme): Typeface = typeface(theme.labelWeight)
 
     /** Modifier labels, Space and Enter: one step heavier so they still read as another kind of key. */
-    fun specialTypeface(theme: KeyboardTheme): Typeface = typefaces.getValue(theme.labelWeight.heavier())
+    fun specialTypeface(theme: KeyboardTheme): Typeface = typeface(theme.labelWeight.heavier())
 
     /**
      * How much to shrink text [textWidth] wide so it fits in [maxWidth]; 1 when it already fits.
