@@ -31,8 +31,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows.png">
-    <img src="../../assets/screenshot/windows-light.png" width="640" alt="Giao diện Cài đặt Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows.png">
+    <img src="../../assets/screenshot/windows/windows-light.png" width="640" alt="Giao diện Cài đặt Funput trên Windows">
   </picture>
   <br>
   <sub>Cửa sổ Cài đặt, trang Tổng quan: EN / VI, Telex / Telex+ / VNI và các phím bật tắt nhanh. Phóng to được.</sub>
@@ -40,8 +40,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-shortcuts.png">
-    <img src="../../assets/screenshot/windows-shortcuts-light.png" width="640" alt="Trang Gõ tắt của Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-shortcuts.png">
+    <img src="../../assets/screenshot/windows/windows-shortcuts-light.png" width="640" alt="Trang Gõ tắt của Funput trên Windows">
   </picture>
   <br>
   <sub>Trang Gõ tắt: tìm và nhảy theo chữ cái ở bên trái, soạn và gõ thử ở bên phải.</sub>
@@ -49,16 +49,16 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-vietnamese.png">
-    <img src="../../assets/screenshot/windows-vietnamese-light.png" width="270" alt="Trang Tiếng Việt của Cài đặt Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-vietnamese.png">
+    <img src="../../assets/screenshot/windows/windows-vietnamese-light.png" width="270" alt="Trang Tiếng Việt của Cài đặt Funput trên Windows">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-english.png">
-    <img src="../../assets/screenshot/windows-english-light.png" width="270" alt="Trang Anh - Việt của Cài đặt Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-english.png">
+    <img src="../../assets/screenshot/windows/windows-english-light.png" width="270" alt="Trang Anh - Việt của Cài đặt Funput trên Windows">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-funput.png">
-    <img src="../../assets/screenshot/windows-funput-light.png" width="270" alt="Trang Funput của Cài đặt Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-funput.png">
+    <img src="../../assets/screenshot/windows/windows-funput-light.png" width="270" alt="Trang Funput của Cài đặt Funput trên Windows">
   </picture>
   <br>
   <sub>Các trang Tiếng Việt, Anh - Việt và Funput: mỗi cài đặt có một hình cho thấy nó làm gì.</sub>
@@ -66,16 +66,16 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-hello.png">
-    <img src="../../assets/screenshot/windows-welcome-hello-light.png" width="270" alt="Bước chào của Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-welcome-hello.png">
+    <img src="../../assets/screenshot/windows/windows-welcome-hello-light.png" width="270" alt="Bước chào của Funput trên Windows">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-method.png">
-    <img src="../../assets/screenshot/windows-welcome-method-light.png" width="270" alt="Bước chọn kiểu gõ của Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-welcome-method.png">
+    <img src="../../assets/screenshot/windows/windows-welcome-method-light.png" width="270" alt="Bước chọn kiểu gõ của Funput trên Windows">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-welcome-try.png">
-    <img src="../../assets/screenshot/windows-welcome-try-light.png" width="270" alt="Bước gõ thử của Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-welcome-try.png">
+    <img src="../../assets/screenshot/windows/windows-welcome-try-light.png" width="270" alt="Bước gõ thử của Funput trên Windows">
   </picture>
   <br>
   <sub>Lần đầu mở Funput: lời chào, chọn kiểu gõ, rồi gõ thử bằng chính bộ gõ.</sub>
@@ -83,23 +83,23 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-wide.png">
-    <img src="../../assets/screenshot/windows-convert-wide-light.png" width="640" alt="Cửa sổ Chuyển mã của Funput trên Windows, toàn màn hình">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-convert-wide.png">
+    <img src="../../assets/screenshot/windows/windows-convert-wide-light.png" width="640" alt="Cửa sổ Chuyển mã của Funput trên Windows, toàn màn hình">
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-hello.png">
-    <img src="../../assets/screenshot/windows-convert-hello-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, lúc mới mở">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-convert-hello.png">
+    <img src="../../assets/screenshot/windows/windows-convert-hello-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, lúc mới mở">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert.png">
-    <img src="../../assets/screenshot/windows-convert-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, đang xem một văn bản">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-convert.png">
+    <img src="../../assets/screenshot/windows/windows-convert-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, đang xem một văn bản">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-files.png">
-    <img src="../../assets/screenshot/windows-convert-files-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, với nhiều tệp">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-convert-files.png">
+    <img src="../../assets/screenshot/windows/windows-convert-files-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, với nhiều tệp">
   </picture>
   <br>
   <sub>Chuyển mã: dán văn bản hay thả tệp vào, xem trước và sau rồi chép hoặc lưu.</sub>
@@ -189,8 +189,8 @@ Icon tray đổi **màu ↔ mono** theo trạng thái tiếng Việt, nên liế
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-control-center-dark.png">
-    <img src="../../assets/screenshot/windows-control-center-light.png" width="300" alt="Control Center của Funput trên Windows">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows/windows-control-center-dark.png">
+    <img src="../../assets/screenshot/windows/windows-control-center-light.png" width="300" alt="Control Center của Funput trên Windows">
   </picture>
 </p>
 
