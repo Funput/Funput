@@ -33,3 +33,21 @@ extension KeyboardKeySizing {
         }
     }
 }
+
+extension KeyHintSize {
+    var settingsTitle: String {
+        switch self {
+        case .automatic: "Theo iOS"
+        case .medium: "Vừa"
+        case .large: "Lớn"
+        }
+    }
+
+    var settingsSummary: String {
+        switch self {
+        case .automatic: "Tự dùng cỡ lớn khi bạn đặt chữ to trong cài đặt iOS."
+        case .medium: "Dấu rõ mà không lấn chữ trên phím."
+        case .large: "Dấu to và đậm, dễ nhìn nhất."
+        }
+    }
+}

@@ -40,6 +40,7 @@ public enum KeyboardPresentationFactory {
             keySoundVolumeSource: configuration.keySoundVolumeSource,
             customKeySoundURL: customKeySoundURL(for: configuration),
             showsKeyPreviews: configuration.showsKeyPreviews,
+            keyHintSize: configuration.keyHintSize,
             areSmartGesturesEnabled: configuration.smartGesturesEnabled,
             pinsAppearance: pinsAppearance
         )

@@ -10,7 +10,7 @@ extension KeyboardSurfaceView {
         interactionController.updateFeedback(presentation)
         let layoutChanged = oldValue.layout != presentation.layout
         let sizingChanged = oldValue.sizing != presentation.sizing
-        let themeChanged = oldValue.theme != presentation.theme
+        let styleChanged = oldValue.theme != presentation.theme || oldValue.keyHintSize != presentation.keyHintSize
         let edgeBlendChanged = oldValue.blendsSystemEdge != presentation.blendsSystemEdge
         if layoutChanged {
             // Contacts outlive a layout swap. The surface and the document both stay alive,
@@ -22,7 +22,7 @@ extension KeyboardSurfaceView {
             rebuildKeys()
         }
         if layoutChanged || sizingChanged { geometryCache = nil }
-        if layoutChanged || themeChanged {
+        if layoutChanged || styleChanged {
             applyPresentation()
         } else {
             if edgeBlendChanged || backgroundChanged { applyBackdropPresentation() }

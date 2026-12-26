@@ -7,6 +7,7 @@ import UIKit
 final class KeyboardKeyContentView: UIView {
     let label = UILabel()
     let secondaryLabel = UILabel()
+    let markLabel = KeyMarkLabel()
     /// The hint drawn at the letter's size, which a pull down slides into the letter's place.
     let swipeHintLabel = UILabel()
     var swipeProgress: CGFloat = 0
@@ -20,8 +21,7 @@ final class KeyboardKeyContentView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        [label, secondaryLabel].forEach(configureLabel)
-        secondaryLabel.textAlignment = .right
+        [label, secondaryLabel, markLabel].forEach(configureLabel)
         configureIcon()
         configureSwipeHint()
         spacebarView.isUserInteractionEnabled = false
@@ -55,6 +55,7 @@ final class KeyboardKeyContentView: UIView {
         secondaryLabel.frame = KeyboardKeyContentGeometry.hintFrame(
             for: labelPlacement, in: bounds, fallback: frames.hint
         )
+        layoutMark()
         spacebarView.frame = bounds
         layoutSwipeHint()
     }
@@ -66,7 +67,6 @@ final class KeyboardKeyContentView: UIView {
     ) {
         let theme = presentation.theme
         let labelColor = theme.label.uiColor(for: traits)
-        let hasHint = spec.secondaryLabel != nil
         let isSpace = spec.role == .space
         let enterContent = spec.role == .enter
 
@@ -75,9 +75,7 @@ final class KeyboardKeyContentView: UIView {
             : KeyboardKeyContentStyle.label(for: spec, shiftState: presentation.shiftState)
         label.textColor = enterContent ? theme.accent.uiColor(for: traits) : labelColor
         label.font = KeyboardKeyContentStyle.font(for: spec.role, theme: theme)
-        secondaryLabel.text = spec.secondaryLabel
-        secondaryLabel.textColor = theme.secondaryLabel.uiColor(for: traits)
-        secondaryLabel.font = KeyboardKeyContentStyle.hintFont(theme: theme, placement: spec.labelPlacement)
+        applyHint(spec: spec, presentation: presentation, traits: traits)
 
         iconView.image = enterContent
             ? KeyboardKeyContentStyle.enterIcon(presentation.enterAction)
@@ -92,7 +90,6 @@ final class KeyboardKeyContentView: UIView {
         case .bottomLeading: .left
         case .bottomTrailing: .right
         }
-        secondaryLabel.textAlignment = spec.labelPlacement == .bottomCenter ? .center : .right
         // A symbol-only key keeps its symbol in the corner; the rest become words.
         if spec.labelPlacement.isCorner, !KeyboardKeyIconSizing.isFixedSize(spec.role) {
             let isLit = KeyboardKeyContentStyle.isLit(spec.role, shiftState: presentation.shiftState)
@@ -115,7 +112,6 @@ final class KeyboardKeyContentView: UIView {
         themedLabelFont = label.font
         fontScale = theme.fontScale
         spacebarView.isHidden = !isSpace
-        secondaryLabel.isHidden = !hasHint || isSpace
         label.isHidden = isSpace || iconView.image != nil
         iconView.isHidden = isSpace || iconView.image == nil
         setNeedsLayout()

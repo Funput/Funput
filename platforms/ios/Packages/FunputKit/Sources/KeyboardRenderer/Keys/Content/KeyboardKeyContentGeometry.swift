@@ -41,6 +41,21 @@ enum KeyboardKeyContentGeometry {
         return frame
     }
 
+    /// Where the top of a Vietnamese mark's ink is centered.
+    ///
+    /// Every mark hangs from the same line and shares one column in the corner, so the dot
+    /// below lines up with the accents. Beside a digit hint the column moves left of the
+    /// digit. The line rises on a short key (landscape) to stay clear of the letter.
+    static func markTopCenter(in bounds: CGRect, besideTextOfWidth textWidth: CGFloat) -> CGPoint {
+        let columnWidth: CGFloat = 9
+        let trailingInset: CGFloat = 3
+        let textSpace = textWidth > 0 ? textWidth + 2 : 0
+        return CGPoint(
+            x: bounds.maxX - trailingInset - textSpace - columnWidth / 2,
+            y: bounds.minY + min(5, bounds.height * 0.12)
+        )
+    }
+
     /// One line of text tucked into the bottom corner, as on the iPad's function keys.
     static func cornerLabel(in bounds: CGRect, lineHeight: CGFloat) -> CGRect {
         let inset = min(12, bounds.width * 0.12)

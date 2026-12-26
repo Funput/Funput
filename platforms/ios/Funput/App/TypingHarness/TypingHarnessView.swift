@@ -46,6 +46,7 @@ struct TypingHarnessView: View {
         if ProcessInfo.processInfo.arguments.contains("-uitest-warm-toolbar-refresh") {
             configuration.layoutPreset = .system
         }
+        TypingHarnessKeyHints.apply(to: &configuration)
         FunputUITestConfigurationOverrideStore().save(
             configuration,
             expiresAt: Date().addingTimeInterval(10 * 60)

@@ -1,5 +1,6 @@
 #if DEBUG
 import FunputShared
+import KeyboardLayout
 import KeyboardRenderer
 import SwiftUI
 import ThemeRuntime
@@ -46,6 +47,8 @@ enum ThemeThumbnailExporter {
     ) async -> UIImage {
         var configuration = FunputConfiguration.default
         configuration.selectedThemeID = themeID
+        // The artwork must not depend on the text size of the device that exports it.
+        configuration.keyHintSize = .medium
         let presentation = KeyboardPreviewPresentation.make(configuration: configuration)
         let height = KeyboardMetrics.phonePortraitHeight(for: presentation.layout)
         let width = (height * thumbnailSize.width / thumbnailSize.height).rounded()

@@ -21,6 +21,8 @@ public struct KeyboardPresentation: Hashable, Sendable {
     /// The copy of the user's own sound, played when the style is `.custom`.
     public var customKeySoundURL: URL?
     public var showsKeyPreviews: Bool
+    /// How big the Vietnamese marks printed on the keys are.
+    public var keyHintSize: KeyHintSize
     /// Double-tap space, spacebar cursor panning and swipe-to-delete-word.
     public var areSmartGesturesEnabled: Bool
     /// Whether the user pinned the keyboard's appearance instead of following the host app.
@@ -42,6 +44,7 @@ public struct KeyboardPresentation: Hashable, Sendable {
         keySoundVolumeSource: KeySoundVolumeSource = .media,
         customKeySoundURL: URL? = nil,
         showsKeyPreviews: Bool = true,
+        keyHintSize: KeyHintSize = .automatic,
         areSmartGesturesEnabled: Bool = true,
         pinsAppearance: Bool = false
     ) {
@@ -60,6 +63,7 @@ public struct KeyboardPresentation: Hashable, Sendable {
         self.keySoundVolumeSource = keySoundVolumeSource
         self.customKeySoundURL = customKeySoundURL
         self.showsKeyPreviews = showsKeyPreviews
+        self.keyHintSize = keyHintSize
         self.areSmartGesturesEnabled = areSmartGesturesEnabled
         self.pinsAppearance = pinsAppearance
     }
