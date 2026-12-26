@@ -6,6 +6,7 @@ import app.funput.funput.R
 import app.funput.funput.ime.clipboard.model.ClipboardExpiry
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.ToneStyle
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementMode
 import app.funput.funput.keyboard.placement.OneHandedSide
@@ -93,5 +94,24 @@ private fun ClipboardExpiry.summary(): String = when (this) {
 
 @Composable
 internal fun clipboardExpiryOptions() = ClipboardExpiry.entries.map {
+    PickerOption(it, it.label(), it.summary())
+}
+
+@Composable
+internal fun KeyHintSize.label(): String = when (this) {
+    KeyHintSize.AUTOMATIC -> stringResource(R.string.key_hint_size_automatic)
+    KeyHintSize.MEDIUM -> stringResource(R.string.key_hint_size_medium)
+    KeyHintSize.LARGE -> stringResource(R.string.key_hint_size_large)
+}
+
+@Composable
+private fun KeyHintSize.summary(): String = when (this) {
+    KeyHintSize.AUTOMATIC -> stringResource(R.string.key_hint_size_automatic_summary)
+    KeyHintSize.MEDIUM -> stringResource(R.string.key_hint_size_medium_summary)
+    KeyHintSize.LARGE -> stringResource(R.string.key_hint_size_large_summary)
+}
+
+@Composable
+internal fun keyHintSizeOptions() = KeyHintSize.entries.map {
     PickerOption(it, it.label(), it.summary())
 }

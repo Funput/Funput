@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementMode
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
@@ -37,15 +38,18 @@ class LayoutSectionTest {
         placement: KeyboardPlacementPreferences = KeyboardPlacementPreferences.Default,
         onShowsNumberRowChanged: (Boolean) -> Unit = {},
         onKeySizeSelected: (KeyboardSizingProfile) -> Unit = {},
+        onOpenKeyHintSize: () -> Unit = {},
     ) = compose.setContent {
         FunputUiTheme(isDark = false) {
             LayoutSection(
                 inputMethod = inputMethod,
                 showsNumberRow = false,
                 keySizeProfile = KeyboardSizingProfile.scaled(1f),
+                keyHintSize = KeyHintSize.LARGE,
                 placement = placement,
                 onShowsNumberRowChanged = onShowsNumberRowChanged,
                 onKeySizeSelected = onKeySizeSelected,
+                onOpenKeyHintSize = onOpenKeyHintSize,
                 onOpenPlacement = {},
                 onElevationSelected = {},
                 onOneHandedWidthSelected = {},
@@ -87,6 +91,17 @@ class LayoutSectionTest {
             .performSemanticsAction(SemanticsActions.SetProgress) { it(1.153f) }
 
         assertEquals(1.15f, settled!!.heightScale, 0.0001f)
+    }
+
+    @Test
+    fun `the mark size shows its choice and opens its picker`() {
+        var opened = false
+        show(onOpenKeyHintSize = { opened = true })
+
+        compose.onNodeWithText("Lớn").assertExists()
+        compose.onNodeWithText("Cỡ dấu trên phím").performClick()
+
+        assertEquals(true, opened)
     }
 
     @Test

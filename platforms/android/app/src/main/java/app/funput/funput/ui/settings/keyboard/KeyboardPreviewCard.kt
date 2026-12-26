@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.funput.funput.R
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.theme.KeyboardThemeDescriptor
 import app.funput.funput.ui.kit.cards.FunputCard
@@ -57,6 +58,7 @@ internal fun KeyboardPreviewCard(
     descriptor: KeyboardThemeDescriptor,
     inputMethod: KeyboardInputMethod,
     sizingProfile: KeyboardSizingProfile,
+    keyHintSize: KeyHintSize,
     showsNumberRow: Boolean,
     onOpenAppearance: () -> Unit,
     modifier: Modifier = Modifier,
@@ -89,6 +91,7 @@ internal fun KeyboardPreviewCard(
                     configuration = KeyboardThemePreviewConfiguration(
                         inputMethod = inputMethod,
                         sizingProfile = sizingProfile,
+                        keyHintSize = keyHintSize,
                         showsNumberRow = numberRow,
                     ),
                     modifier = Modifier

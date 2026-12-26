@@ -35,6 +35,13 @@ internal fun SettingsPickerSheet(picker: SettingsPicker?, state: SettingsScreenS
             onSelected = state.onPlacementModeSelected,
             onDismiss = onDismiss,
         )
+        SettingsPicker.KEY_HINT_SIZE -> PickerSheet(
+            title = stringResource(R.string.settings_key_hint_size_title),
+            options = keyHintSizeOptions(),
+            selected = state.keyHintSize,
+            onSelected = state.onKeyHintSizeSelected,
+            onDismiss = onDismiss,
+        )
         SettingsPicker.CLIPBOARD_EXPIRY -> PickerSheet(
             title = stringResource(R.string.settings_clipboard_expiry_title),
             options = clipboardExpiryOptions(),

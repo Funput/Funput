@@ -30,6 +30,7 @@ internal class KeyboardSurfaceRenderController(
     private val presentation = KeyboardSurfacePresentationState(
         onThemeChanged = { renderer.updateTheme(it, width, height); invalidate() },
         onSizingChanged = { renderer.updateSizing(it); requestLayout(); resolveGeometry(); invalidate() },
+        onKeyHintSizeChanged = { renderer.keyHintSize = it; invalidate() },
         onBackgroundImageChanged = background::update,
         onSuggestionsChanged = invalidate,
         onClipboardHintChanged = invalidate,
@@ -49,6 +50,7 @@ internal class KeyboardSurfaceRenderController(
         set(value) {
             presentation.sizingProfile = value.constrainedForLandscape(resources.configuration.isPhoneLandscape)
         }
+    var keyHintSize by presentation::keyHintSize
     var suggestions: List<SuggestionChip> by presentation::suggestions
     var clipboardHint: KeyboardClipboardHint? by presentation::clipboardHint
     var enterAction by presentation::enterAction

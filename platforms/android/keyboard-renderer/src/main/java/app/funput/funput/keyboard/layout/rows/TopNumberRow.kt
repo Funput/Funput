@@ -1,9 +1,24 @@
 package app.funput.funput.keyboard.layout.rows
 
+import app.funput.funput.keyboard.layout.hints.VietnameseKeyMark
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeySpec
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.KeyboardRow
+
+/** The marks VNI types with the digits 1 to 9 and 0, in the row's order. */
+private val VniRowMarks = listOf(
+    VietnameseKeyMark.ACUTE,
+    VietnameseKeyMark.GRAVE,
+    VietnameseKeyMark.HOOK_ABOVE,
+    VietnameseKeyMark.TILDE,
+    VietnameseKeyMark.DOT_BELOW,
+    VietnameseKeyMark.CIRCUMFLEX,
+    VietnameseKeyMark.HORN,
+    VietnameseKeyMark.BREVE,
+    VietnameseKeyMark.STROKE,
+    VietnameseKeyMark.CLEAR,
+)
 
 internal enum class TopNumberRowMode {
     VNI_MODIFIERS,
@@ -35,12 +50,6 @@ internal fun topNumberRowFor(
 }
 
 internal fun topNumberRow(mode: TopNumberRowMode, pageId: String): KeyboardRow {
-    val hints = listOf("´", "`", "̉", "˜", "̣", "ˆ", "+", "˘", "đ", "×")
-    val descriptions = listOf(
-        "Dấu sắc", "Dấu huyền", "Dấu hỏi", "Dấu ngã", "Dấu nặng",
-        "Dấu mũ", "Dấu móc", "Dấu trăng",
-        "Chữ đ", "Xóa dấu",
-    )
     return KeyboardRow(
         keys = (0..9).map { index ->
             val digit = if (index == 9) 0 else index + 1
@@ -49,9 +58,9 @@ internal fun topNumberRow(mode: TopNumberRowMode, pageId: String): KeyboardRow {
                 TopNumberRowMode.VNI_MODIFIERS -> KeySpec(
                     id = "vni-$pageId-$digit",
                     label = label,
-                    secondaryLabel = hints[index],
+                    secondaryLabel = VniRowMarks[index].glyph,
                     role = KeyRole.VNI_MODIFIER,
-                    accessibilityLabel = descriptions[index],
+                    accessibilityLabel = VniRowMarks[index].description.replaceFirstChar(Char::uppercaseChar),
                 )
                 TopNumberRowMode.PLAIN_CHARACTER -> KeySpec(
                     id = "digit-$pageId-$digit",

@@ -3,10 +3,12 @@ package app.funput.funput.keyboard.rendering
 import android.graphics.Canvas
 import android.graphics.Paint
 import app.funput.funput.keyboard.layout.ResolvedKey
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
+import app.funput.funput.keyboard.rendering.hint.KeyHintRenderer
 import app.funput.funput.theme.KeyboardTheme
 
 /** Draws key surfaces and text while delegating symbolic key artwork. */
@@ -16,6 +18,9 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
     private val surfacePainter = KeySurfacePainter(metrics)
     private val iconRenderer = KeyIconRenderer(metrics)
     private val spacebarRenderer = SpacebarContentRenderer(metrics)
+    private val hintRenderer = KeyHintRenderer(metrics)
+
+    var hintSize: KeyHintSize by hintRenderer::size
 
     fun updateTheme(theme: KeyboardTheme, width: Int, height: Int) {
         surfacePainter.updateTheme(theme, width, height)
@@ -62,7 +67,6 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
         } else {
             KeyLabelTypography.specialTypeface(theme)
         }
-        labelPaint.textAlign = Paint.Align.CENTER
         val label = if (role == KeyRole.CHARACTER && shiftState.isActive) {
             key.spec.shiftedLabel ?: key.spec.label
         } else {
@@ -73,17 +77,7 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
         val baseline = key.bounds.centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
         canvas.drawText(label, key.bounds.centerX, baseline, labelPaint)
 
-        val secondaryLabel = key.spec.secondaryLabel ?: return
-        labelPaint.color = theme.accentColor
-        labelPaint.textSize = metrics.labelSp(SecondaryLabelSizeSp, theme)
-        labelPaint.textAlign = Paint.Align.RIGHT
-        labelPaint.getFontMetrics(fontMetrics)
-        canvas.drawText(
-            secondaryLabel,
-            key.bounds.right - metrics.dp(6f),
-            key.bounds.top + metrics.dp(5f) - fontMetrics.ascent,
-            labelPaint,
-        )
+        key.spec.secondaryLabel?.let { hintRenderer.draw(canvas, key.bounds, it, theme) }
     }
 
     private val KeyRole.labelSizeSp: Float
@@ -96,7 +90,6 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
     private companion object {
         const val CharacterLabelSizeSp = 20f
         const val SpecialLabelSizeSp = 13f
-        const val SecondaryLabelSizeSp = 9f
         const val LabelPaddingDp = 8f
     }
 }

@@ -4,6 +4,7 @@ import app.funput.funput.keyboard.suggestion.SuggestionChip
 import app.funput.funput.keyboard.SuggestionNormalizer
 import app.funput.funput.keyboard.KeyboardClipboardHint
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.theme.KeyboardTheme
 import app.funput.funput.theme.KeyboardThemeBackgroundImage
@@ -13,6 +14,7 @@ import app.funput.funput.theme.LocalKeyboardThemeCatalog
 internal class KeyboardSurfacePresentationState(
     private val onThemeChanged: (KeyboardTheme) -> Unit,
     private val onSizingChanged: (KeyboardSizingProfile) -> Unit,
+    private val onKeyHintSizeChanged: (KeyHintSize) -> Unit = {},
     private val onBackgroundImageChanged: (KeyboardThemeBackgroundImage?) -> Unit,
     private val onSuggestionsChanged: () -> Unit,
     private val onClipboardHintChanged: () -> Unit = {},
@@ -35,6 +37,12 @@ internal class KeyboardSurfacePresentationState(
             if (field == value) return
             field = value
             onSizingChanged(value)
+        }
+    var keyHintSize = KeyHintSize.Default
+        set(value) {
+            if (field == value) return
+            field = value
+            onKeyHintSizeChanged(value)
         }
     var suggestions: List<SuggestionChip> = emptyList()
         set(value) {

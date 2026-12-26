@@ -1,4 +1,4 @@
-package app.funput.funput.keyboard.layout
+package app.funput.funput.keyboard.layout.hints
 
 import app.funput.funput.keyboard.layout.letters.TelexKeyHints
 import org.junit.Assert.assertEquals

@@ -17,6 +17,7 @@ import app.funput.funput.ime.settings.SmartCompositionSettings
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
+import app.funput.funput.ime.settings.layout.KeyHintSizeSettings
 import app.funput.funput.ime.settings.layout.ToolbarLayoutSettings
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.layout.toolbar.ToolbarArrangement
@@ -35,6 +36,8 @@ internal class ImeSettingsController(
     var inputMethod = InputMethodSettings.DefaultInputMethod
         private set
     var sizingProfile = KeyboardSizingSettings.DefaultProfile
+        private set
+    var keyHintSize = KeyHintSizeSettings.DefaultSize
         private set
     var themeSelection = KeyboardThemeSettings.DefaultSelection
         private set
@@ -75,6 +78,9 @@ internal class ImeSettingsController(
         ToneStyleSettings(context).toneStyle.collectIn(scope, ::applyToneStyle)
         SmartCompositionSettings(context).preferences.collectIn(scope, ::applySmartComposition)
         KeyboardSizingSettings(context).profile.collectIn(scope, ::applySizingProfile)
+        KeyHintSizeSettings(context).size.collectIn(scope) { size ->
+            if (size != keyHintSize) { keyHintSize = size; onViewSettingsChanged() }
+        }
         placementState.observe(context, scope)
         KeyboardThemeSettings(context).selection.collectIn(scope, ::applyThemeSelection)
         KeyboardFeedbackSettings(context).preferences.collectIn(scope, ::applyFeedback)

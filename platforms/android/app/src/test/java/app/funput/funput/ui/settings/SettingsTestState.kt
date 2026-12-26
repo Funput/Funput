@@ -6,6 +6,7 @@ import app.funput.funput.ime.settings.SmartCompositionPreferences
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.keyboard.KeyboardHapticStrength
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 import app.funput.funput.keyboard.sound.KeyboardSoundStyle
@@ -28,6 +29,7 @@ internal fun testSettingsState(
     onShowsNumberRowChanged: (Boolean) -> Unit = {},
     onToneStyleSelected: (ToneStyle) -> Unit = {},
     onKeySizeSelected: (KeyboardSizingProfile) -> Unit = {},
+    onKeyHintSizeSelected: (KeyHintSize) -> Unit = {},
     onSmartChanged: (String, Boolean) -> Unit = { _, _ -> },
     onFeedbackChanged: (String, Boolean) -> Unit = { _, _ -> },
     hapticsEnabled: Boolean = true,
@@ -63,6 +65,7 @@ internal fun testSettingsState(
     speechAvailable = speechAvailable,
     onToneStyleSelected = onToneStyleSelected,
     onKeySizeSelected = onKeySizeSelected,
+    onKeyHintSizeSelected = onKeyHintSizeSelected,
     onHapticsChanged = { onFeedbackChanged("haptics", it) },
     onKeyPreviewsChanged = { onFeedbackChanged("previews", it) },
     onHapticStrengthSelected = { onFeedbackChanged("haptics", it != null) },

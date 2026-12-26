@@ -13,6 +13,11 @@ internal class RenderMetrics(private val resources: Resources) {
 
     fun dp(value: Float): Float = value * density
 
+    /** A dp length that follows the size of the keys, but not the system font scale. */
+    fun keyDp(value: Float): Float = dp(value) * labelScale
+
+    val fontScale: Float get() = resources.configuration.fontScale
+
     fun sp(value: Float): Float = value * density *
         resources.configuration.fontScale.coerceAtMost(MaxFontScale) * labelScale
 

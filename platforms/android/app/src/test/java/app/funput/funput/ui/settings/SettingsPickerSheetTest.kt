@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.funput.funput.ime.clipboard.model.ClipboardExpiry
+import app.funput.funput.keyboard.layout.hints.KeyHintSize
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.ui.kit.theme.FunputUiTheme
 import app.funput.funput.uitesting.SCREENSHOT_SDK
@@ -45,6 +46,26 @@ class SettingsPickerSheetTest {
 
         assertEquals(KeyboardInputMethod.TELEX_ADVANCED, selected)
         assertTrue(dismissed)
+    }
+
+    @Test
+    fun `the mark size sheet follows the system until a size is picked`() {
+        var selected: KeyHintSize? = null
+        compose.setContent {
+            FunputUiTheme(isDark = false) {
+                SettingsPickerSheet(
+                    picker = SettingsPicker.KEY_HINT_SIZE,
+                    state = testSettingsState(onKeyHintSizeSelected = { selected = it }),
+                    onDismiss = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Theo hệ thống").assertIsSelected()
+        compose.onNodeWithText("Vừa").assertExists()
+        compose.onNodeWithText("Lớn").performClick()
+
+        assertEquals(KeyHintSize.LARGE, selected)
     }
 
     @Test

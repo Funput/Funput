@@ -29,6 +29,14 @@
     <string name="settings_toolbar_slot_clipboard">Clipboard</string>
     <string name="settings_toolbar_slot_emoji">Biểu tượng cảm xúc</string>
     <string name="settings_key_size_title">Kích thước phím</string>
+    <string name="settings_key_hint_size_title">Cỡ dấu trên phím</string>
+    <string name="settings_key_hint_size_summary">Dấu sắc, huyền, hỏi, ngã, nặng in ở góc phím</string>
+    <string name="key_hint_size_automatic">Theo hệ thống</string>
+    <string name="key_hint_size_automatic_summary">Tự dùng cỡ lớn khi bạn đặt chữ to trong cài đặt Android.</string>
+    <string name="key_hint_size_medium">Vừa</string>
+    <string name="key_hint_size_medium_summary">Dấu rõ mà không lấn chữ trên phím.</string>
+    <string name="key_hint_size_large">Lớn</string>
+    <string name="key_hint_size_large_summary">Dấu to và đậm, dễ nhìn nhất.</string>
     <string name="settings_keyboard_mode_title">Chế độ bàn phím</string>
     <string name="keyboard_mode_standard">Thường</string>
     <string name="keyboard_mode_elevated">Trên cao</string>
