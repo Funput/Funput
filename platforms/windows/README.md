@@ -83,12 +83,23 @@
 
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-wide.png">
+    <img src="../../assets/screenshot/windows-convert-wide-light.png" width="640" alt="Cửa sổ Chuyển mã của Funput trên Windows, toàn màn hình">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-hello.png">
-    <img src="../../assets/screenshot/windows-convert-hello-light.png" width="410" alt="Cửa sổ Chuyển mã của Funput trên Windows, lúc mới mở">
+    <img src="../../assets/screenshot/windows-convert-hello-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, lúc mới mở">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert.png">
-    <img src="../../assets/screenshot/windows-convert-light.png" width="410" alt="Cửa sổ Chuyển mã của Funput trên Windows, đang xem một văn bản">
+    <img src="../../assets/screenshot/windows-convert-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, đang xem một văn bản">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-files.png">
+    <img src="../../assets/screenshot/windows-convert-files-light.png" width="270" alt="Cửa sổ Chuyển mã của Funput trên Windows, với nhiều tệp">
   </picture>
   <br>
   <sub>Chuyển mã: dán văn bản hay thả tệp vào, xem trước và sau rồi chép hoặc lưu.</sub>
