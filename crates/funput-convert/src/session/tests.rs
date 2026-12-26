@@ -545,3 +545,27 @@ fn a_batch_says_how_far_it_is_and_where_the_copies_are() {
     assert_eq!(seen, [1, 2, 3]);
     assert_eq!(outcome.dir, Some(dir.join(crate::OUT_DIR)));
 }
+
+#[test]
+fn a_page_says_when_it_is_only_the_start() {
+    let mut session = Session::new();
+    session.set_input("một\r\nhai".to_string());
+    assert_eq!(session.page(), ("một\nhai".to_string(), true));
+    session.set_input("a".repeat(crate::text::PREVIEW + 1));
+    let (page, whole) = session.page();
+    assert_eq!(
+        (page.chars().count(), whole),
+        (crate::text::PREVIEW + 1, false)
+    );
+}
+
+/// A list of files shows a few words too: of one that can be read.
+#[test]
+fn a_batch_is_glanced_at_through_a_file_that_is_known() {
+    let (_, mut session) = batch("glance", 3);
+    session.files[0].charset = None;
+    session.refresh();
+    assert_eq!(session.glance().after, "việt nam");
+    session.focus(Some(0));
+    assert_eq!(session.glance().after, "");
+}

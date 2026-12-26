@@ -1,11 +1,11 @@
 //! A few words of the document, for where a whole pane is too much: a line of it under
 //! each charset of a menu, and its opening before and after.
 
-use funput_core::charset;
+use funput_core::charset::{self, Charset};
 
 use crate::casing::{self, Casing};
 use crate::session::Session;
-use crate::text::capped;
+use crate::text::{PREVIEW, capped};
 use crate::{at, index_of};
 
 /// How much of the document is looked through for a line worth showing.
@@ -36,14 +36,27 @@ pub fn glance(text: &str) -> Option<Glance> {
 }
 
 impl Session {
+    /// The document on screen as a pane shows it, whoever's it is, and whether that is all
+    /// of it. For a shell that has to fill its own field: a paste too long for one, or a text
+    /// that was turned round.
+    pub fn page(&self) -> (String, bool) {
+        let text = self.text();
+        let whole = text.chars().nth(PREVIEW).is_none();
+        if self.open_file().is_some() || !whole {
+            return (capped(text), whole);
+        }
+        // This one comes back corrected, so nothing in it may be replaced on the way.
+        (text.replace("\r\n", "\n").replace('\r', "\n"), whole)
+    }
+
     /// The opening of the document on screen.
     pub fn glance(&self) -> Glance {
-        let line = telling_line(self.text());
+        let (text, from) = self.sample();
+        let line = telling_line(text);
         Glance {
             before: opening(&line),
-            after: self
-                .conversion()
-                .map(|(_, from, to)| opening(&casing::render(&line, from, &self.casing, to).text))
+            after: from
+                .map(|from| opening(&self.written(&line, from, self.target)))
                 .unwrap_or_default(),
         }
     }
@@ -59,19 +72,33 @@ impl Session {
 
     /// The same line of the result, spelled the way each charset would.
     pub fn written_as_each(&self) -> Vec<String> {
-        let line = telling_line(self.text());
-        let from = self.source_index().map(at);
+        let (text, from) = self.sample();
+        let line = telling_line(text);
         (0..charset::ALL.len())
             .map(|target| match from {
-                Some(from) => casing::render(&line, from, &self.casing, at(target)).text,
+                Some(from) => self.written(&line, from, target),
                 None => line.clone(),
             })
             .collect()
     }
+
+    fn written(&self, line: &str, from: Charset, target: usize) -> String {
+        casing::render(line, from, &self.casing, at(target)).text
+    }
+
+    /// What to show a few words of: the document on screen or, for a batch that is only a
+    /// list, the first file whose charset is known.
+    fn sample(&self) -> (&str, Option<Charset>) {
+        let known = || self.files.iter().find(|file| file.charset.is_some());
+        match self.open_file().or_else(known) {
+            Some(file) => (&file.text, file.charset),
+            None => (self.text(), self.source_index().map(at)),
+        }
+    }
 }
 
 /// The start of a file, on one line: its Vietnamese if we know what it is.
-pub(super) fn snippet(text: &str, from: Option<charset::Charset>) -> String {
+pub(super) fn snippet(text: &str, from: Option<Charset>) -> String {
     let head: String = text.chars().take(4 * LINE).collect();
     let head = match from {
         Some(from) => casing::render(&head, from, &Casing::default(), at(0)).text,
