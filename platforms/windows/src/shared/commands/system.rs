@@ -37,9 +37,15 @@ pub fn sync_autostart(saved: bool) {
     }
 }
 
+/// Clears the entry before writing it, even when turning autostart on. Builds that
+/// ran as administrator used to write HKLM `…\Run`, which starts Funput a second
+/// time next to the HKCU entry. `disable` removes both, HKLM only when elevated.
 fn sync_run_key(on: bool) {
     let Some(auto) = autolaunch() else { return };
-    let _ = if on { auto.enable() } else { auto.disable() };
+    let _ = auto.disable();
+    if on {
+        let _ = auto.enable();
+    }
 }
 
 fn autolaunch() -> Option<auto_launch::AutoLaunch> {
@@ -47,6 +53,9 @@ fn autolaunch() -> Option<auto_launch::AutoLaunch> {
     auto_launch::AutoLaunchBuilder::new()
         .set_app_name("Funput")
         .set_app_path(&exe.to_string_lossy())
+        // The default writes HKLM when elevated: every account on the machine, and
+        // out of reach of the switch once Funput runs unelevated again.
+        .set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser)
         .build()
         .ok()
 }

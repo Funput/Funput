@@ -280,6 +280,13 @@ Remove-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name 
 Remove-Item -Recurse "$env:APPDATA\Funput" -EA SilentlyContinue
 ```
 
+Nếu từng chạy bản cũ bằng **Run as administrator** khi đang bật **Tự khởi động**, có thể còn một mục
+khởi động cho cả máy. Mở PowerShell bằng quyền Administrator để xoá:
+
+```powershell
+Remove-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Run" -Name Funput -EA SilentlyContinue
+```
+
 Hướng dẫn đầy đủ hơn: [docs.funput.app, mục Windows](https://docs.funput.app/docs/install/windows).
 
 ---
