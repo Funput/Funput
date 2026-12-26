@@ -1,0 +1,103 @@
+// Trying the trigger out without leaving the page. Rust runs the engine the keyboard
+// uses, and hands back what an app would show.
+
+import { Look } from "../../../kit/look.slint";
+import { Well } from "../well.slint";
+import { Shortcuts } from "../state.slint";
+
+export component TrialField inherits Well {
+    // As tall as it is given, its name on top. Otherwise a line that grows with the
+    // text, to four lines or to `room`.
+    in property <bool> tall;
+    in property <length> room;
+    // Whole lines, or the one on top would be cut through.
+    private property <int> most: max(4, floor(root.room / line.preferred-height));
+    private property <bool> idle: Shortcuts.trial == "" && !keys.has-focus;
+    private property <length> inset: root.tall ? 18px : 14px;
+
+    min-height: root.tall ? 0px : min(shown.preferred-height, root.most * line.preferred-height) + 28px;
+    max-height: root.tall ? 100000px : self.min-height;
+    focused: keys.has-focus;
+
+    HorizontalLayout {
+        x: root.inset;
+        y: root.tall ? 2px : 0px;
+        width: 84px;
+        height: 48px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                accessible-role: none;
+                width: 16px;
+                height: 15px;
+                source: @image-url("../../../kit/keys/icons/try.svg");
+                colorize: Look.muted;
+            }
+        }
+        Text {
+            accessible-role: none;
+            text: "Gõ thử";
+            vertical-alignment: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: Look.muted;
+        }
+    }
+    line := Text {
+        accessible-role: none;
+        visible: false;
+        text: "|";
+        font-size: shown.font-size;
+    }
+    keys := FocusScope {
+        accessible-role: text-input;
+        accessible-label: "Gõ thử";
+        accessible-value: Shortcuts.trial;
+        key-pressed(event) => {
+            if event.modifiers.control || event.modifiers.alt || event.modifiers.meta
+                || event.text == Key.Tab || event.text == Key.Escape {
+                return reject;
+            }
+            Shortcuts.try-key(event.text);
+            return accept;
+        }
+        TouchArea {
+            mouse-cursor: text;
+            clicked => { keys.focus(); }
+
+            // The wheel goes back to the start of a passage; typing returns to its end.
+            view := Flickable {
+                private property <length> text-h: shown.preferred-height;
+                private property <string> typed: Shortcuts.trial;
+                function show-end() {
+                    self.viewport-y = min(0px, self.height - self.text-h);
+                }
+                changed typed => { self.show-end(); }
+                changed text-h => { self.show-end(); }
+                changed height => { self.show-end(); }
+
+                x: root.tall ? root.inset : 104px;
+                y: root.tall ? 48px : 14px;
+                width: parent.width - self.x - 14px;
+                height: parent.height - self.y - 14px;
+                interactive: false;
+                viewport-width: self.width;
+                viewport-height: max(self.height, self.text-h);
+                shown := Text {
+                    accessible-role: none;
+                    y: 0px;
+                    width: parent.width;
+                    height: self.preferred-height;
+                    // The bar is the caret; nothing is typed anywhere but at the end.
+                    text: !root.idle ? Shortcuts.trial + (keys.has-focus ? "|" : "")
+                        : Shortcuts.trigger == "" ? "Gõ chữ tắt rồi bấm phím cách"
+                        : "Gõ " + Shortcuts.trigger + " rồi bấm phím cách";
+                    wrap: word-wrap;
+                    font-size: root.tall ? 15.5px : 15px;
+                    color: root.idle ? Look.muted : Look.ink;
+                }
+            }
+        }
+    }
+}

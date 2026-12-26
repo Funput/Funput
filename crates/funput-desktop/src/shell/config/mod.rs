@@ -12,14 +12,19 @@ use funput_core::SyllableRules;
 use funput_engine::{Engine, EngineConfig};
 
 use super::ShellState;
-use super::shortcuts::fires;
+use super::shortcuts::firing;
 
 impl ShellState {
     /// Push everything in `settings` to the engine and start from a clean slate.
     pub(super) fn apply_settings(&mut self) {
+        push_shortcuts(&mut self.engine, &self.settings.shortcuts);
+        self.apply_options();
+    }
+
+    /// [`Self::apply_settings`] without the gõ tắt rows.
+    fn apply_options(&mut self) {
         self.sync_engine_config();
         self.engine.set_enabled(self.effective_enabled());
-        push_shortcuts(&mut self.engine, &self.settings.shortcuts);
         self.reset_composition();
     }
 
@@ -134,12 +139,11 @@ impl ShellState {
 
 /// Replace the engine's gõ tắt table with the rows that can fire: a trigger that
 /// can never expand, or one an earlier row already holds, stays saved but out of
-/// the engine. The whole table is re-pushed after any edit — it's small and cheap.
+/// the engine. The whole table is pushed again after any edit: a removed row may hand its
+/// trigger to a repeat of it.
 pub(super) fn push_shortcuts(engine: &mut Engine, shortcuts: &[Shortcut]) {
     engine.clear_shortcuts();
-    for (index, sc) in shortcuts.iter().enumerate() {
-        if fires(shortcuts, index) {
-            engine.add_shortcut(sc.trigger.clone(), sc.expansion.clone());
-        }
+    for row in firing(shortcuts) {
+        engine.add_shortcut(row.trigger.clone(), row.expansion.clone());
     }
 }

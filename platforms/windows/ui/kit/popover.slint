@@ -1,0 +1,60 @@
+// What opens under a button: a panel over the page, and its lines to press.
+
+import { Look } from "look.slint";
+
+/// The panel. It goes inside a PopupWindow, which decides where it opens and when it
+/// closes; `gutter` is the room its shadow needs around it.
+export component Popover inherits Rectangle {
+    out property <length> gutter: 18px;
+    // For a page that is enlarged: a popup is not, though it opens where the page says.
+    // The size it is given counts it in.
+    in property <float> scale: 1;
+
+    sheet := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width / root.scale;
+        height: root.height / root.scale;
+        transform-origin: { x: 0px, y: 0px };
+        transform-scale: root.scale;
+
+        Rectangle {
+            x: root.gutter;
+            y: root.gutter / 2;
+            width: sheet.width - 2 * root.gutter;
+            height: sheet.height - 1.5 * root.gutter;
+            border-radius: 18px;
+            border-width: 1px;
+            border-color: Look.edge;
+            background: Look.sheet;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-blur: 18px;
+            drop-shadow-color: Look.drop;
+
+            VerticalLayout {
+                padding: 9px;
+                spacing: 2px;
+                @children
+            }
+        }
+    }
+}
+
+/// One line of it.
+export component PopoverLine inherits Rectangle {
+    in property <string> label;
+    callback clicked;
+
+    height: 44px;
+    border-radius: 12px;
+    background: touch.has-hover ? Look.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    @children
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

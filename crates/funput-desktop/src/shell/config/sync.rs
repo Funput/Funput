@@ -13,6 +13,7 @@
 
 use funput_config::Settings;
 
+use super::push_shortcuts;
 use crate::shell::ShellState;
 
 impl ShellState {
@@ -61,7 +62,7 @@ impl ShellState {
     /// Without it, Settings left open saved the VI/EN state and app pins from when
     /// it opened with every option the user changed, so an app pinned to English by
     /// the hotkey came back as Vietnamese. Nothing else is taken: the rest is the
-    /// UI's to edit, including gõ tắt drafts that are deliberately kept off disk.
+    /// UI's to edit.
     pub fn refresh_hook_state(&mut self) {
         if !self.has_settings_on_disk() {
             return;
@@ -75,16 +76,28 @@ impl ShellState {
 
     /// Take `loaded` as the settings, pushing it to the engine if it differs.
     /// Returns whether it did.
-    fn adopt(&mut self, loaded: Settings) -> bool {
-        if self.settings == loaded {
-            return false;
-        }
+    ///
+    /// The gõ tắt rows are weighed apart from the rest. A flip should not pay for a big
+    /// table on the hook's thread, and the Settings window saves rows while the user may
+    /// be typing in another app: new rows leave the word at the caret alone, where a new
+    /// option means it was composed under other rules.
+    fn adopt(&mut self, mut loaded: Settings) -> bool {
+        let rows = std::mem::take(&mut loaded.shortcuts);
+        let old_rows = std::mem::take(&mut self.settings.shortcuts);
+        let same_rows = rows == old_rows;
+        let same_options = self.settings == loaded;
         self.settings = loaded;
-        self.apply_settings();
-        // The foreign-layout switch may have been the thing that changed, and the
-        // layout it applies to has not moved — re-judge it rather than waiting.
-        self.redecide_layout();
-        true
+        self.settings.shortcuts = rows;
+        if !same_rows {
+            push_shortcuts(&mut self.engine, &self.settings.shortcuts);
+        }
+        if !same_options {
+            self.apply_options();
+            // The foreign-layout switch may have been the thing that changed, and the
+            // layout it applies to has not moved, so it is judged again now.
+            self.redecide_layout();
+        }
+        !(same_rows && same_options)
     }
 
     /// Whether there is a file another process may have written. Without one, a

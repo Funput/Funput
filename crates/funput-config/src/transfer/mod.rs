@@ -9,6 +9,7 @@ mod apply;
 mod document;
 mod error;
 mod export;
+mod shortcuts;
 mod time;
 
 use std::fs;

@@ -2,7 +2,7 @@
 //! process-global mutex: which app gets Vietnamese, which surface is allowed to
 //! pin one, and when composition is thrown away.
 
-use funput_config::{ExtraOnsetLetters, Method, Settings};
+use funput_config::{ExtraOnsetLetters, Method, Settings, Shortcut};
 use funput_engine::{Action, ImeResult, KeySource};
 
 use super::*;
@@ -365,31 +365,64 @@ fn a_hotkey_save_does_not_erase_a_settings_change() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// A UI process takes only the hook's two fields from the file: its own unsaved
-/// gõ tắt drafts are not written to disk on purpose and must survive the refresh.
+/// A UI process takes only the hook's two fields from the file: the rest is its own to
+/// edit, and what it holds must survive the refresh.
 #[test]
-fn refreshing_a_settings_window_keeps_its_drafts() {
-    let (dir, path) = shared_file("drafts");
+fn refreshing_a_settings_window_takes_only_what_the_hook_writes() {
+    let (dir, path) = shared_file("refresh");
     let mut settings_window = ShellState::new(Some(path.clone()));
-    settings_window.add_shortcut(); // a blank draft, never saved
+    settings_window.insert_shortcut(0, row("ct", "cơm tấm"));
 
     let mut background = ShellState::new(Some(path.clone()));
     background.note_foreground("a.exe".into());
     background.toggle_enabled_hotkey();
     background.save_settings();
+    // Something else rewrote the table meanwhile; the window's copy is the one being edited.
+    background.remove_shortcut(0);
 
     settings_window.refresh_hook_state();
-    assert_eq!(
-        settings_window.shortcuts().len(),
-        1,
-        "the draft is still there"
-    );
+    assert_eq!(settings_window.shortcuts(), [row("ct", "cơm tấm")]);
     assert!(!settings_window.settings().enabled, "VI/EN arrived");
     assert_eq!(
         settings_window.settings().app_language_memory.get("a.exe"),
         Some(&false),
         "and so did the pin"
     );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Saving a row in the Settings window reaches the hook while the user may be in the
+/// middle of a word elsewhere. The word goes on, and meets the new table.
+#[test]
+fn a_new_row_arriving_mid_word_leaves_the_word_alone() {
+    let (dir, path) = shared_file("mid-word");
+    let mut settings_window = ShellState::new(Some(path.clone()));
+    settings_window.insert_shortcut(0, row("ct", "cơm tấm"));
+    let mut background = ShellState::new(Some(path.clone()));
+    let mut app = String::new();
+
+    type_into(&mut background, &mut app, "c");
+    settings_window.insert_shortcut(1, row("cta", "chúng ta"));
+    assert!(background.reload_settings());
+    type_into(&mut background, &mut app, "ta ");
+    assert_eq!(app, "chúng ta ");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// An option is another matter: the word was composed under the old one.
+#[test]
+fn a_new_option_arriving_mid_word_ends_the_word() {
+    let (dir, path) = shared_file("mid-word-option");
+    let mut settings_window = ShellState::new(Some(path.clone()));
+    settings_window.insert_shortcut(0, row("ct", "cơm tấm"));
+    let mut background = ShellState::new(Some(path.clone()));
+    let mut app = String::new();
+
+    type_into(&mut background, &mut app, "c");
+    settings_window.set_spell_check(!settings_window.settings().spell_check);
+    assert!(background.reload_settings());
+    type_into(&mut background, &mut app, "t ");
+    assert_eq!(app, "ct ");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -615,33 +648,35 @@ fn deleting_a_comma_still_does_not_capitalize() {
 
 // --- shortcuts -------------------------------------------------------------
 
-#[test]
-fn a_half_typed_shortcut_stays_visible_but_is_not_persisted() {
-    let mut state = shell();
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, "vn".into());
-
-    // The draft is still in the list the UI renders…
-    assert_eq!(state.shortcuts().len(), 1);
-    assert!(state.shortcuts()[0].expansion.is_empty());
-    // …and blocks adding another row until it is finished.
-    assert!(!state.can_add_shortcut());
-
-    state.set_shortcut_expansion(0, "Việt Nam".into());
-    assert!(state.can_add_shortcut());
+fn row(trigger: &str, expansion: &str) -> Shortcut {
+    Shortcut {
+        trigger: trigger.into(),
+        expansion: expansion.into(),
+    }
 }
 
+/// Every change of the table is on disk and in the engine at once.
 #[test]
-fn pruning_drops_drafts_and_keeps_complete_rows() {
-    let mut state = shell();
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, "vn".into());
-    state.set_shortcut_expansion(0, "Việt Nam".into());
-    state.add_shortcut(); // a blank draft
+fn changing_the_table_saves_it_and_reaches_the_engine() {
+    let (dir, path) = shared_file("table");
+    let mut state = ShellState::new(Some(path.clone()));
+    let on_disk = || Settings::load_from(&path).shortcuts;
 
-    state.prune_incomplete_shortcuts();
-    assert_eq!(state.shortcuts().len(), 1);
-    assert_eq!(state.shortcuts()[0].trigger, "vn");
+    state.insert_shortcut(9, row("ct", "cơm tấm"));
+    state.insert_shortcut(1, row("vn", "Việt Nam"));
+    assert_eq!(on_disk(), [row("ct", "cơm tấm"), row("vn", "Việt Nam")]);
+
+    let before = state.replace_shortcut(0, row("ct", "công ty"));
+    assert_eq!(before, Some(row("ct", "cơm tấm")));
+    assert_eq!(app_text(&mut state, "ct "), "công ty ");
+    assert_eq!(state.replace_shortcut(0, row("ct", "công ty")), None);
+    assert_eq!(state.replace_shortcut(7, row("x", "y")), None);
+
+    assert_eq!(state.remove_shortcut(0), Some(row("ct", "công ty")));
+    assert_eq!(state.remove_shortcut(7), None);
+    assert_eq!(app_text(&mut state, "ct "), "ct ");
+    assert_eq!(on_disk(), [row("vn", "Việt Nam")]);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// Type `keys` through the shell and rebuild what the app would be showing, the
@@ -685,9 +720,7 @@ fn apply(app: &mut String, result: &ImeResult) {
 /// A shell holding one finished row, `tp` → `TP. HCM`.
 fn shell_with_tp() -> ShellState {
     let mut state = shell();
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, "tp".into());
-    state.set_shortcut_expansion(0, "TP. HCM".into());
+    state.insert_shortcut(0, row("tp", "TP. HCM"));
     state
 }
 
@@ -1034,9 +1067,7 @@ fn full_telex_keeps_its_leading_w() {
 /// A shell holding one finished row, `ctsg` → `cơm tấm Sài Gòn`.
 fn shell_with_ctsg() -> ShellState {
     let mut state = shell();
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, "ctsg".into());
-    state.set_shortcut_expansion(0, "cơm tấm Sài Gòn".into());
+    state.insert_shortcut(0, row("ctsg", "cơm tấm Sài Gòn"));
     state
 }
 
@@ -1060,9 +1091,7 @@ fn a_mistyped_trigger_is_fixed_in_english_mode() {
 fn a_reopened_trigger_start_composes_the_next_key() {
     let mut state = shell();
     state.set_method(InputMethod::Telex);
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, "dc".into());
-    state.set_shortcut_expansion(0, "được".into());
+    state.insert_shortcut(0, row("dc", "được"));
     let mut app = app_text(&mut state, "d ");
     backspace_into(&mut state, &mut app);
     type_into(&mut state, &mut app, "d ");
@@ -1207,9 +1236,7 @@ fn backspace_after_an_enter_expansion_is_plain() {
 fn shell_with_rows(rows: &[(&str, &str)]) -> ShellState {
     let mut state = shell();
     for (index, (trigger, expansion)) in rows.iter().enumerate() {
-        state.add_shortcut();
-        state.set_shortcut_trigger(index, (*trigger).into());
-        state.set_shortcut_expansion(index, (*expansion).into());
+        state.insert_shortcut(index, row(trigger, expansion));
     }
     state
 }
@@ -1251,99 +1278,6 @@ fn a_case_variant_is_allowed_with_a_warning() {
     );
 }
 
-/// A row still being typed says nothing yet.
-#[test]
-fn a_draft_row_has_no_note() {
-    let mut state = shell();
-    state.add_shortcut();
-    assert_eq!(
-        crate::shortcut_notes(state.shortcuts()),
-        vec![crate::ShortcutNote::default()]
-    );
-}
-
-// ---- the page's listing ----
-
-/// `(stored index, trigger)` for each row, in the page's order.
-fn listed(state: &ShellState) -> Vec<(usize, String)> {
-    state
-        .listed_shortcuts()
-        .into_iter()
-        .map(|row| (row.index, row.shortcut.trigger))
-        .collect()
-}
-
-/// Finished rows read alphabetically, each still pointing at its stored row.
-#[test]
-fn rows_are_listed_by_trigger_with_their_stored_index() {
-    let state = shell_with_rows(&[("cf", "cà phê"), ("vn", "Việt Nam"), ("ct", "cơm tấm")]);
-    assert_eq!(
-        listed(&state),
-        [(0, "cf".into()), (2, "ct".into()), (1, "vn".into())]
-    );
-}
-
-/// Letters decide before tone marks and case: `đi` sits by `di`, and the plain
-/// spelling comes before its marked forms.
-#[test]
-fn vietnamese_triggers_sort_by_their_letters() {
-    let state = shell_with_rows(&[
-        ("đi", "đi đâu"),
-        ("dz", "dzô"),
-        ("Ăn", "ăn cơm"),
-        ("b", "bạn"),
-        ("an", "an toàn"),
-        ("da", "đã"),
-    ]);
-    let triggers: Vec<_> = listed(&state).into_iter().map(|(_, t)| t).collect();
-    assert_eq!(triggers, ["an", "Ăn", "b", "da", "đi", "dz"]);
-}
-
-/// "Thêm" adds the row listed first, right under the button, however long the
-/// table is. It is stored last, and stays first while it is being typed.
-#[test]
-fn a_new_row_is_listed_first_while_it_is_typed() {
-    let mut state = shell_with_rows(&[("vn", "Việt Nam"), ("hn", "Hà Nội")]);
-    state.add_shortcut();
-    state.set_shortcut_trigger(2, "zz".into());
-    assert_eq!(
-        listed(&state),
-        [(2, "zz".into()), (1, "hn".into()), (0, "vn".into())]
-    );
-}
-
-/// A row emptied to be retyped keeps its place instead of jumping to the top.
-#[test]
-fn an_emptied_row_keeps_its_place() {
-    let mut state = shell_with_rows(&[("a", "x"), ("b", "y"), ("c", "z")]);
-    state.set_shortcut_expansion(1, String::new());
-    let triggers: Vec<_> = listed(&state).into_iter().map(|(_, t)| t).collect();
-    assert_eq!(triggers, ["a", "b", "c"]);
-}
-
-/// Typing a trigger the table already holds into the new row: the row the user
-/// already relies on keeps firing, is listed above its repeat, and the error lands
-/// on the new row.
-#[test]
-fn a_repeat_typed_into_the_new_row_leaves_the_older_row_firing() {
-    let mut state = shell_with_rows(&[("ct", "cơm tấm"), ("vn", "Việt Nam")]);
-    state.add_shortcut();
-    state.set_shortcut_trigger(2, "ct".into());
-    state.set_shortcut_expansion(2, "cà phê".into());
-
-    assert_eq!(app_text(&mut state, "ct "), "cơm tấm ");
-    let rows = state.listed_shortcuts();
-    assert_eq!(
-        rows.iter().map(|row| row.index).collect::<Vec<_>>(),
-        [0, 2, 1]
-    );
-    assert_eq!(rows[0].note.error, None);
-    assert_eq!(
-        rows[1].note.error.as_deref(),
-        Some("Chữ tắt này đã có trong bảng, dòng này không bung.")
-    );
-}
-
 // ---- triggers with symbols ----
 
 /// The hook types exactly what the engine asks, committed text included, so a
@@ -1351,9 +1285,7 @@ fn a_repeat_typed_into_the_new_row_leaves_the_older_row_firing() {
 #[test]
 fn a_trigger_with_a_symbol_prefix_expands_and_undoes() {
     let mut state = shell();
-    state.add_shortcut();
-    state.set_shortcut_trigger(0, ";ct".into());
-    state.set_shortcut_expansion(0, "cơm tấm".into());
+    state.insert_shortcut(0, row(";ct", "cơm tấm"));
 
     let mut app = app_text(&mut state, "an ;ct ");
     assert_eq!(app, "an cơm tấm ");

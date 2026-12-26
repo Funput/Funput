@@ -1,9 +1,11 @@
-// Global callbacks for in-process Vietnamese composition inside Funput's window.
+// Global callbacks for in-process Vietnamese composition inside Funput's window, and for
+// undoing it.
 //
 // Offsets are UTF-8 byte offsets, the unit TextInput reports and takes.
 
-// What a key did to the field. `accepted` is false for a key that is no text (a
-// modifier, an F-key), which the TextInput should then handle itself.
+// What a key did to the field. `accepted` is false when it did nothing: a key that is no
+// text (a modifier, an F-key), which the TextInput should then handle itself, or nothing
+// left to undo.
 export struct FieldEdit {
     accepted: bool,
     text: string,
@@ -15,6 +17,14 @@ export global Compose {
     callback key(string, int, int, string) -> FieldEdit;
     // Backspace at the caret: field text, caret, selection anchor.
     callback backspace(string, int, int) -> FieldEdit;
-    // Focus-in, or an edit the composer did not make: re-read the field next key.
-    callback reset();
+    // The field is another one, or holds another text: forget both word and undo steps.
+    callback focused();
+    // The caret moved, so the next key reads the field again.
+    callback moved();
+    // The TextInput is about to change its text itself: field text, caret.
+    callback changing(string, int);
+    // It has, by a paste: its text with line breaks the way Funput keeps them.
+    callback pasted(string, int) -> FieldEdit;
+    callback undo(string, int) -> FieldEdit;
+    callback redo(string, int) -> FieldEdit;
 }

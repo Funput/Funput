@@ -1,0 +1,107 @@
+// One line of the list. All are the same height, headings included: that is what lets
+// the list know where a letter is without having drawn the rows before it.
+//
+// A line shows one row after another as the list scrolls. What a row does not have is
+// hidden, never left out with an `if`: Slint redraws the whole window when a part goes.
+
+import { Look } from "../../../kit/look.slint";
+import { SmallCaps } from "../caps.slint";
+import { ShortcutLine } from "../state.slint";
+
+export component ShortcutListLine inherits Rectangle {
+    in property <ShortcutLine> line;
+    in property <bool> open;
+    callback clicked;
+
+    Text {
+        visible: root.line.letter != "";
+        x: 12px;
+        y: parent.height - self.height - 6px;
+        text: root.line.letter;
+        font-size: 13px;
+        font-weight: 700;
+        color: Look.accent;
+    }
+    Rectangle {
+        visible: root.line.letter == "";
+        y: 1px;
+        height: parent.height - 2px;
+        border-radius: 12px;
+        border-width: root.open ? 1px : 0px;
+        border-color: Look.edge;
+        background: root.open ? Look.face : touch.has-hover ? Look.hover : transparent;
+        accessible-role: list-item;
+        accessible-label: root.line.trigger + ", " + root.line.before + root.line.hit + root.line.after;
+        accessible-item-selectable: true;
+        accessible-item-selected: root.open;
+        accessible-action-default => { root.clicked(); }
+
+        touch := TouchArea {
+            clicked => { root.clicked(); }
+        }
+        HorizontalLayout {
+            padding-left: 11px;
+            padding-right: 11px;
+            SmallCaps {
+                min-width: 114px;
+                padding-right: 10px;
+                keys: root.line.keys;
+            }
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                Text {
+                    accessible-role: none;
+                    text: root.line.before;
+                    vertical-alignment: center;
+                    overflow: root.line.hit == "" ? elide : clip;
+                    horizontal-stretch: root.line.hit == "" ? 1 : 0;
+                    min-width: root.line.hit == "" ? 0px : self.preferred-width;
+                    font-size: 14px;
+                    color: Look.ink;
+                }
+                Rectangle {
+                    visible: root.line.hit != "";
+                    horizontal-stretch: 0;
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        height: 21px;
+                        border-radius: 4px;
+                        background: Look.found;
+                    }
+                    HorizontalLayout {
+                        Text {
+                            accessible-role: none;
+                            text: root.line.hit;
+                            vertical-alignment: center;
+                            font-size: 14px;
+                            color: Look.ink;
+                        }
+                    }
+                }
+                Text {
+                    accessible-role: none;
+                    text: root.line.after;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: root.line.hit == "" ? 0 : 1;
+                    max-width: root.line.hit == "" ? 0px : 100000px;
+                    min-width: 0px;
+                    font-size: 14px;
+                    color: Look.ink;
+                }
+            }
+            VerticalLayout {
+                padding-left: mark.visible ? 10px : 0px;
+                alignment: center;
+                mark := Image {
+                    visible: root.line.passage || root.line.flagged;
+                    accessible-role: none;
+                    width: self.visible ? 16px : 0px;
+                    height: 15px;
+                    source: root.line.flagged ? @image-url("../../../kit/keys/icons/warning.svg") : @image-url("../../../kit/keys/icons/passage.svg");
+                    colorize: root.line.flagged ? Look.warning : Look.muted;
+                }
+            }
+        }
+    }
+}

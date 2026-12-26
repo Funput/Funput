@@ -1,0 +1,66 @@
+// The trigger, drawn as the keys that type it. The text field itself is out of sight, so
+// its caret stays at the end, where the drawn one is.
+
+import { Look } from "../../../kit/look.slint";
+import { ComposingText } from "../../../overlays/composing_text.slint";
+import { LargeCaps } from "../caps.slint";
+import { Shortcuts } from "../state.slint";
+
+export component TriggerField inherits Rectangle {
+    private property <int> asked: Shortcuts.focus-trigger;
+    changed asked => { field.focus(); }
+    // Enter: on to the content.
+    callback done();
+
+    if Shortcuts.trigger == "" && !field.has-focus: Text {
+        accessible-role: none;
+        x: 4px;
+        text: "Chữ tắt";
+        font-family: "Be Vietnam Pro";
+        font-size: 22px;
+        font-weight: 700;
+        color: Look.muted;
+    }
+    caps := LargeCaps {
+        x: 2px;
+        width: parent.width - 16px;
+        keys: Shortcuts.trigger-keys;
+        selected: field.has-focus && field.has-selection;
+    }
+    if field.has-focus && !field.has-selection: Rectangle {
+        x: caps.x + caps.end + 1px;
+        width: 3px;
+        height: 34px;
+        border-radius: 1.5px;
+        background: Look.accent;
+        visible: !Look.motion || mod(animation-tick(), 1.06s) < 0.6s;
+    }
+    field := ComposingText {
+        single-line: true;
+        vertical-alignment: center;
+        opacity: 0;
+        text <=> Shortcuts.trigger;
+        accessible-role: text-input;
+        accessible-label: "Chữ tắt";
+        changed-text => { Shortcuts.edited(); }
+        left-field => { Shortcuts.settle(); }
+        other-key(event) => {
+            if event.text == Key.Return {
+                root.done();
+                return accept;
+            }
+            // The caret has nowhere else to be seen.
+            if event.text == Key.LeftArrow || event.text == Key.RightArrow || event.text == Key.Home || event.text == Key.End {
+                self.set-selection-offsets(10000, 10000);
+                return accept;
+            }
+            return reject;
+        }
+    }
+    // Over the field: a click is for typing on, not for placing a caret.
+    TouchArea {
+        mouse-cursor: text;
+        clicked => { field.focus(); }
+        double-clicked => { field.select-all(); }
+    }
+}

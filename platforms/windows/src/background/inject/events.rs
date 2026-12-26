@@ -2,8 +2,8 @@
 //! handing a batch to `SendInput`.
 //!
 //! Nothing here knows what a plan means — [`super::send_plan`] owns that. What this
-//! module guarantees is that every record carries [`INJECT_TAG`] in `dwExtraInfo`,
-//! which is what stops the keyboard hook from composing its own output.
+//! module guarantees is that every record of ours carries [`INJECT_TAG`] in
+//! `dwExtraInfo`, which is what stops the keyboard hook from composing its own output.
 
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP,
@@ -32,15 +32,20 @@ pub(super) fn vk_event(vk: VIRTUAL_KEY, scan: u16, up: bool) -> INPUT {
     } else {
         KEYBD_EVENT_FLAGS(0)
     };
+    tagged(vk, scan, dw_flags, INJECT_TAG)
+}
+
+/// One keyboard record. `tag` tells the hook whose it is.
+pub(super) fn tagged(vk: VIRTUAL_KEY, scan: u16, flags: KEYBD_EVENT_FLAGS, tag: usize) -> INPUT {
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
             ki: KEYBDINPUT {
                 wVk: vk,
                 wScan: scan,
-                dwFlags: dw_flags,
+                dwFlags: flags,
                 time: 0,
-                dwExtraInfo: INJECT_TAG,
+                dwExtraInfo: tag,
             },
         },
     }
@@ -52,18 +57,7 @@ fn unicode_event(unit: u16, up: bool) -> INPUT {
     if up {
         dw_flags |= KEYEVENTF_KEYUP;
     }
-    INPUT {
-        r#type: INPUT_KEYBOARD,
-        Anonymous: INPUT_0 {
-            ki: KEYBDINPUT {
-                wVk: VIRTUAL_KEY(0),
-                wScan: unit,
-                dwFlags: dw_flags,
-                time: 0,
-                dwExtraInfo: INJECT_TAG,
-            },
-        },
-    }
+    tagged(VIRTUAL_KEY(0), unit, dw_flags, INJECT_TAG)
 }
 
 /// Backspace key presses (down+up) for `n` deletions.

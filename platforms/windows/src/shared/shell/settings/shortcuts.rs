@@ -1,23 +1,16 @@
 //! The gõ tắt table and its switches, for the Settings window.
 //!
-//! Every `index` below is a row's stored index, which each listed row carries;
-//! the page's order is not storage order (see `ShellState::listed_shortcuts`).
+//! Every `index` below is a row's place in storage; the page lists them in another
+//! order (see `funput_desktop::ShortcutBook`).
 
-use funput_desktop::{ListedShortcut, ShortcutNote};
+use funput_config::Shortcut;
 
 use super::super::with;
 use super::write;
 
-/// The rows in the page's order, each with its stored index and its note.
-pub fn listed_shortcuts() -> Vec<ListedShortcut> {
-    with(|s| s.listed_shortcuts())
-}
-/// Every row's note, by stored index.
-pub fn shortcut_notes() -> Vec<ShortcutNote> {
-    with(|s| funput_desktop::shortcut_notes(s.shortcuts()))
-}
-pub fn can_add_shortcut() -> bool {
-    with(|s| s.can_add_shortcut())
+/// Read the table where it is: with thousands of rows a copy per question adds up.
+pub fn with_shortcuts<R>(f: impl FnOnce(&[Shortcut]) -> R) -> R {
+    with(|s| f(s.shortcuts()))
 }
 pub fn set_shortcuts_enabled(on: bool) {
     write(|s| s.set_shortcuts_enabled(on));
@@ -34,18 +27,16 @@ pub fn set_shortcut_on_enter(on: bool) {
 pub fn set_shortcut_on_tab(on: bool) {
     write(|s| s.set_shortcut_on_tab(on));
 }
-pub fn add_shortcut() {
-    write(|s| s.add_shortcut());
+pub fn insert_shortcut(index: usize, row: Shortcut) {
+    write(|s| s.insert_shortcut(index, row));
 }
-pub fn prune_incomplete_shortcuts() {
-    write(|s| s.prune_incomplete_shortcuts());
+/// The row that was there, or `None` when nothing changed.
+pub fn replace_shortcut(index: usize, row: Shortcut) -> Option<Shortcut> {
+    write(|s| s.replace_shortcut(index, row))
 }
-pub fn remove_shortcut(index: usize) {
-    write(|s| s.remove_shortcut(index));
+pub fn remove_shortcut(index: usize) -> Option<Shortcut> {
+    write(|s| s.remove_shortcut(index))
 }
-pub fn set_shortcut_trigger(index: usize, trigger: String) {
-    write(|s| s.set_shortcut_trigger(index, trigger));
-}
-pub fn set_shortcut_expansion(index: usize, expansion: String) {
-    write(|s| s.set_shortcut_expansion(index, expansion));
+pub fn replace_shortcuts(rows: Vec<Shortcut>) {
+    write(|s| s.replace_shortcuts(rows));
 }

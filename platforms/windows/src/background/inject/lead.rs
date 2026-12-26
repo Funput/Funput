@@ -120,7 +120,7 @@ fn split_ms_for(window_class: &str) -> u32 {
 }
 
 /// Record the app that just took focus.
-pub fn note_foreground(window_class: &str, app_id: &str) {
+pub(super) fn note_foreground(window_class: &str, app_id: &str) {
     let autofills = inline_autofills(window_class, app_id);
     FOREGROUND_INLINE_AUTOFILLS.store(autofills, Ordering::Relaxed);
     FOREGROUND_SPLIT_MS.store(split_ms_for(window_class), Ordering::Relaxed);

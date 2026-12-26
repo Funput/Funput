@@ -1,0 +1,130 @@
+// Above the list: the search field, and the shelves to pick from while it is empty.
+
+import { Look } from "../../../kit/look.slint";
+import { IconButton } from "../../../kit/button.slint";
+import { ComposingText } from "../../../overlays/composing_text.slint";
+import { Well } from "../well.slint";
+import { Shortcuts } from "../state.slint";
+
+export component FindField inherits Well {
+    public function take-focus() {
+        field.focus();
+        field.select-all();
+    }
+    function clear() {
+        Shortcuts.query = "";
+        Shortcuts.search();
+    }
+
+    height: 44px;
+    focused: field.has-focus;
+    Image {
+        accessible-role: none;
+        x: 14px;
+        width: 20px;
+        height: 18.75px;
+        source: @image-url("../../../kit/keys/icons/find.svg");
+        colorize: Look.muted;
+    }
+    if Shortcuts.query == "": Text {
+        accessible-role: none;
+        x: 44px;
+        width: parent.width - 58px;
+        text: "Tìm chữ tắt hoặc nội dung";
+        overflow: elide;
+        font-size: 14px;
+        color: Look.muted;
+    }
+    field := ComposingText {
+        x: 44px;
+        width: parent.width - 88px;
+        height: 100%;
+        vertical-alignment: center;
+        single-line: true;
+        font-size: 14px;
+        color: Look.ink;
+        text <=> Shortcuts.query;
+        accessible-role: text-input;
+        accessible-label: "Tìm gõ tắt";
+        changed-text => { Shortcuts.search(); }
+        other-key(event) => {
+            if event.text == Key.Escape {
+                root.clear();
+                return accept;
+            }
+            if event.text == Key.DownArrow || event.text == Key.Return {
+                Shortcuts.move(1);
+                return accept;
+            }
+            if event.text == Key.UpArrow {
+                Shortcuts.move(-1);
+                return accept;
+            }
+            return reject;
+        }
+    }
+    if Shortcuts.query != "": IconButton {
+        x: parent.width - self.width - 6px;
+        width: 32px;
+        height: 32px;
+        icon: @image-url("../../../kit/keys/icons/close.svg");
+        icon-width: 16px;
+        icon-height: 15px;
+        label: "Xóa ô tìm";
+        clicked => { root.clear(); }
+    }
+}
+
+export component ShelfPicker inherits Rectangle {
+    height: 34px;
+
+    if Shortcuts.query != "": Text {
+        x: 4px;
+        text: "\{Shortcuts.found} kết quả";
+        font-size: 14px;
+        font-weight: 600;
+        color: Look.ink;
+    }
+    if Shortcuts.query == "": HorizontalLayout {
+        alignment: start;
+        spacing: 7px;
+        for name[i] in ["Tất cả", "Đoạn dài", "Cần xem"]: Rectangle {
+            private property <bool> chosen: i == Shortcuts.shelf;
+            private property <bool> alarming: i == 2 && Shortcuts.shelf-counts[i] > 0;
+            border-radius: 10px;
+            border-width: self.chosen ? 1px : 0px;
+            border-color: Look.edge;
+            background: self.chosen ? Look.face : touch.has-hover ? Look.hover : Look.unlit;
+            accessible-role: radio-button;
+            accessible-label: name + ", \{Shortcuts.shelf-counts[i]}";
+            accessible-checkable: true;
+            accessible-checked: self.chosen;
+            accessible-action-default => { Shortcuts.pick-shelf(i); }
+            HorizontalLayout {
+                padding-left: 11px;
+                padding-right: 11px;
+                spacing: 6px;
+                Text {
+                    accessible-role: none;
+                    text: name;
+                    vertical-alignment: center;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: chosen ? Look.ink : Look.muted;
+                }
+                Text {
+                    accessible-role: none;
+                    text: Shortcuts.shelf-counts[i];
+                    vertical-alignment: center;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: alarming ? Look.warning : Look.muted;
+                }
+            }
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { Shortcuts.pick-shelf(i); }
+            }
+        }
+    }
+}

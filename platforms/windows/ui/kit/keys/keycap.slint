@@ -47,14 +47,17 @@ export component Keycap inherits Rectangle {
 export component KeyGlow inherits Rectangle {
     in property <brush> light;
     in property <bool> on: true;
+    // In the color, not `opacity`: for that Slint blends a layer as large as all that is
+    // being redrawn, and a page has a dozen of these.
+    private property <float> strength: root.on ? Look.glow : 0;
+    animate strength { duration: Look.slide; }
 
     Picture {
         // key-glow.svg is 160 x 100 around a bright part of 108 x 48.
         width: root.width * 160 / 108;
         height: root.height * 100 / 48;
         source: @image-url("../art/key-glow.svg");
-        colorize: root.light;
-        opacity: root.on ? Look.glow : 0;
-        animate opacity { duration: Look.slide; }
+        colorize: root.light.transparentize(1 - root.strength);
+        visible: root.strength > 0;
     }
 }

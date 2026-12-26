@@ -2,6 +2,7 @@
 //! to it (#782). Driven through the real `ShellState`, the way the Windows hook drives
 //! it, plus the shadow check on its own.
 
+use funput_config::Shortcut;
 use funput_core::InputMethod;
 use funput_desktop::{CommittedTail, ShellState, track_expansion, undo_shortcut};
 use funput_engine::{Action, Engine, ImeResult};
@@ -22,9 +23,13 @@ impl Typist {
         let mut state = ShellState::new(None);
         state.set_method(InputMethod::Telex);
         for (row, (trigger, expansion)) in rows.iter().enumerate() {
-            state.add_shortcut();
-            state.set_shortcut_trigger(row, (*trigger).into());
-            state.set_shortcut_expansion(row, (*expansion).into());
+            state.insert_shortcut(
+                row,
+                Shortcut {
+                    trigger: (*trigger).into(),
+                    expansion: (*expansion).into(),
+                },
+            );
         }
         Self {
             state,

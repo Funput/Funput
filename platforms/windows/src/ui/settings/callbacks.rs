@@ -7,14 +7,15 @@ use crate::ui::{models, recorder};
 use crate::{Overview, SettingsWindow, Typing};
 use funput_config::{FlipHotkey, Hotkey, Method};
 
-use super::overview;
+use super::{overview, shortcuts};
 
 mod about;
+mod composer;
 mod config;
-mod content;
 mod extra_onsets;
 mod typing;
 
+pub(super) use composer::start_over;
 pub(super) use config::notice;
 pub(super) use extra_onsets::show as show_extra_onsets;
 pub(super) use typing::show as show_typing;
@@ -79,17 +80,13 @@ pub(super) fn wire(window: &SettingsWindow) {
     });
 
     window.on_set_ctrl_seals_word(commands::set_ctrl_seals_word);
-    window.on_set_shortcuts_enabled(commands::set_shortcuts_enabled);
-    window.on_set_shortcut_smart_case(commands::set_shortcut_smart_case);
-    window.on_set_shortcuts_in_english(commands::set_shortcuts_in_english);
-    window.on_set_shortcut_on_enter(commands::set_shortcut_on_enter);
-    window.on_set_shortcut_on_tab(commands::set_shortcut_on_tab);
 
     overview::wire(window);
-    content::wire(window);
+    composer::wire(window);
     extra_onsets::wire(window);
     typing::wire(window);
 
     about::wire(window);
     config::wire(window);
+    shortcuts::wire(window);
 }

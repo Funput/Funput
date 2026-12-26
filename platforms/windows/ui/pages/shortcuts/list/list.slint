@@ -1,0 +1,116 @@
+// The left half of the page: every row of the table, a letter at a time. Only as many
+// lines exist as fit on screen, however many rows there are.
+
+import { ScrollView } from "std-widgets.slint";
+import { Look } from "../../../kit/look.slint";
+import { ShortcutListLine } from "row.slint";
+import { LetterRail } from "rail.slint";
+import { FindField, ShelfPicker } from "find.slint";
+import { LoadingLines } from "loading.slint";
+import { Shortcuts } from "../state.slint";
+
+export component ShortcutList inherits VerticalLayout {
+    public function find() {
+        find-field.take-focus();
+    }
+    private property <length> line-h: 40px;
+    private property <bool> slow;
+
+    spacing: 10px;
+    find-field := FindField { }
+    ShelfPicker { }
+    HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 4px;
+
+        keys := FocusScope {
+            horizontal-stretch: 1;
+            key-pressed(event) => {
+                let page = max(1, floor(view.visible-height / root.line-h) - 1);
+                let step = event.text == Key.DownArrow ? 1
+                    : event.text == Key.UpArrow ? -1
+                    : event.text == Key.PageDown ? page
+                    : event.text == Key.PageUp ? -page
+                    : event.text == Key.Home ? -Shortcuts.lines.length
+                    : event.text == Key.End ? Shortcuts.lines.length
+                    : 0;
+                if step == 0 {
+                    return reject;
+                }
+                Shortcuts.move(step);
+                return accept;
+            }
+
+            view := ScrollView {
+                // A line further down than the end would show nothing below it.
+                private property <length> lowest: min(0px, self.visible-height - Shortcuts.lines.length * root.line-h);
+                private property <int> reveal: Shortcuts.reveal;
+                // One more than fit, for a line half scrolled away.
+                private property <int> slots: ceil(self.visible-height / root.line-h) + 1;
+                private property <int> top-line: floor(-self.viewport-y / root.line-h);
+                function show-from(line: int) {
+                    self.viewport-y = clamp(-line * root.line-h, self.lowest, 0px);
+                }
+                public function go-to(line: int) {
+                    self.show-from(line);
+                }
+                changed reveal => {
+                    let top = Shortcuts.reveal-line * root.line-h;
+                    if top + self.viewport-y < root.line-h {
+                        self.show-from(Shortcuts.reveal-line - 1);
+                    } else if top + root.line-h + self.viewport-y > self.visible-height {
+                        self.viewport-y = max(self.lowest, self.visible-height - top - 2 * root.line-h);
+                    }
+                }
+                visible: !(Shortcuts.busy && root.slow);
+                width: 100%;
+                height: 100%;
+                viewport-width: self.visible-width;
+                viewport-height: Shortcuts.lines.length * root.line-h;
+
+                // A line that leaves on one side comes back on the other with the next row.
+                // Not a ListView: that removes it, and Slint then redraws the whole window.
+                for slot in self.slots: ShortcutListLine {
+                    // Followed by hand: bound, every line would be laid out anew each step.
+                    private property <int> due: view.top-line + mod(slot - view.top-line, view.slots);
+                    private property <int> at;
+                    init => { self.at = self.due; }
+                    changed due => { self.at = self.due; }
+                    x: 0px;
+                    y: self.at * root.line-h;
+                    width: view.visible-width - 14px;
+                    height: root.line-h;
+                    visible: self.at < Shortcuts.lines.length;
+                    line: Shortcuts.lines[self.at];
+                    open: self.line.letter == "" && self.line.index == Shortcuts.open;
+                    clicked => {
+                        keys.focus();
+                        Shortcuts.open-row(self.line.index);
+                    }
+                }
+            }
+            if Shortcuts.lines.length == 0 && !Shortcuts.busy: Text {
+                x: 12px;
+                y: 14px;
+                width: parent.width - 24px;
+                text: Shortcuts.query != "" ? "Không có mục nào khớp."
+                    : Shortcuts.shelf == 1 ? "Chưa có đoạn nào dài."
+                    : Shortcuts.shelf == 2 ? "Mọi mục đều bung được."
+                    : "Chưa có mục nào. Gõ chữ tắt và nội dung ở bên phải rồi bấm Lưu.";
+                wrap: word-wrap;
+                font-size: 14px;
+                color: Look.muted;
+            }
+            if Shortcuts.busy: LoadingLines {
+                line-h: root.line-h;
+                late <=> root.slow;
+            }
+        }
+        if Shortcuts.letters.length > 1: LetterRail {
+            width: 24px;
+            letters: Shortcuts.letters;
+            top-line: round(-view.viewport-y / root.line-h);
+            go-to(line) => { view.go-to(line); }
+        }
+    }
+}

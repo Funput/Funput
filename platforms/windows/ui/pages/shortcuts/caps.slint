@@ -1,0 +1,76 @@
+// A trigger drawn as the keys that type it.
+
+import "../../fonts/be-vietnam-pro-bold.ttf";
+import { Look } from "../../kit/look.slint";
+import { KeyGlow, Keycap } from "../../kit/keys/keycap.slint";
+
+/// Small and flat, for the list: a blurred shadow per key would be felt in scrolling.
+/// Always as many keys as a row can have, some of them hidden; see list/row.slint.
+export component SmallCaps inherits HorizontalLayout {
+    in property <[string]> keys;
+    spacing: 2px;
+    alignment: start;
+
+    for i in 4: Rectangle {
+        visible: i < root.keys.length;
+        width: self.visible ? max(21px, letter.preferred-width + 10px) : 0px;
+        Rectangle {
+            y: (parent.height - 24px) / 2 + 2px;
+            height: 24px;
+            border-radius: 7px;
+            background: Look.step-2;
+        }
+        Rectangle {
+            y: (parent.height - 24px) / 2;
+            height: 24px;
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: Look.edge;
+            background: Look.face;
+        }
+        letter := Text {
+            accessible-role: none;
+            text: root.keys[i];
+            font-family: "Be Vietnam Pro";
+            font-size: 12.5px;
+            font-weight: 700;
+            color: Look.ink;
+        }
+    }
+}
+
+/// Large and lit, for the trigger being edited. The keys shrink to fit the room.
+export component LargeCaps inherits Rectangle {
+    in property <[string]> keys;
+    in property <bool> selected;
+    out property <length> end: root.keys.length * root.pitch;
+
+    private property <length> pitch: min(53px, root.width / max(1, root.keys.length));
+    private property <float> scale: clamp(root.pitch / 53px, 0.5, 1);
+
+    for key[i] in root.keys: Rectangle {
+        x: i * root.pitch;
+        y: (root.height - self.height) / 2 - 2px;
+        width: root.pitch - 7px * root.scale;
+        height: 48px;
+        KeyGlow {
+            y: 22px;
+            width: parent.width;
+            height: 34px;
+            light: Look.accent;
+        }
+        Keycap {
+            radius: 12px;
+            rise: 3px;
+            face: root.selected ? Look.found : Look.face;
+            Text {
+                accessible-role: none;
+                text: key;
+                font-family: "Be Vietnam Pro";
+                font-size: 22px * max(root.scale, 0.62);
+                font-weight: 700;
+                color: Look.ink;
+            }
+        }
+    }
+}

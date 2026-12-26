@@ -94,29 +94,3 @@ pub fn set_ctrl_seals_word(on: bool) {
 pub fn complete_onboarding() {
     shell::complete_onboarding();
 }
-
-// --- Shortcuts (gõ tắt) -----------------------------------------------------
-
-pub fn add_shortcut() {
-    shell::add_shortcut();
-}
-
-pub fn can_add_shortcut() -> bool {
-    shell::can_add_shortcut()
-}
-
-pub fn prune_incomplete_shortcuts() {
-    shell::prune_incomplete_shortcuts();
-}
-
-pub fn remove_shortcut(index: usize) {
-    shell::remove_shortcut(index);
-}
-
-pub fn set_shortcut_trigger(index: usize, trigger: String) {
-    shell::set_shortcut_trigger(index, trigger);
-}
-
-pub fn set_shortcut_expansion(index: usize, expansion: String) {
-    shell::set_shortcut_expansion(index, expansion);
-}

@@ -1,0 +1,44 @@
+// The letters down the side of the list: where it is, and a way to any other letter.
+
+import { Look, QuickTint } from "../../../kit/look.slint";
+import { ShortcutLetter } from "../state.slint";
+
+export component LetterRail inherits Rectangle {
+    in property <[ShortcutLetter]> letters;
+    // The first line of the list on screen.
+    in property <int> top-line;
+    callback go-to(int);
+
+    private property <length> pitch: min(26px, root.height / max(1, root.letters.length));
+    // Too many for the height: name every other one. All can still be pressed.
+    private property <int> step: ceil(12px / max(1px, root.pitch));
+
+    for letter[i] in root.letters: Rectangle {
+        private property <bool> here: root.top-line >= letter.first && root.top-line <= letter.last;
+        y: i * root.pitch;
+        height: root.pitch;
+        accessible-role: button;
+        accessible-label: "Tới chữ " + letter.letter;
+        accessible-action-default => { root.go-to(letter.first); }
+
+        Rectangle {
+            visible: here;
+            width: 20px;
+            height: min(20px, max(14px, root.pitch));
+            border-radius: 7px;
+            background: Look.tint(QuickTint.violet);
+        }
+        Text {
+            visible: here || mod(i, root.step) == 0;
+            accessible-role: none;
+            text: letter.letter;
+            font-size: 11px;
+            font-weight: 700;
+            color: here ? Look.on-tint : touch.has-hover ? Look.accent : Look.muted;
+        }
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.go-to(letter.first); }
+        }
+    }
+}

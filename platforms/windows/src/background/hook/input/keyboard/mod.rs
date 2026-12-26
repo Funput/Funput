@@ -19,7 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, HC_ACTION, KBDLLHOOKSTRUCT, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
-use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, foreground, toggle};
+use crate::background::hook::{FOREGROUND_IS_FUNPUT, access_keys, foreground, long_send, toggle};
 use crate::background::hotkey::{self, Gesture, Hit};
 use crate::background::{inject, keymap};
 use crate::shared::shell;
@@ -36,6 +36,10 @@ pub(super) unsafe extern "system" fn keyboard_proc(
         if kbd.dwExtraInfo == shell::INJECT_TAG {
             // SAFETY: Forward the original callback arguments unchanged.
             return unsafe { CallNextHookEx(None, code, wparam, lparam) };
+        }
+        // Keys pressed while a long expansion is going out wait for its end.
+        if long_send::hold(kbd) {
+            return LRESULT(1);
         }
         let msg = wparam.0 as u32;
         let down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;

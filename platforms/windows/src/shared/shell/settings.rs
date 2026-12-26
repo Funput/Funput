@@ -30,6 +30,10 @@ fn write<R>(f: impl FnOnce(&mut funput_desktop::ShellState) -> R) -> R {
 pub fn snapshot() -> Settings {
     with(|s| s.settings().clone())
 }
+/// [`snapshot`] without the copy, for what is asked often: the gõ tắt table can be long.
+pub fn read<R>(f: impl FnOnce(&Settings) -> R) -> R {
+    with(|s| f(s.settings()))
+}
 pub fn enabled() -> bool {
     with(|s| s.enabled())
 }

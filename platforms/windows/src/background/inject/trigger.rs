@@ -7,7 +7,7 @@ use super::events::{raw_send, vk_event};
 
 /// Enter's and Tab's scan codes: key positions, the same on every layout — see
 /// [`super::events::VK_BACK_SCAN`]. Numpad Enter goes out as the main Enter.
-const VK_RETURN_SCAN: u16 = 0x1C;
+pub(super) const VK_RETURN_SCAN: u16 = 0x1C;
 const VK_TAB_SCAN: u16 = 0x0F;
 
 /// Press and release `key` after the expansion, tagged so the hook lets it pass.

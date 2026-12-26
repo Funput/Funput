@@ -2,12 +2,13 @@
 // (src/ui/settings/) sets the properties and handles the callbacks. A page gets a global
 // of its own, in its state.slint, rather than properties passed down from here.
 
-import { ShortcutEntry } from "../theme/mod.slint";
 import { Look } from "../kit/look.slint";
 import { Waves } from "../kit/brand.slint";
 import { Dock } from "dock.slint";
 import { SettingsContent } from "content.slint";
 import { OverviewPage } from "../pages/overview/page.slint";
+import { ShortcutsPage } from "../pages/shortcuts/page.slint";
+import { Shortcuts } from "../pages/shortcuts/state.slint";
 import { Notice } from "notice.slint";
 
 export component SettingsWindow inherits Window {
@@ -31,13 +32,6 @@ export component SettingsWindow inherits Window {
     in property <[string]> flip-hotkey-caps;
     in property <bool> flip-hotkey-conflict;
     in-out property <bool> ctrl-seals-word;
-    in property <[ShortcutEntry]> shortcuts;
-    in property <bool> can-add-shortcut: true;
-    in-out property <bool> shortcuts-enabled;
-    in-out property <bool> shortcut-smart-case;
-    in-out property <bool> shortcuts-in-english;
-    in-out property <bool> shortcut-on-enter;
-    in-out property <bool> shortcut-on-tab;
     in-out property <bool> notice-open;
     in property <string> notice-title;
     in property <string> notice-body;
@@ -47,16 +41,6 @@ export component SettingsWindow inherits Window {
     callback pick-flip-hotkey(string);
     callback set-ctrl-seals-word(bool);
     callback record-combo(string, string, bool, bool, bool, bool) -> bool;
-    callback add-shortcut();
-    callback set-shortcuts-enabled(bool);
-    callback set-shortcut-smart-case(bool);
-    callback set-shortcuts-in-english(bool);
-    callback set-shortcut-on-enter(bool);
-    callback set-shortcut-on-tab(bool);
-    callback remove-shortcut(int);
-    callback edit-trigger(int, string);
-    callback edit-expansion(int, string);
-    callback prune-shortcuts();
 
     // The title bar is painted in this window's colours, from Rust.
     callback look-changed();
@@ -68,19 +52,21 @@ export component SettingsWindow inherits Window {
 
     changed active => {
         if root.previous-active == "shortcuts" && root.active != "shortcuts" {
-            root.prune-shortcuts();
+            Shortcuts.left();
         }
         root.previous-active = root.active;
     }
 
     // Quieter behind the pages that are mostly text.
-    Waves {
-        x: 0px;
-        y: 0px;
-        width: root.width;
-        height: root.height;
-        opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
-        animate opacity { duration: Look.slide; }
+    // Drawn once and kept: the largest thing on screen, and it never changes.
+    Rectangle {
+        cache-rendering-hint: true;
+        Waves {
+            width: root.width;
+            height: root.height;
+            opacity: Look.waves * (root.active == "overview" ? 0.75 : 0.35);
+            animate opacity { duration: Look.slide; }
+        }
     }
 
     dock := Dock {
@@ -96,7 +82,8 @@ export component SettingsWindow inherits Window {
         height: root.height;
 
         if root.active == "overview": OverviewPage { }
-        if root.active != "overview": SettingsContent {
+        if root.active == "shortcuts": ShortcutsPage { }
+        if root.active != "overview" && root.active != "shortcuts": SettingsContent {
             active: root.active;
             hotkey: root.hotkey;
             hotkey-caps: root.hotkey-caps;
@@ -105,26 +92,10 @@ export component SettingsWindow inherits Window {
             flip-hotkey-caps: root.flip-hotkey-caps;
             flip-hotkey-conflict: root.flip-hotkey-conflict;
             ctrl-seals-word <=> root.ctrl-seals-word;
-            shortcuts: root.shortcuts;
-            can-add-shortcut: root.can-add-shortcut;
-            shortcuts-enabled <=> root.shortcuts-enabled;
-            shortcut-smart-case <=> root.shortcut-smart-case;
-            shortcuts-in-english <=> root.shortcuts-in-english;
-            shortcut-on-enter <=> root.shortcut-on-enter;
-            shortcut-on-tab <=> root.shortcut-on-tab;
             pick-hotkey(v) => { root.pick-hotkey(v); }
             pick-flip-hotkey(v) => { root.pick-flip-hotkey(v); }
             set-ctrl-seals-word(v) => { root.set-ctrl-seals-word(v); }
             record-combo(k, t, c, a, s, w) => { root.record-combo(k, t, c, a, s, w) }
-            add-shortcut() => { root.add-shortcut(); }
-            set-shortcuts-enabled(v) => { root.set-shortcuts-enabled(v); }
-            set-shortcut-smart-case(v) => { root.set-shortcut-smart-case(v); }
-            set-shortcuts-in-english(v) => { root.set-shortcuts-in-english(v); }
-            set-shortcut-on-enter(v) => { root.set-shortcut-on-enter(v); }
-            set-shortcut-on-tab(v) => { root.set-shortcut-on-tab(v); }
-            remove-shortcut(i) => { root.remove-shortcut(i); }
-            edit-trigger(i, t) => { root.edit-trigger(i, t); }
-            edit-expansion(i, t) => { root.edit-expansion(i, t); }
         }
     }
 

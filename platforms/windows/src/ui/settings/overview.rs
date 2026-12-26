@@ -112,8 +112,6 @@ pub(super) fn wire(window: &SettingsWindow) {
 fn press(window: &SettingsWindow, index: usize) {
     let rows = window.global::<Overview>().get_keys();
     if Key::press(KEYS, &rows, index) {
-        // "Gõ tắt" has the same switch on its own page.
-        window.set_shortcuts_enabled(shell::snapshot().shortcuts_enabled);
         return;
     }
     // A Store build's startup task can be held off (or on) by the user or an

@@ -3,10 +3,9 @@
 // settings.slint.
 
 import { ScrollView } from "std-widgets.slint";
-import { Theme, ShortcutEntry } from "../theme/mod.slint";
+import { Theme } from "../theme/mod.slint";
 import { TypingPage } from "../pages/typing/page.slint";
 import { KeyboardPage } from "../pages/keyboard/page.slint";
-import { ShortcutsPage } from "../pages/shortcuts/page.slint";
 import { DataPage } from "../pages/data/page.slint";
 import { AboutPage } from "../pages/about/page.slint";
 
@@ -19,27 +18,11 @@ export component SettingsContent inherits ScrollView {
     in property <[string]> flip-hotkey-caps;
     in property <bool> flip-hotkey-conflict;
     in-out property <bool> ctrl-seals-word;
-    in property <[ShortcutEntry]> shortcuts;
-    in property <bool> can-add-shortcut: true;
-    in-out property <bool> shortcuts-enabled;
-    in-out property <bool> shortcut-smart-case;
-    in-out property <bool> shortcuts-in-english;
-    in-out property <bool> shortcut-on-enter;
-    in-out property <bool> shortcut-on-tab;
-
+    
     callback pick-hotkey(string);
     callback pick-flip-hotkey(string);
     callback set-ctrl-seals-word(bool);
     callback record-combo(string, string, bool, bool, bool, bool) -> bool;
-    callback add-shortcut();
-    callback set-shortcuts-enabled(bool);
-    callback set-shortcut-smart-case(bool);
-    callback set-shortcuts-in-english(bool);
-    callback set-shortcut-on-enter(bool);
-    callback set-shortcut-on-tab(bool);
-    callback remove-shortcut(int);
-    callback edit-trigger(int, string);
-    callback edit-expansion(int, string);
 
     HorizontalLayout {
         padding-top: Theme.sp-lg;
@@ -66,24 +49,6 @@ export component SettingsContent inherits ScrollView {
                 pick-flip-hotkey(v) => { root.pick-flip-hotkey(v); }
                 set-ctrl-seals-word(v) => { root.set-ctrl-seals-word(v); }
                 record-combo(k, t, c, a, s, w) => { root.record-combo(k, t, c, a, s, w) }
-            }
-            if root.active == "shortcuts": ShortcutsPage {
-                shortcuts: root.shortcuts;
-                can-add: root.can-add-shortcut;
-                shortcuts-enabled <=> root.shortcuts-enabled;
-                shortcut-smart-case <=> root.shortcut-smart-case;
-                shortcuts-in-english <=> root.shortcuts-in-english;
-                shortcut-on-enter <=> root.shortcut-on-enter;
-                shortcut-on-tab <=> root.shortcut-on-tab;
-                add-shortcut() => { root.add-shortcut(); }
-                set-shortcuts-enabled(v) => { root.set-shortcuts-enabled(v); }
-                set-shortcut-smart-case(v) => { root.set-shortcut-smart-case(v); }
-                set-shortcuts-in-english(v) => { root.set-shortcuts-in-english(v); }
-                set-shortcut-on-enter(v) => { root.set-shortcut-on-enter(v); }
-                set-shortcut-on-tab(v) => { root.set-shortcut-on-tab(v); }
-                remove-shortcut(i) => { root.remove-shortcut(i); }
-                edit-trigger(i, t) => { root.edit-trigger(i, t); }
-                edit-expansion(i, t) => { root.edit-expansion(i, t); }
             }
             if root.active == "data": DataPage { }
             if root.active == "about": AboutPage { }

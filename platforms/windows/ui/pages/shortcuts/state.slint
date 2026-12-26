@@ -1,0 +1,92 @@
+// "Gõ tắt" state, owned by Rust (src/ui/settings/shortcuts/). The table itself stays
+// there: the page gets the lines on screen as they scroll into view, and the one row
+// that is open.
+
+import { QuickKey } from "../../kit/keys/quick.slint";
+
+/// A line of the list: a heading when it has a letter, otherwise a row of the table.
+export struct ShortcutLine {
+    letter: string,
+    // The row's place in the table, which is what opening it takes.
+    index: int,
+    // The trigger, a letter a key, or in one piece when it is long.
+    keys: [string],
+    trigger: string,
+    // The start of the content on one line, with what a search found in the middle.
+    before: string,
+    hit: string,
+    after: string,
+    passage: bool,
+    flagged: bool,
+}
+
+/// A first letter, and the lines of the list it covers.
+export struct ShortcutLetter {
+    letter: string,
+    first: int,
+    last: int,
+}
+
+export enum EditorState {
+    saved,
+    // Waiting for a pause in the typing.
+    saving,
+    // As it stands it cannot be saved; `note` says why, unless something is still blank.
+    blocked,
+    // A new row, kept when "Lưu" is pressed…
+    draft,
+    // …which it can be now.
+    draft-ready,
+}
+
+export global Shortcuts {
+    in property <bool> enabled;
+    in property <[QuickKey]> how;
+    in property <bool> can-undo;
+    // Reading a file; the list waits.
+    in property <bool> busy;
+
+    in property <[ShortcutLine]> lines;
+    in property <[ShortcutLetter]> letters;
+    in property <int> found;
+    in property <[int]> shelf-counts: [0, 0, 0];
+    in property <int> shelf;
+    in-out property <string> query;
+    // Bring line `reveal-line` into view, each time `reveal` changes.
+    in property <int> reveal-line;
+    in property <int> reveal;
+
+    in property <int> open: -1;
+    in property <EditorState> editor;
+    in-out property <string> trigger;
+    in-out property <string> content;
+    in property <[string]> trigger-keys;
+    in property <string> size;
+    in property <string> note;
+    // The row that already has this trigger, or -1.
+    in property <int> twin: -1;
+    // Put the caret in the trigger, each time this changes.
+    in property <int> focus-trigger;
+    in-out property <string> trial;
+
+    callback shown();
+    callback left();
+    callback set-enabled(bool);
+    callback press-how(int);
+    callback undo();
+
+    callback search();
+    callback pick-shelf(int);
+    callback open-row(int);
+    // So many rows down the list, or up.
+    callback move(int);
+
+    callback add();
+    callback edited();
+    callback save();
+    // The field being edited lost the focus: do not wait for the pause.
+    callback settle();
+    callback remove();
+    // A key typed into the trial, `Key.Backspace` included.
+    callback try-key(string);
+}
