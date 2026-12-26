@@ -1,5 +1,5 @@
-//! Windows 11 Mica (or Windows 10 Acrylic) backdrop for the Slint windows that have one.
-//! Settings and Onboarding do not: they are painted in the Funput look, title bar included.
+//! The blurred Acrylic (or Mica) behind the flyout. The other windows have none: they are
+//! painted in the Funput look, title bar included.
 //!
 //! Slint has no backdrop API, so we hand the raw window handle (exposed by the
 //! `raw-window-handle-06` feature) to `window-vibrancy`, which sets the DWM
@@ -16,42 +16,11 @@
 //!     is applied. Hence apply runs from the event loop, and the caller flips
 //!     the transparent background afterwards.
 
-/// Long-lived window backdrop (Chuyển mã): Mica, or nothing.
+/// Acrylic first, then Mica, plus the Win11 corner radius of a flyout.
 ///
-/// There is deliberately no Acrylic fallback here. `apply_mica` is Win11-only, but
-/// below it `apply_acrylic` still *succeeds*, through the undocumented
-/// `SetWindowCompositionAttribute` path, and that path is wrong for a window the
-/// user drags and resizes:
-///   * `window-vibrancy` documents it as making the window "lag when resizing or
-///     dragging" on Windows 10 v1903+, and DWM re-blurs the desktop behind every
-///     frame, so the whole window feels sluggish and not just while moving.
-///   * It is handed no tint (alpha is forced to 1/255), so it blurs without
-///     covering anything.
-///
-/// Reporting success would then flip `Theme.mica`, and the UI paints `transparent`
-/// and drops its own `Backdrop`, leaving a see-through, laggy window. Returning
-/// false is exactly what routes Windows 10 to the opaque fallback the shells
-/// already carry.
-///
-/// The flyout is a different case and keeps its Acrylic: see [`apply_flyout`].
-pub fn apply(window: &slint::Window) -> bool {
-    #[cfg(windows)]
-    {
-        if window_vibrancy::apply_mica(window.window_handle(), None).is_ok() {
-            return true;
-        }
-    }
-    let _ = window;
-    false
-}
-
-/// Transient flyout backdrop (Control Center): Acrylic first, then Mica, plus
-/// the Win11 corner radius of a flyout.
-///
-/// Acrylic stays here even on Windows 10, where [`apply`] refuses it: the flyout
-/// is `no-frame` and fixed-size, so the resize/drag lag has nothing to act on, and
-/// its own layer (`Look.panel`) is ~95% opaque, so an untinted blur behind
-/// it cannot make it see-through.
+/// On Windows 10 Acrylic makes a window lag while it is dragged or resized, and it blurs
+/// without covering anything. Neither matters here: the flyout is `no-frame` and of a fixed
+/// size, and its own layer (`Look.panel`) is ~95% opaque.
 #[cfg(windows)]
 pub fn apply_flyout(window: &slint::Window) -> bool {
     use window_vibrancy::{apply_acrylic, apply_mica};

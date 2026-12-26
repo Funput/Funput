@@ -1,0 +1,45 @@
+// The start of a document as it is and as it comes out, on either side of the sun.
+
+import { BrandText } from "../../kit/text.slint";
+
+component Side inherits BrandText {
+    in property <length> room;
+    in property <length> size;
+
+    width: root.room;
+    // Long words are set smaller rather than cut: a letter is 0.56 of its size on average.
+    font-size: min(root.size, root.room / max(1, root.text.character-count) / 0.56);
+    letter-spacing: self.font-size * -0.025;
+    overflow: elide;
+    color: white;
+}
+
+export component BeforeAfter inherits Rectangle {
+    in property <string> before;
+    in property <string> after;
+    in property <length> size;
+    // Between the two, around the middle.
+    in property <length> gap;
+    private property <length> room: (root.width - root.gap) / 2 - 40px;
+
+    height: root.size * 1.5;
+    accessible-role: text;
+    accessible-label: root.after == "" ? root.before : root.before + ", " + root.after;
+
+    Side {
+        x: 40px;
+        room: root.room;
+        size: root.size;
+        text: root.before;
+        horizontal-alignment: right;
+        opacity: 0.66;
+    }
+    Side {
+        x: (root.width + root.gap) / 2;
+        room: root.room;
+        size: root.size;
+        text: root.after == "" && root.before != "" ? "?" : root.after;
+        horizontal-alignment: left;
+    }
+    @children
+}

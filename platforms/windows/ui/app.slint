@@ -9,9 +9,9 @@ import { Look, QuickTint } from "kit/look.slint";
 import { QuickFace } from "kit/keys/face.slint";
 import { QuickOption } from "kit/keys/slider.slint";
 import { QuickChoice, QuickKey } from "kit/keys/quick.slint";
-import { ConvertWindow, FileRow, Casing, TransformChip } from "convert/window.slint";
+import { ConvertWindow } from "convert/window.slint";
+import { CaseChoice, Convert, ConvertMode, FileLine } from "convert/state.slint";
 import { Compose, FieldEdit } from "overlays/compose.slint";
-import { Theme } from "theme/mod.slint";
 import { Overview } from "pages/overview/state.slint";
 import { EditorState, ShortcutLetter, ShortcutLine, Shortcuts } from "pages/shortcuts/state.slint";
 import { Typing, TypingMethod } from "pages/typing.slint";
@@ -44,10 +44,10 @@ export {
     QuickOption,
     QuickTint,
     ConvertWindow,
-    FileRow,
-    Casing,
-    TransformChip,
-    Theme,
+    Convert,
+    ConvertMode,
+    CaseChoice,
+    FileLine,
     Typing,
     TypingMethod,
     Vietnamese,

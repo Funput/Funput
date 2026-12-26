@@ -1,0 +1,47 @@
+// What comes out. The letters that came out as something else are marked where they are.
+
+import { Look } from "../../kit/look.slint";
+import { Paper } from "paper.slint";
+import { Convert } from "../state.slint";
+
+export component AfterSheet inherits Paper {
+    content-h: Convert.source < 0 ? 0px : Convert.has-marks ? marked.preferred-height : plain.preferred-height;
+
+    if Convert.source < 0: Text {
+        x: root.pad;
+        y: root.pad-top;
+        width: root.text-w;
+        wrap: word-wrap;
+        text: "Chưa rõ đoạn này là bảng mã nào. Bấm Chọn bảng mã và chọn dòng đọc được.";
+        font-size: root.font-size;
+        color: Look.muted;
+    }
+    plain := TextInput {
+        visible: Convert.source >= 0 && !Convert.has-marks;
+        x: root.pad;
+        y: root.pad-top;
+        width: root.text-w;
+        height: self.preferred-height;
+        single-line: false;
+        wrap: word-wrap;
+        read-only: true;
+        font-size: root.font-size;
+        color: Look.ink;
+        selection-background-color: Look.found;
+        selection-foreground-color: Look.ink;
+        page-height: root.visible-h;
+        accessible-role: text;
+        accessible-label: "Sau";
+        text: Convert.result;
+    }
+    marked := StyledText {
+        visible: Convert.source >= 0 && Convert.has-marks;
+        x: root.pad;
+        y: root.pad-top;
+        width: root.text-w;
+        height: self.preferred-height;
+        default-font-size: root.font-size;
+        default-color: Look.ink;
+        text: Convert.marked;
+    }
+}

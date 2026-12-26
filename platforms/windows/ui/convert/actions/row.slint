@@ -1,0 +1,84 @@
+// What to do with it: along the lower edge, the quiet things first and the one that
+// matters last.
+
+import { Look } from "../../kit/look.slint";
+import { KeySlider } from "../../kit/keys/slider.slint";
+import { GoKey } from "../../kit/bay/go.slint";
+import { QuietButton } from "quiet.slint";
+import { CaseButton } from "cases.slint";
+import { Convert, ConvertMode } from "../state.slint";
+
+export component Actions inherits HorizontalLayout {
+    in property <bool> large;
+    // One sheet at a time, so there is a way to the other one.
+    in property <bool> two-sides;
+    // A sheet is on screen, and not only the list.
+    in property <bool> on-sheet;
+    private property <length> go-h: root.large ? 52px : 46px;
+    private property <bool> files: Convert.mode == ConvertMode.files;
+
+    height: 52px;
+    spacing: 6px;
+    cross-axis-alignment: center;
+
+    if root.two-sides: HorizontalLayout {
+        padding-right: 8px;
+        KeySlider {
+            width: 172px;
+            height: 46px;
+            radius: 15px;
+            font-size: 14px;
+            label: "Trang đang xem";
+            options: ["Trước", "Sau"];
+            flips: true;
+            current: Convert.side;
+            picked(i) => { Convert.side = i; }
+        }
+    }
+    CaseButton { }
+    if root.on-sheet && Convert.warning != "": QuietButton {
+        label: Convert.warning;
+        warns: true;
+        clicked => { Convert.side = 1; }
+    }
+    Text {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        overflow: elide;
+        text: Convert.note != "" ? Convert.note : root.on-sheet && Convert.start-only ? "Chỉ hiện phần đầu" : "";
+        font-size: 13.5px;
+        color: Look.muted;
+    }
+    Rectangle { width: 6px; }
+    if !root.files: QuietButton {
+        icon: @image-url("../../kit/keys/icons/data.svg");
+        label: "Lưu tệp";
+        enabled: Convert.source >= 0;
+        clicked => { Convert.save(); }
+    }
+    if !root.files: GoKey {
+        height: root.go-h;
+        pad: root.large ? 32px : 26px;
+        label: Convert.copied ? "Đã chép" : "Chép";
+        enabled: Convert.source >= 0;
+        clicked => { Convert.copy(); }
+    }
+    if root.files: GoKey {
+        height: root.go-h;
+        pad: root.large ? 32px : 26px;
+        label: Convert.converting ? "Đang chuyển " + Convert.done + " trên " + Convert.ready
+            : Convert.converted ? "Mở thư mục"
+            : "Chuyển " + Convert.ready + " tệp";
+        progress: Convert.converting ? Convert.done / max(1, Convert.ready) : 0;
+        enabled: Convert.ready > 0;
+        clicked => {
+            if Convert.converted {
+                Convert.open-folder();
+            } else if !Convert.converting {
+                Convert.convert-files();
+            }
+        }
+    }
+}

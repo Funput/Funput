@@ -1,0 +1,29 @@
+// The way back, on a picture of the bay: white, whatever the look of Windows.
+
+import { BrandText } from "../text.slint";
+import { Icon } from "../picture.slint";
+import { Pressable } from "../buttons/pressable.slint";
+
+export component BackKey inherits Pressable {
+    label: "Quay lại";
+    width: 112px;
+    height: 44px;
+    border-radius: 14px;
+    background: root.has-hover ? #ffffff1f : transparent;
+
+    HorizontalLayout {
+        padding-left: 8px;
+        spacing: 5px;
+        cross-axis-alignment: center;
+        Icon {
+            size: 20px;
+            source: @image-url("../keys/icons/back.svg");
+            ink: white;
+        }
+        BrandText {
+            text: root.label;
+            font-size: 14px;
+            color: white;
+        }
+    }
+}

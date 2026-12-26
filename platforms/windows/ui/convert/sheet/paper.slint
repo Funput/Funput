@@ -1,0 +1,48 @@
+// The sheet a document lies on.
+
+import { ScrollView } from "std-widgets.slint";
+import { Look } from "../../kit/look.slint";
+import { Well } from "../../kit/parts/well.slint";
+
+/// What is on it goes in as children, `text-w` wide, starting at `pad` and `pad-top`.
+export component Paper inherits Well {
+    in property <bool> large;
+    in property <length> content-h;
+    out property <length> pad: root.large ? 46px : 32px;
+    out property <length> pad-top: root.large ? 36px : 24px;
+    out property <length> font-size: root.large ? 18px : 16px;
+    out property <length> text-w: root.width - 2 * root.pad;
+    out property <length> visible-h: view.visible-height;
+
+    // Bring this part of it into view.
+    public function reveal(top: length, bottom: length) {
+        if top + view.viewport-y < 0px {
+            view.viewport-y = -top;
+        } else if bottom + view.viewport-y > view.visible-height - 30px {
+            view.viewport-y = max(view.visible-height - 30px - bottom, view.visible-height - view.viewport-height);
+        }
+    }
+    public function to-top() { view.viewport-y = 0px; }
+
+    // The colour the well comes out as, for the text to fade into.
+    private property <color> ground: Look.dark ? #0b0b0f : #e8e4ed;
+
+    radius: 24px;
+    view := ScrollView {
+        y: 4px;
+        width: parent.width - 8px;
+        height: parent.height - 8px;
+        viewport-width: self.visible-width;
+        viewport-height: max(self.visible-height, root.content-h + 2 * root.pad-top + 16px);
+        @children
+    }
+    // A line in the middle of leaving is not a line cut in two.
+    Rectangle {
+        x: 4px;
+        y: parent.height - self.height - 4px;
+        width: parent.width - 24px;
+        height: 40px;
+        border-bottom-left-radius: 20px;
+        background: @linear-gradient(180deg, root.ground.with-alpha(0), root.ground);
+    }
+}

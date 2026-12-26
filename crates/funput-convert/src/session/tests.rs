@@ -463,3 +463,109 @@ fn a_document_with_no_charset_is_left_alone_by_both_axes() {
     assert_eq!(session.view().output_preview, "GỬI VỀ TP. HCM");
     assert_eq!(session.result_text(), None);
 }
+
+/// Looking at one file is looking: the batch stays a batch, and converts as it would have.
+#[test]
+fn a_file_of_a_batch_can_be_looked_at() {
+    let (_, mut session) = batch("focus", 3);
+    session.pick_row_source(1, 3);
+    session.focus(Some(1));
+    session.refresh();
+    let view = session.view();
+    assert_eq!(view.mode, Mode::Files);
+    assert_eq!(view.file_name.as_deref(), Some("1.txt"));
+    assert_eq!(view.source, Some(3));
+    assert_eq!(view.input_preview.as_deref(), Some("việt nam"));
+    assert_eq!((view.rows_total, view.ready), (3, 3));
+
+    session.pick_source(Some(0));
+    session.focus(None);
+    session.refresh();
+    assert_eq!(session.view().rows[1].charset, Some(0));
+    assert_eq!(session.view().file_name, None);
+}
+
+/// TCVN3 has no `Ị`. Turning back must not leave the small letter in its place.
+#[test]
+fn turned_twice_a_text_is_what_it_was() {
+    let mut session = Session::new();
+    session.set_input("LỊCH sửa".to_string());
+    session.pick_source(Some(0));
+    session.set_target(1);
+    session.turn();
+    session.refresh();
+    assert_eq!((session.view().source, session.view().target), (Some(1), 0));
+    assert_eq!(session.view().output_preview, "LịCH sửa");
+
+    session.turn();
+    session.refresh();
+    assert_eq!(session.input, "LỊCH sửa");
+    assert_eq!((session.view().source, session.view().target), (Some(0), 1));
+}
+
+/// The memory of a turn is of that text. One corrected since is turned for itself.
+#[test]
+fn a_text_corrected_after_a_turn_is_turned_as_it_is() {
+    let mut session = Session::new();
+    session.set_input("LỊCH".to_string());
+    session.pick_source(Some(0));
+    session.set_target(1);
+    session.turn();
+    session.amend_input("sửa".to_string());
+    session.turn();
+    assert_eq!(
+        session.input,
+        crate::charset::convert("sửa", at(1), at(0)).text
+    );
+}
+
+#[test]
+fn a_correction_keeps_what_was_picked_and_an_empty_text_starts_over() {
+    let mut session = Session::new();
+    session.set_input("việt".to_string());
+    session.pick_source(Some(3));
+    session.apply_transform(0);
+    session.amend_input("việt nam".to_string());
+    session.refresh();
+    assert_eq!(session.view().source, Some(3));
+    assert_eq!(session.view().transforms, [0]);
+
+    session.amend_input(String::new());
+    session.amend_input("việt nam hà nội".to_string());
+    session.refresh();
+    assert_eq!(session.view().source, Some(0));
+    assert!(session.view().transforms.is_empty());
+}
+
+#[test]
+fn a_batch_says_how_far_it_is_and_where_the_copies_are() {
+    let (dir, session) = batch("progress", 3);
+    let mut seen = Vec::new();
+    let outcome = session.batch_job().run_with(|done| seen.push(done));
+    assert_eq!(seen, [1, 2, 3]);
+    assert_eq!(outcome.dir, Some(dir.join(crate::OUT_DIR)));
+}
+
+#[test]
+fn a_page_says_when_it_is_only_the_start() {
+    let mut session = Session::new();
+    session.set_input("một\r\nhai".to_string());
+    assert_eq!(session.page(), ("một\nhai".to_string(), true));
+    session.set_input("a".repeat(crate::text::PREVIEW + 1));
+    let (page, whole) = session.page();
+    assert_eq!(
+        (page.chars().count(), whole),
+        (crate::text::PREVIEW + 1, false)
+    );
+}
+
+/// A list of files shows a few words too: of one that can be read.
+#[test]
+fn a_batch_is_glanced_at_through_a_file_that_is_known() {
+    let (_, mut session) = batch("glance", 3);
+    session.files[0].charset = None;
+    session.refresh();
+    assert_eq!(session.glance().after, "việt nam");
+    session.focus(Some(0));
+    assert_eq!(session.glance().after, "");
+}

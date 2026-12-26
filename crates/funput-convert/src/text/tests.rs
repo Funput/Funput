@@ -1,6 +1,6 @@
 use funput_core::charset::{Charset, read, render};
 
-use super::{capped, warning};
+use super::{brief, capped, warning};
 
 /// The sentence for a document converted between two charsets, the way a window
 /// asks for it.
@@ -86,4 +86,21 @@ fn every_line_ending_becomes_exactly_one_break() {
     assert_eq!(capped("a\r\nb").lines().count(), 2);
     assert_eq!(capped("a\rb").lines().count(), 2);
     assert_eq!(capped("a\nb").lines().count(), 2);
+}
+
+/// A few words say what happened to the letters, not merely that something did.
+#[test]
+fn in_brief_it_says_what_became_of_the_letters() {
+    let of = |text, from, to| brief(&render(&read(text, from), to).cost, to);
+    let unicode = Charset::Unicode;
+    assert_eq!(of("việt", unicode, Charset::Tcvn3), "");
+    assert_eq!(
+        of("LỊCH SỬA, LỊCH", unicode, Charset::Tcvn3),
+        "3 chữ hoa thành chữ thường"
+    );
+    assert_eq!(
+        of("LỊCH 5₫", unicode, Charset::Tcvn3),
+        "2 chữ không có trong TCVN3 (ABC)"
+    );
+    assert_eq!(of("日本", Charset::Tcvn3, unicode), "2 chữ đọc không ra");
 }

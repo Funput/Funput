@@ -7,6 +7,7 @@
 
 use funput_core::charset::{self, Charset};
 
+use crate::batch::Entry;
 use crate::{at, index_of};
 
 use super::{Mode, Session};
@@ -23,17 +24,30 @@ impl Session {
         }
     }
 
-    /// The document on screen: a single file's text, or what was pasted.
-    pub(super) fn text(&self) -> &str {
-        self.files.first().map_or(&self.input, |file| &file.text)
+    /// Which file is on screen: the only one, or the one of a batch being looked at.
+    pub(super) fn open_index(&self) -> Option<usize> {
+        match self.files.len() {
+            1 => Some(0),
+            _ => self.focus,
+        }
     }
 
-    /// The source charset as a menu position — the single file's own, or the
-    /// paragraph's.
+    pub(super) fn open_file(&self) -> Option<&Entry> {
+        self.files.get(self.open_index()?)
+    }
+
+    /// The document on screen: a file's text, or what was pasted.
+    pub(super) fn text(&self) -> &str {
+        self.open_file()
+            .or(self.files.first())
+            .map_or(&self.input, |file| &file.text)
+    }
+
+    /// Its charset as a menu position.
     pub(super) fn source_index(&self) -> Option<usize> {
-        match self.files.as_slice() {
-            [only] => only.charset.and_then(index_of),
-            _ => self.source,
+        match self.open_file() {
+            Some(file) => file.charset.and_then(index_of),
+            None => self.source,
         }
     }
 
@@ -49,9 +63,9 @@ impl Session {
     /// What the window is converting: the text, what it is, and what it is becoming.
     /// `None` until something has explained it.
     pub(super) fn conversion(&self) -> Option<(&str, Charset, Charset)> {
-        let (from, text) = match self.files.as_slice() {
-            [only] => (only.charset, only.text.as_str()),
-            _ => (self.source.map(at), self.input.as_str()),
+        let (from, text) = match self.open_file() {
+            Some(file) => (file.charset, file.text.as_str()),
+            None => (self.source.map(at), self.input.as_str()),
         };
         from.map(|from| (text, from, at(self.target)))
     }

@@ -1,0 +1,94 @@
+// What the Chuyển mã window shows, owned by Rust (src/ui/convert/), as every page of
+// Settings has a global of its own.
+//
+// Charsets and transforms are positions in lists that Rust fills from the shared crate:
+// neither is named here.
+
+export enum ConvertMode { empty, text, files }
+
+/// One file of a batch.
+export struct FileLine {
+    name: string,
+    // How it starts, already readable when its charset is known.
+    snippet: string,
+    charset: string,
+    // What converting it would cost, or empty.
+    note: string,
+    known: bool,
+}
+
+/// One of the transforms, and which one in the order pressed; 0 while it is off.
+export struct CaseChoice {
+    name: string,
+    order: int,
+}
+
+export global Convert {
+    in property <ConvertMode> mode;
+    // Reading or converting. It is shown only once it takes long enough to be noticed.
+    in property <bool> busy;
+
+    // The opening of the document before and after: over the picture.
+    in property <string> before;
+    in property <string> after;
+
+    in property <[string]> charsets;
+    // A line of the document under each of them: read as it, and written as it.
+    in property <[string]> read-as;
+    in property <[string]> written-as;
+    // -1 while nothing says what the document is.
+    in property <int> source: -1;
+    in property <int> target;
+    in property <bool> can-turn;
+
+    in-out property <string> text;
+    // It cannot be corrected here: it is a file, or only the start of something long.
+    in property <bool> fixed;
+    // There is more of it than is shown.
+    in property <bool> start-only;
+    in property <string> result;
+    // The result with the letters that came out as something else marked, if any did.
+    in property <bool> has-marks;
+    in property <styled-text> marked;
+    // That, in a few words.
+    in property <string> warning;
+    // Something happened that has no other place: a file saved, or one that cannot be.
+    in property <string> note;
+    // Where the narrow window is: 0 for the document, 1 for what comes out.
+    in-out property <int> side: 1;
+
+    in property <[CaseChoice]> cases;
+    in property <int> cases-on;
+    in property <bool> copied;
+
+    in property <[FileLine]> files;
+    // The one being looked at, or -1.
+    in property <int> open: -1;
+    // How many have a charset, and how many of those are done.
+    in property <int> ready;
+    in property <int> done;
+    in property <bool> converting;
+    in property <bool> converted;
+
+    callback paste();
+    callback pick-files();
+    callback leave();
+
+    // With what is selected, from and to, in bytes. True when Rust took the clipboard for
+    // a document of its own, false when it is to be pasted into this one.
+    callback paste-over(int, int) -> bool;
+    callback corrected();
+    callback pick-source(int);
+    callback pick-target(int);
+    callback turn();
+    callback press-case(int);
+    callback copy();
+    callback save();
+
+    callback open-file(int);
+    callback convert-files();
+    callback open-folder();
+
+    // Light or dark: the marks have to be coloured again.
+    callback repaint();
+}

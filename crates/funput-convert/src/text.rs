@@ -4,19 +4,17 @@
 //! numbers and words them differently. What is here is the sentence — one copy, so
 //! the window on Windows and the window on Linux cannot word it for themselves.
 
-use funput_core::charset::{Charset, Cost};
+mod capped;
+
+pub(crate) use capped::PREVIEW;
+pub use capped::capped;
+
+use funput_core::charset::{self, Charset, Cost};
 
 use crate::Unreadable;
 
 /// How many characters to name before the warning gets longer than it is useful.
 const NAMED: usize = 6;
-
-/// How much of a document to put in a pane.
-///
-/// Panes are for *looking* at, and nobody reads a megabyte in one. The conversion and
-/// the warning still run over the whole document — only the display is cut, so a large
-/// file cannot make the window crawl while the counts stay honest.
-const PREVIEW: usize = 20_000;
 
 /// The warning line, or empty when nothing will be lost.
 ///
@@ -47,6 +45,33 @@ pub fn warning(cost: &Cost, from: Charset, to: Charset) -> String {
         lines.push(target_line(&cost.lost, to));
     }
     lines.join("\n")
+}
+
+/// The same cost in a few words, or empty.
+///
+/// One sentence, the one to act on first: a document that was read wrong says so before it
+/// says what it lost on the way out.
+pub fn brief(cost: &Cost, to: Charset) -> String {
+    if cost.undefined > 0 {
+        return format!("{} chữ đọc không ra", cost.undefined);
+    }
+    match cost.unrepresentable {
+        0 => String::new(),
+        lost if cost.lost.iter().all(|&letter| falls_to_lower(letter, to)) => {
+            format!("{lost} chữ hoa thành chữ thường")
+        }
+        lost => format!("{lost} chữ không có trong {}", to.name()),
+    }
+}
+
+/// TCVN3 has no capitals with a tone: they come out as the small letter.
+fn falls_to_lower(letter: char, to: Charset) -> bool {
+    let out = charset::render(&charset::read(&letter.to_string(), Charset::Unicode), to);
+    letter.is_uppercase()
+        && charset::read(&out.text, to)
+            .text
+            .chars()
+            .eq(letter.to_lowercase())
 }
 
 /// What the target cannot represent, named rather than counted.
@@ -92,47 +117,6 @@ pub fn unreadable_line(files: &[Unreadable]) -> String {
         String::new()
     };
     format!("Không đọc được: {}{tail}", named.join(", "))
-}
-
-/// A document trimmed to what a pane can usefully show, and made safe to show.
-///
-/// **The control characters are the Linux half of this.** A damaged legacy file
-/// decodes into a `String` that may hold `U+0000` or `U+001A`; GTK's `TextBuffer`
-/// takes the length rather than stopping at a NUL, so it measures and draws the rest
-/// wrongly and Pango complains in the log. Windows never noticed, which is exactly
-/// why the sanitising belongs here rather than in one shell.
-///
-/// A carriage return is **not** one of them. `\r` is a control character, but it is
-/// also how every Windows document ends a line, and the whole point of this tool is
-/// Windows documents — marking each one would put a `�` at the end of every line of
-/// every file it was built for. Line endings are normalised to `\n` instead: GTK and
-/// Slint both draw that as one break, where a raw `\r\n` risks two.
-///
-/// Only the *preview* is sanitised. The conversion and every counter still run over
-/// the real text, so nothing this hides can hide a lost character.
-pub fn capped(text: &str) -> String {
-    let cut = text
-        .char_indices()
-        .nth(PREVIEW)
-        .map_or(text.len(), |(index, _)| index);
-    let mut out = String::with_capacity(cut);
-    let mut chars = text[..cut].chars().peekable();
-    while let Some(c) = chars.next() {
-        out.push(match c {
-            '\r' => {
-                // A lone `\r` still becomes a break rather than vanishing.
-                chars.next_if_eq(&'\n');
-                '\n'
-            }
-            '\n' | '\t' => c,
-            c if c.is_control() => char::REPLACEMENT_CHARACTER,
-            c => c,
-        });
-    }
-    if cut < text.len() {
-        out.push('…');
-    }
-    out
 }
 
 #[cfg(test)]

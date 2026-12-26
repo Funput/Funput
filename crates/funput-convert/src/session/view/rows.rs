@@ -13,6 +13,7 @@ use crate::casing;
 use crate::index_of;
 
 use super::Session;
+use super::peek::snippet;
 
 /// One file's row in the batch table.
 #[non_exhaustive]
@@ -23,6 +24,8 @@ pub struct Row {
     pub charset: Option<usize>,
     /// "N chữ sẽ mất", or empty.
     pub note: String,
+    /// How the file starts, on one line.
+    pub snippet: String,
 }
 
 /// Rows for the window only — but every count above runs over the whole batch, so a
@@ -38,6 +41,7 @@ pub(super) fn rows(session: &Session, target: charset::Charset) -> Vec<Row> {
         .map(|entry| Row {
             name: entry.name(),
             charset: entry.charset.and_then(index_of),
+            snippet: snippet(&entry.text, entry.charset),
             note: match entry.charset {
                 Some(from) => {
                     // Through `casing::render`, so the count is what this file will

@@ -26,6 +26,8 @@ pub struct Outcome {
     pub written: usize,
     pub skipped: usize,
     pub failed: usize,
+    /// Where the copies went: the first folder of them, when there are several.
+    pub dir: Option<PathBuf>,
 }
 
 /// Convert and write every entry that has a charset. I/O over every entry, so a
@@ -33,11 +35,17 @@ pub struct Outcome {
 ///
 /// A file with no charset is *skipped*, not guessed at — the row is still on screen
 /// with its own picker, and the user can settle it and run again.
-pub fn write_all(entries: &[Entry], casing: &Casing, target: Charset) -> Outcome {
+pub fn write_all(
+    entries: &[Entry],
+    casing: &Casing,
+    target: Charset,
+    mut on_file: impl FnMut(usize),
+) -> Outcome {
     let mut outcome = Outcome {
         written: 0,
         skipped: 0,
         failed: 0,
+        dir: None,
     };
     // Names handed out so far. Asking the filesystem alone is not enough: it only
     // knows about files that have *been written*, so a write that fails hands the
@@ -53,12 +61,16 @@ pub fn write_all(entries: &[Entry], casing: &Casing, target: Charset) -> Outcome
         // The same call every consumer takes, which is what makes these bytes the
         // ones the window promised in its preview pane — charset and case both.
         let bytes = casing::render(&entry.text, from, casing, target).bytes;
-        match destination(&entry.path, &mut taken)
-            .and_then(|path| std::fs::write(path, &bytes).ok())
-        {
-            Some(()) => outcome.written += 1,
+        let path = destination(&entry.path, &mut taken)
+            .filter(|path| std::fs::write(path, &bytes).is_ok());
+        match path {
+            Some(path) => {
+                outcome.written += 1;
+                outcome.dir = outcome.dir.or_else(|| path.parent().map(Path::to_path_buf));
+            }
             None => outcome.failed += 1,
         }
+        on_file(outcome.written + outcome.failed);
     }
     outcome
 }
@@ -142,7 +154,7 @@ mod tests {
     fn the_original_is_left_exactly_as_it_was() {
         let dir = scratch("keeps-original");
         let entries = [entry(&dir, "vanban.txt", "Việt", Some(Charset::Unicode))];
-        let outcome = write_all(&entries, &Casing::default(), Charset::Tcvn3);
+        let outcome = write_all(&entries, &Casing::default(), Charset::Tcvn3, |_| {});
 
         assert_eq!(outcome.written, 1);
         assert_eq!(
@@ -161,8 +173,8 @@ mod tests {
     fn a_second_run_does_not_overwrite_the_first() {
         let dir = scratch("second-run");
         let entries = [entry(&dir, "vanban.txt", "Việt", Some(Charset::Unicode))];
-        write_all(&entries, &Casing::default(), Charset::Tcvn3);
-        write_all(&entries, &Casing::default(), Charset::VniWindows);
+        write_all(&entries, &Casing::default(), Charset::Tcvn3, |_| {});
+        write_all(&entries, &Casing::default(), Charset::VniWindows, |_| {});
 
         let out = dir.join(OUT_DIR);
         assert_eq!(std::fs::read(out.join("vanban.txt")).unwrap(), b"Vi\xD6t");
@@ -201,7 +213,7 @@ mod tests {
             entry(&dir, "known.txt", "Việt", Some(Charset::Unicode)),
             entry(&dir, "mystery.txt", "????", None),
         ];
-        let outcome = write_all(&entries, &Casing::default(), Charset::Tcvn3);
+        let outcome = write_all(&entries, &Casing::default(), Charset::Tcvn3, |_| {});
 
         assert_eq!((outcome.written, outcome.skipped), (1, 1));
         assert!(!dir.join(OUT_DIR).join("mystery.txt").exists());

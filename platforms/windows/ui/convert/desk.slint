@@ -1,0 +1,58 @@
+// Everything under the picture: the sheets, or the files, and what to do with them.
+
+import { FileList } from "files/list.slint";
+import { BeforeSheet } from "sheet/before.slint";
+import { AfterSheet } from "sheet/after.slint";
+import { Actions } from "actions/row.slint";
+import { Convert, ConvertMode } from "state.slint";
+
+export component Desk inherits VerticalLayout {
+    // Room for the document and the result side by side, and for the files beside them.
+    in property <bool> wide;
+    in property <bool> large;
+    // A file that nothing explained was opened.
+    callback ask();
+
+    private property <bool> files: Convert.mode == ConvertMode.files;
+    private property <bool> on-sheet: !root.files || Convert.open >= 0;
+    private property <bool> before: root.on-sheet && (root.wide || Convert.side == 0);
+    private property <bool> after: root.on-sheet && (root.wide || Convert.side == 1);
+    // What is shown is about to be replaced. Not worth a word unless it takes a while.
+    private property <bool> stale: Convert.busy;
+
+    spacing: root.large ? 20px : 14px;
+
+    HorizontalLayout {
+        spacing: 24px;
+        vertical-stretch: 1;
+        opacity: root.stale ? 0.45 : 1;
+        animate opacity { delay: root.stale ? 250ms : 0ms; duration: 120ms; }
+
+        if root.files && (root.wide || !root.on-sheet): FileList {
+            horizontal-stretch: root.wide ? 0 : 1;
+            min-width: root.wide ? 460px : 0px;
+            max-width: root.wide ? 460px : 100000px;
+            beside: root.wide;
+            opened(i) => {
+                Convert.open-file(i);
+                if !Convert.files[i].known {
+                    root.ask();
+                }
+            }
+        }
+        if root.before: BeforeSheet {
+            horizontal-stretch: 1;
+            large: root.large;
+        }
+        if root.after: AfterSheet {
+            horizontal-stretch: 1;
+            large: root.large;
+        }
+    }
+    Actions {
+        vertical-stretch: 0;
+        large: root.large;
+        two-sides: root.on-sheet && !root.wide;
+        on-sheet: root.on-sheet;
+    }
+}

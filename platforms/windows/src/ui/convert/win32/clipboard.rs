@@ -5,6 +5,8 @@
 //! Ctrl+V inside a text box therefore work already; the two *buttons* do not, and
 //! that is the whole reason for the Win32 calls.
 
+use std::time::Duration;
+
 use windows::Win32::Foundation::{HANDLE, HGLOBAL};
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData,
@@ -12,10 +14,8 @@ use windows::Win32::System::DataExchange::{
 use windows::Win32::System::Memory::{GHND, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Ole::CF_UNICODETEXT;
 
-/// Replace the clipboard with `text`. Silently does nothing if Windows refuses —
-/// another process can hold the clipboard open, and a failed copy is not worth
-/// interrupting the user over.
-pub(in crate::ui::convert) fn write(text: &str) {
+/// Replace the clipboard with `text`. False when Windows refuses.
+pub(in crate::ui::convert) fn write(text: &str) -> bool {
     // UTF-16 with the terminating NUL the format requires.
     let mut units: Vec<u16> = text.encode_utf16().collect();
     units.push(0);
@@ -24,18 +24,33 @@ pub(in crate::ui::convert) fn write(text: &str) {
     // SAFETY: the clipboard is opened for this thread and closed on every path
     // below; nothing between the two calls can return early.
     unsafe {
-        if OpenClipboard(None).is_err() {
-            return;
+        if !open() {
+            return false;
         }
+        let mut written = false;
         if let Some(handle) = allocate(&units, bytes) {
             // Ownership of the handle passes to the clipboard on success, so it must
             // not be freed here. On failure Windows keeps nothing and the block is
-            // abandoned — one lost allocation on a path that already failed.
+            // abandoned: one lost allocation on a path that already failed.
             let _ = EmptyClipboard();
-            let _ = SetClipboardData(CF_UNICODETEXT.0.into(), Some(HANDLE(handle.0)));
+            written = SetClipboardData(CF_UNICODETEXT.0.into(), Some(HANDLE(handle.0))).is_ok();
         }
         let _ = CloseClipboard();
+        written
     }
+}
+
+/// Open the clipboard for this thread. Only one program at a time can, and those that keep a
+/// history of it look at every new thing in it, so being refused once means little.
+fn open() -> bool {
+    for _ in 0..10 {
+        // SAFETY: no preconditions. The caller closes it.
+        if unsafe { OpenClipboard(None) }.is_ok() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    false
 }
 
 /// A moveable global block holding `units`, as `CF_UNICODETEXT` requires.
@@ -60,13 +75,13 @@ unsafe fn allocate(units: &[u16], bytes: usize) -> Option<HGLOBAL> {
 
 /// The clipboard's text, if it holds any.
 ///
-/// Read only when the user asks — pressing "Dán văn bản" or, later, a hotkey. Funput
-/// never watches the clipboard: it already holds a keyboard hook, and quietly reading
-/// everything the user copies is not a thing to spend that trust on.
+/// Read only when the user pastes. Funput never looks at the clipboard by itself: it already
+/// holds a keyboard hook, and quietly reading everything the user copies is not a thing to
+/// spend that trust on.
 pub(in crate::ui::convert) fn read() -> Option<String> {
     // SAFETY: opened here and closed on every path out.
     unsafe {
-        if OpenClipboard(None).is_err() {
+        if !open() {
             return None;
         }
         let text = read_open();

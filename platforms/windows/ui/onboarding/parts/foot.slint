@@ -1,33 +1,8 @@
 // Under every step but the first: the way back, how far along it is, and the way on.
 
 import { Look } from "../../kit/look.slint";
-import { BrandText } from "../../kit/text.slint";
-import { Icon } from "../../kit/picture.slint";
-import { Pressable } from "../../kit/buttons/pressable.slint";
-import { GoKey } from "go.slint";
-
-component BackKey inherits Pressable {
-    width: 112px;
-    height: 44px;
-    border-radius: 14px;
-    background: root.has-hover ? #ffffff1f : transparent;
-
-    HorizontalLayout {
-        padding-left: 8px;
-        spacing: 5px;
-        cross-axis-alignment: center;
-        Icon {
-            size: 20px;
-            source: @image-url("../../kit/keys/icons/back.svg");
-            ink: white;
-        }
-        BrandText {
-            text: root.label;
-            font-size: 14px;
-            color: white;
-        }
-    }
-}
+import { BackKey } from "../../kit/bay/back.slint";
+import { GoKey } from "../../kit/bay/go.slint";
 
 export component Foot inherits Rectangle {
     in property <int> step;
@@ -40,7 +15,6 @@ export component Foot inherits Rectangle {
 
     BackKey {
         x: 0px;
-        label: "Quay lại";
         clicked => { root.back(); }
     }
     Rectangle {

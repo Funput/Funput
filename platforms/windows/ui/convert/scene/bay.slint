@@ -1,0 +1,50 @@
+// The bay behind everything: before dawn on the left, where the old text is, and by day on
+// the right, with one sun over both.
+
+import { Look } from "../../kit/look.slint";
+import { Picture } from "../../kit/picture.slint";
+
+/// Fills what it is given until `band` cuts it down to a strip along the top.
+export component Bay inherits Rectangle {
+    in property <bool> cut;
+    in property <length> band;
+    // The title bar is painted in this, and the sky comes out from under it.
+    out property <color> top: #1c2784;
+    // Where the middle of the sun is, and how large the drawing is against its own size.
+    out property <length> sun: root.scene-y + 322px * root.scale;
+    out property <float> scale: root.cut ? root.width / 880px : max(root.width / 880px, root.full / 620px);
+    in property <length> full;
+
+    private property <duration> turn: Look.motion ? 600ms : 0ms;
+    // Cut, the water starts just above the lower edge.
+    private property <length> scene-y: root.cut ? root.band * 0.98 - 352px * root.scale : (root.full - 620px * root.scale) / 2;
+
+    height: root.cut ? root.band : root.full;
+    animate height { duration: root.turn; easing: ease-in-out; }
+    clip: true;
+    border-bottom-left-radius: root.cut ? 30px : 0px;
+    border-bottom-right-radius: self.border-bottom-left-radius;
+    background: #221466;
+
+    Picture {
+        x: (root.width - self.width) / 2;
+        y: root.scene-y;
+        width: 880px * root.scale;
+        height: 620px * root.scale;
+        source: @image-url("art/bay.svg");
+        animate y { duration: root.turn; easing: ease-in-out; }
+    }
+    if !root.cut: Image {
+        accessible-role: none;
+        x: (root.width - 880px * root.scale) / 2 + 477px * root.scale;
+        y: root.scene-y + 314px * root.scale;
+        width: 62px * root.scale;
+        height: 65px * root.scale;
+        source: @image-url("../../onboarding/bay/art/boat.svg");
+    }
+    Rectangle {
+        y: 0px;
+        height: root.cut ? 64px : 96px;
+        background: @linear-gradient(180deg, root.top, root.top.with-alpha(0.45) 38%, root.top.with-alpha(0));
+    }
+}

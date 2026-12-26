@@ -26,7 +26,6 @@ mod settings;
 mod trial;
 
 pub mod recorder;
-pub mod system_accent;
 
 pub(crate) use lifecycle::{
     current_child_handle, launch_convert, launch_onboarding, launch_settings, reap_ui_child,

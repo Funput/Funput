@@ -1,0 +1,55 @@
+// What the document goes through besides its charset. The order they are pressed in is the
+// order they are applied in, so each one says which it is.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Popover, PopoverLine } from "../../kit/popover.slint";
+import { QuietButton } from "quiet.slint";
+import { Convert } from "../state.slint";
+
+export component CaseButton inherits HorizontalLayout {
+    button := QuietButton {
+        icon: @image-url("../../kit/keys/icons/case.svg");
+        label: "Kiểu chữ";
+        count: Convert.cases-on;
+        clicked => { popup.show(); }
+    }
+    popup := PopupWindow {
+        x: -panel.gutter;
+        y: panel.gutter - 12px - self.height;
+        width: panel.width;
+        height: panel.height;
+        close-policy: close-on-click-outside;
+
+        panel := Popover {
+            panel-width: 270px;
+            for choice[i] in Convert.cases: line := PopoverLine {
+                label: choice.name;
+                accessible-checkable: true;
+                accessible-checked: choice.order > 0;
+                clicked => { Convert.press-case(i); }
+                Text {
+                    accessible-role: none;
+                    x: 14px;
+                    text: choice.name;
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: choice.order > 0 || line.has-hover ? Look.ink : Look.muted;
+                }
+                Rectangle {
+                    visible: choice.order > 0;
+                    x: parent.width - self.width - 12px;
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 11px;
+                    background: Look.tint(QuickTint.violet);
+                    BrandText {
+                        text: choice.order;
+                        font-size: 12px;
+                        color: Look.on-tint;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,45 @@
+// For what is there when it is wanted: words, and a ground only under the pointer.
+
+import { Look } from "../../kit/look.slint";
+import { Icon } from "../../kit/picture.slint";
+import { Pressable } from "../../kit/buttons/pressable.slint";
+
+export component QuietButton inherits Pressable {
+    in property <image> icon;
+    // Something to know rather than something to do.
+    in property <bool> warns;
+    // How many of what it opens are on.
+    in property <int> count;
+    private property <color> ink: root.warns ? Look.warning : root.has-hover ? Look.ink : Look.muted;
+
+    height: 44px;
+    border-radius: 14px;
+    background: root.has-hover ? Look.hover : transparent;
+    min-width: content.preferred-width;
+    max-width: self.min-width;
+
+    content := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        cross-axis-alignment: center;
+        if root.icon.width > 0: Icon {
+            source: root.icon;
+            ink: root.ink;
+        }
+        Text {
+            accessible-role: none;
+            text: root.label;
+            font-size: 14px;
+            font-weight: 600;
+            color: root.ink;
+        }
+        if root.count > 0: Text {
+            accessible-role: none;
+            text: root.count;
+            font-size: 14px;
+            font-weight: 700;
+            color: Look.accent;
+        }
+    }
+}

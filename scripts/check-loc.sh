@@ -41,9 +41,8 @@ done < <(
         # CMake/CPack output, and `_deps/` inside them is the fetched test framework.
         find platforms/linux \( -name '*.h' -o -name '*.cpp' \) \
             -not -path '*/build/*' -not -path '*/build-*/*' -not -path '*/target/*'
-        # The Windows UI. The Chuyển mã window is older than this check and over the
-        # budget; it comes off the list when it is redrawn.
-        find platforms/windows/ui -name '*.slint' -not -path '*/ui/convert/*'
+        # The Windows UI.
+        find platforms/windows/ui -name '*.slint'
     } | sort -u
 )
 
