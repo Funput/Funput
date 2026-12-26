@@ -3,7 +3,7 @@
 import { Look } from "../../kit/look.slint";
 import { BrandLogo } from "../../kit/brand.slint";
 import { Words } from "../../kit/page/scene.slint";
-import { GoKey } from "../parts/go.slint";
+import { GoKey } from "../../kit/bay/go.slint";
 import { TypedKeys } from "../parts/keys.slint";
 import { Stage } from "../parts/stage.slint";
 import { Welcome } from "../state.slint";
@@ -41,7 +41,8 @@ export component HelloStep inherits Stage {
     }
     GoKey {
         y: 438px;
-        large: true;
+        height: 58px;
+        pad: 40px;
         label: "Bắt đầu";
         clicked => { root.on(); }
     }

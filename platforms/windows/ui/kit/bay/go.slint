@@ -1,17 +1,21 @@
 // The key that goes on to the next step.
 
-import { BrandText } from "../../kit/text.slint";
-import { Pressable } from "../../kit/buttons/pressable.slint";
+import { BrandText } from "../text.slint";
+import { Pressable } from "../buttons/pressable.slint";
 
-/// Its colours are those of the picture it lies on, the same in light and dark.
+/// Its colours are those of the picture it lies on, the same in light and dark. As wide
+/// as its name, and as tall as it is given: the rest follows from that.
 export component GoKey inherits Pressable {
-    in property <bool> large;
-    private property <length> radius: root.large ? 19px : 15px;
+    // Beside the name.
+    in property <length> pad: 26px;
+    // How far what it started has got, 0 to 1.
+    in property <float> progress;
+    private property <length> radius: root.height * 0.33;
     private property <length> lift: root.pressed ? 3px : root.has-hover ? -2px : 0px;
     animate lift { duration: 120ms; }
 
-    width: name.preferred-width + (root.large ? 80px : 52px);
-    height: root.large ? 58px : 46px;
+    width: name.preferred-width + 2 * root.pad;
+    height: 46px;
 
     Rectangle {
         y: 5px;
@@ -30,6 +34,7 @@ export component GoKey inherits Pressable {
         y: root.lift;
         height: root.height;
         border-radius: root.radius;
+        clip: root.progress > 0;
         background: @linear-gradient(115deg, #f56a1c, #f0246f 42%, #9430e6);
         inner-shadow-offset-y: 1.5px;
         inner-shadow-blur: 2px;
@@ -37,8 +42,15 @@ export component GoKey inherits Pressable {
         name := BrandText {
             y: (parent.height - self.height) / 2 - 1px;
             text: root.label;
-            font-size: root.large ? 17px : 15px;
+            font-size: round((root.height / 1px) * 0.2 + 5.5) * 1px;
             color: white;
+        }
+        if root.progress > 0: Rectangle {
+            x: 0px;
+            y: parent.height - self.height;
+            width: parent.width * root.progress;
+            height: 4px;
+            background: #ffffffcc;
         }
     }
 }

@@ -1,0 +1,98 @@
+// From which charset to which: a key across the lower edge of the picture, with a name on
+// each side of the one that turns them round.
+
+import { Look, QuickTint } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Icon } from "../../kit/picture.slint";
+import { Keycap } from "../../kit/keys/keycap.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { Pressable } from "../../kit/buttons/pressable.slint";
+import { CharsetMenu } from "menu.slint";
+import { Convert } from "../state.slint";
+
+component CharsetName inherits Pressable {
+    in property <brush> ink: Look.ink;
+    // There is nothing to pick.
+    in property <bool> settled;
+
+    border-radius: 15px;
+    background: root.has-hover && root.enabled ? Look.hover : transparent;
+    opacity: 1;
+    HorizontalLayout {
+        alignment: center;
+        cross-axis-alignment: center;
+        spacing: 7px;
+        BrandText {
+            text: root.label;
+            font-size: 15px;
+            color: root.ink;
+        }
+        if !root.settled: Icon {
+            size: 16px;
+            source: @image-url("../../kit/keys/icons/down.svg");
+        }
+    }
+}
+
+export component CharsetBar inherits Rectangle {
+    // A whole batch: every file has a charset of its own.
+    in property <bool> many;
+
+    public function ask() { sources.show(); }
+
+    width: 520px;
+    height: 56px;
+    accessible-role: groupbox;
+    accessible-label: "Bảng mã";
+
+    Keycap {
+        radius: 21px;
+        rise: 3px;
+    }
+    from := CharsetName {
+        x: 7px;
+        width: 229px;
+        height: 44px;
+        settled: root.many;
+        enabled: !root.many;
+        label: root.many ? "Tự nhận ra" : Convert.source < 0 ? "Chọn bảng mã" : Convert.charsets[Convert.source];
+        ink: !root.many && Convert.source < 0 ? Look.warning : Look.ink;
+        clicked => { sources.show(); }
+    }
+    Pressable {
+        width: 42px;
+        height: 38px;
+        label: Convert.can-turn ? "Đảo chiều" : "Chuyển sang";
+        enabled: Convert.can-turn;
+        opacity: 1;
+        clicked => { Convert.turn(); }
+        ArtKey {
+            lit: true;
+            tint: QuickTint.violet;
+            pressed: parent.pressed;
+            icon-width: 19px;
+            icon: Convert.can-turn ? @image-url("../../kit/keys/icons/swap.svg") : @image-url("../../kit/keys/icons/gives.svg");
+        }
+    }
+    CharsetName {
+        x: parent.width - self.width - 7px;
+        width: 229px;
+        height: 44px;
+        label: Convert.charsets[Convert.target];
+        ink: Look.rainbow-ink;
+        clicked => { targets.show(); }
+    }
+    sources := CharsetMenu {
+        names: Convert.charsets;
+        samples: Convert.read-as;
+        current: Convert.source;
+        picked(i) => { Convert.pick-source(i); }
+    }
+    targets := CharsetMenu {
+        names: Convert.charsets;
+        samples: Convert.written-as;
+        current: Convert.target;
+        equal: true;
+        picked(i) => { Convert.pick-target(i); }
+    }
+}

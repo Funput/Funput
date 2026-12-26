@@ -1,7 +1,7 @@
 // The welcome window, on the first run: hello, the typing method, and a word to try, over
 // a bay where the sun comes up. Rust (src/ui/onboarding/) fills `Welcome`.
 
-import { Theme } from "../theme/mod.slint";
+import { Look } from "../kit/look.slint";
 import { Bay } from "bay/sky.slint";
 import { Foot } from "parts/foot.slint";
 import { HelloStep } from "steps/hello.slint";
@@ -26,7 +26,7 @@ export component OnboardingWindow inherits Window {
     // own colours when it turns light or dark.
     out property <color> sky: bay.top;
     callback look-changed();
-    private property <bool> dark: Theme.dark;
+    private property <bool> dark: Look.dark;
     changed sky => { root.look-changed(); }
     changed dark => { root.look-changed(); }
 

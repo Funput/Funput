@@ -1,0 +1,77 @@
+// The charsets, each showing a line of the document: the right one is the one that can be
+// read.
+
+import { Look } from "../../kit/look.slint";
+import { BrandText } from "../../kit/text.slint";
+import { Popover, PopoverLine } from "../../kit/popover.slint";
+
+/// A child of the bar, and as wide.
+export component CharsetMenu inherits Rectangle {
+    in property <[string]> names;
+    in property <[string]> samples;
+    in property <int> current;
+    // Every sample is as good as the next: none is the right one.
+    in property <bool> equal;
+    callback picked(int);
+
+    public function show() { popup.show(); }
+
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+
+    popup := PopupWindow {
+        x: -panel.gutter;
+        y: 66px;
+        width: panel.width;
+        height: panel.height;
+        close-policy: close-on-click-outside;
+
+        panel := Popover {
+            panel-width: 520px;
+            for name[i] in root.names: line := PopoverLine {
+                private property <bool> chosen: i == root.current;
+                height: 54px;
+                border-radius: 13px;
+                label: name + ", " + root.samples[i];
+                accessible-checkable: true;
+                accessible-checked: self.chosen;
+                clicked => {
+                    // Closed last: the line goes with it, and with the line what `i` is.
+                    root.picked(i);
+                    popup.close();
+                }
+                if line.chosen: Rectangle {
+                    border-radius: 13px;
+                    border-width: 1px;
+                    border-color: Look.edge;
+                    background: Look.face;
+                }
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 16px;
+                    Text {
+                        accessible-role: none;
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        text: root.samples[i];
+                        font-size: 16px;
+                        font-weight: 600;
+                        color: line.chosen || root.equal ? Look.ink : Look.muted;
+                    }
+                    BrandText {
+                        horizontal-stretch: 0;
+                        vertical-alignment: center;
+                        text: name;
+                        font-size: 13px;
+                        color: Look.muted;
+                    }
+                }
+            }
+        }
+    }
+}

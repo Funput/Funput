@@ -14,7 +14,7 @@ use crate::shared::shell;
 use crate::ui::common::{self, look::mica};
 use crate::ui::models;
 use crate::ui::quick::{Choice, Key};
-use crate::{ControlCenterWindow, Look, Theme};
+use crate::{ControlCenterWindow, Look};
 use quick::{CHOICES, KEYS};
 
 pub(super) use exit::{DISMISS as EXIT_DISMISS, page as exit_page};
@@ -50,7 +50,7 @@ fn schedule_backdrop(weak: Weak<ControlCenterWindow>) {
     let _ = slint::invoke_from_event_loop(move || {
         if let Some(window) = weak.upgrade() {
             let active = mica::apply_flyout(window.window());
-            window.global::<Theme>().set_mica(active);
+            window.global::<Look>().set_mica(active);
         }
     });
 }

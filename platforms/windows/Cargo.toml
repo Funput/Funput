@@ -85,7 +85,7 @@ funput-desktop = { path = "../../crates/funput-desktop" }
 funput-config = { path = "../../crates/funput-config" }
 
 [target.'cfg(windows)'.dependencies]
-# Win11 Mica / Win10 Acrylic backdrop via DWM (see src/mica.rs). Takes a
+# The blurred backdrop of the flyout, via DWM (see src/ui/common/look/mica.rs). Takes a
 # raw-window-handle-06 handle, which Slint exposes with the matching feature.
 window-vibrancy = "0.8"
 # Same version Slint's `raw-window-handle-06` feature pulls; used to read HWND
@@ -101,7 +101,6 @@ windows = { version = "0.101", features = [
     "Win32_UI_Accessibility",
     "Win32_System_LibraryLoader",
     "Win32_System_Threading",
-    "Win32_System_Registry",
     "Win32_Security",
     "Win32_Graphics_Dwm",
     # Monitor work area, so the Control Center flyout can be kept on screen next to
@@ -138,4 +137,12 @@ opt-level = 3
 opt-level = 3
 
 [profile.release.package.funput-desktop]
+opt-level = 3
+
+# These two draw the pictures. Built for size, a full-screen one took three times as
+# long, and the window stands still meanwhile.
+[profile.release.package.resvg]
+opt-level = 3
+
+[profile.release.package.tiny-skia]
 opt-level = 3

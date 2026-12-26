@@ -1,84 +1,128 @@
-//! The window's session, and everything shown from it.
+//! What the window shows, made on the worker's thread and put on screen on this one.
 //!
-//! [`refresh`] rebuilds the whole window, and every callback ends by calling it.
-//! That is deliberate: with three shapes and two charsets in play, setting properties
-//! one at a time is how a window ends up showing a target it is no longer converting
-//! to.
-//!
-//! Nothing here decides anything. Which shape the window is in, which source charset
-//! wins, what a picker index means — all of it lives in [`funput_convert::Session`],
-//! shared with the GTK window on Linux, and arrives as a [`View`] of plain values.
+//! Nothing here decides anything. What the text is, what it costs and which shape the
+//! window has all come from [`funput_convert::Session`], shared with the other platforms.
+
+mod lists;
+mod marks;
 
 use std::cell::RefCell;
 
-use funput_convert::{Mode, Session, View};
-use slint::Weak;
+use funput_convert::{Glance, Mode, Run, Session, View};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel, Weak};
 
-use crate::ConvertWindow;
-
-use super::{casing, files};
+use super::worker;
+use crate::{Convert, ConvertMode, ConvertWindow, Look};
 
 thread_local! {
-    pub(super) static WINDOW: RefCell<Option<Weak<ConvertWindow>>> = const { RefCell::new(None) };
-    pub(super) static SESSION: RefCell<Session> = RefCell::new(Session::new());
+    pub(in crate::ui::convert) static WINDOW: RefCell<Option<Weak<ConvertWindow>>> = const { RefCell::new(None) };
 }
 
-pub(super) fn current() -> Option<ConvertWindow> {
-    WINDOW.with(|cell| cell.borrow().as_ref().and_then(Weak::upgrade))
-}
-
-/// Edit the session, then redraw. The only way a callback touches anything.
-pub(super) fn edit(change: impl FnOnce(&mut Session)) {
-    SESSION.with(|s| change(&mut s.borrow_mut()));
-    refresh();
-}
-
-/// Ask the session something without changing it.
-pub(super) fn ask<R>(question: impl FnOnce(&Session) -> R) -> R {
-    SESSION.with(|s| question(&s.borrow()))
-}
-
-/// Rebuild the whole window from the session.
-///
-/// Two calls, because the crate splits them: `Session::refresh` does the work —
-/// converting the document, and every file in a batch, against the target of the
-/// moment — and `view()` only reads it back.
-pub(super) fn refresh() {
-    let Some(window) = current() else { return };
-    SESSION.with(|s| {
-        let mut session = s.borrow_mut();
-        session.refresh();
-        show(&window, session.view());
-    });
-}
-
-fn show(window: &ConvertWindow, view: &View) {
-    window.set_target_index(i32::try_from(view.target).unwrap_or(0));
-    window.set_source_index(index(view.source));
-    window.set_from_file(view.from_file);
-    window.set_file_name(view.file_name.clone().unwrap_or_default().into());
-    window.set_output_text(view.output_preview.clone().into());
-    window.set_loss(view.warning.clone().into());
-    // Only when the view says the text is ours. A pasted paragraph belongs to the
-    // user, and writing it back on every redraw would move the caret.
-    if let Some(text) = &view.input_preview {
-        window.set_input_text(text.clone().into());
+/// Do something with the window, if it is still there.
+pub(super) fn with(act: impl FnOnce(&ConvertWindow, &Convert)) {
+    let window = WINDOW.with(|cell| cell.borrow().as_ref().and_then(Weak::upgrade));
+    if let Some(window) = window {
+        act(&window, &window.global::<Convert>());
     }
-    // Ahead of the shape, and once for both of them: the bar rides in the text view
-    // and in the batch view, and it reads the same fields either way.
-    casing::show(window, view);
+}
 
-    match view.mode {
-        Mode::Empty => window.set_mode("empty".into()),
-        Mode::Text => window.set_mode("text".into()),
-        Mode::Files => {
-            files::show_many(window, view);
-            window.set_mode("files".into());
+/// The same from another thread.
+pub(super) fn with_later(act: impl FnOnce(&ConvertWindow, &Convert) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || with(act));
+}
+
+pub(super) fn set_busy() {
+    with(|_, convert| convert.set_busy(true));
+}
+
+/// Everything about the session that the window shows.
+pub(super) struct Shown {
+    view: View,
+    glance: Glance,
+    read_as: Vec<String>,
+    written_as: Vec<String>,
+    marks: Vec<Run>,
+    /// The document for the window's own field, and whether it is all there. Only of one
+    /// that was not there before: what is in the field is the user's.
+    page: Option<(String, bool)>,
+    changes: u64,
+}
+
+impl Shown {
+    pub(super) fn of(session: &Session, fresh: bool, changes: u64) -> Self {
+        let view = session.view().clone();
+        Self {
+            glance: session.glance(),
+            read_as: session.read_as_each(),
+            written_as: session.written_as_each(),
+            marks: match view.brief.is_empty() {
+                true => Vec::new(),
+                false => session.marked(),
+            },
+            page: (fresh || view.mode == Mode::Files).then(|| session.page()),
+            changes,
+            view,
         }
     }
 }
 
-/// A menu position as Slint spells it: `-1` for "nothing settled yet".
-pub(super) fn index(position: Option<usize>) -> i32 {
-    position.and_then(|i| i32::try_from(i).ok()).unwrap_or(-1)
+pub(super) fn show(shown: &Shown) {
+    let latest = worker::is_latest(shown.changes);
+    // A new document is shown even so: the view after this one does not bring its text.
+    if latest || shown.page.is_some() {
+        with(|window, convert| {
+            put(window, convert, shown);
+            convert.set_busy(!latest);
+        });
+    }
+}
+
+fn put(window: &ConvertWindow, convert: &Convert, shown: &Shown) {
+    let view = &shown.view;
+    let mode = match view.mode {
+        Mode::Files => ConvertMode::Files,
+        Mode::Text => ConvertMode::Text,
+        // All of it was deleted to write something else: the field stays.
+        Mode::Empty if shown.page.is_none() => convert.get_mode(),
+        Mode::Empty => ConvertMode::Empty,
+    };
+    if mode == ConvertMode::Empty {
+        convert.set_note(funput_convert::unreadable_line(&view.unreadable).into());
+        return convert.set_mode(mode);
+    }
+
+    convert.set_offered(false);
+    convert.set_before((&shown.glance.before).into());
+    convert.set_after((&shown.glance.after).into());
+    convert.set_read_as(strings(&shown.read_as));
+    convert.set_written_as(strings(&shown.written_as));
+    convert.set_source(position(view.source));
+    convert.set_target(position(Some(view.target)));
+    convert.set_can_turn(view.mode == Mode::Text && !view.from_file && view.source.is_some());
+    if let Some((text, whole)) = &shown.page {
+        convert.set_text(text.into());
+        convert.set_fixed(view.from_file || !whole);
+        convert.set_start_only(!whole);
+    }
+    convert.set_note(funput_convert::unreadable_line(&view.unreadable).into());
+    convert.set_result((&view.output_preview).into());
+    let marked = marks::styled(&shown.marks, window.global::<Look>().get_warning());
+    convert.set_has_marks(marked.is_some());
+    convert.set_marked(marked.unwrap_or_default());
+    convert.set_warning((&view.brief).into());
+    convert.set_cases(ModelRc::new(VecModel::from(lists::cases(&view.transforms))));
+    convert.set_cases_on(view.transforms.len() as i32);
+    convert.set_files(ModelRc::new(VecModel::from(lists::files(view))));
+    convert.set_ready(view.ready as i32);
+    convert.set_mode(mode);
+}
+
+/// Slint counts in `int`, with -1 for none.
+fn position(index: Option<usize>) -> i32 {
+    index.and_then(|i| i32::try_from(i).ok()).unwrap_or(-1)
+}
+
+pub(super) fn strings(from: &[impl AsRef<str>]) -> ModelRc<SharedString> {
+    let strings: Vec<_> = from.iter().map(|text| text.as_ref().into()).collect();
+    ModelRc::new(VecModel::from(strings))
 }

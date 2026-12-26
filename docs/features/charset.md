@@ -595,6 +595,8 @@ Mỗi mục một PR:
     mọc ra từ thứ UniKey không có (`detect` + hai bộ đếm): không hỏi bảng mã nguồn mà **nói**
     ra; thấy trước/sau theo thời gian thực; **gọi tên** những chữ sẽ mất chứ không chỉ đếm; và
     nhận diện **từng tệp** trong lô thay vì ép một bảng mã cho cả thư mục.
+    Phiên làm việc nằm trên một luồng riêng (`src/ui/convert/worker.rs`): cửa sổ không phải
+    chờ một văn bản dài hay một lô nghìn tệp.
 11. **`crates/funput-convert`** — tách ruột của cửa sổ ra khỏi shell, **trước** khi có cửa sổ
     thứ hai. Bốn việc trong đó không có gì là đồ hoạ (đọc lô theo từng tệp, nói ra cái giá,
     ghi bản sao cạnh bản gốc, thuật lại), và chép chúng sang GTK sẽ đặt câu cảnh báo mất chữ,

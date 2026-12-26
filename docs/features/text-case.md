@@ -5,7 +5,7 @@
 **V1 đã xong.** `funput_core::textcase` sau cargo feature `textcase` có cả năm phép,
 kèm corpus và property test; `funput-convert` mang trục thứ hai của `Session`;
 `funput-ffi` mở cửa C cho nó; và cả bốn bề mặt đều đã gọi tới: **`funput case`** trong
-CLI, **macOS** (`ConvertCasingBar.swift`), **Windows** (`ui/convert/casing.slint`) và
+CLI, **macOS** (`ConvertCasingBar.swift`), **Windows** (`ui/convert/actions/cases.slint`) và
 **Linux** (`settings-gtk/src/convert/ui/casing.rs`). Không shell nào tự quyết định gì
 — cả ba đọc cùng `View` và gọi cùng `Session`.
 
@@ -276,8 +276,8 @@ Một file thả vào vẫn rơi vào `Mode::Text` như hiện tại. Nhiều fi
 Hợp đồng ở trên là chung; cách vẽ ra thì theo idiom của nền tảng, và ba chỗ dưới đây
 là nơi ba shell không giống nhau. Ghi lại để lần sau không ai "sửa" chúng cho khớp.
 
-- **Hình dạng chip.** macOS dùng capsule `glassEffect`, Windows vẽ capsule 28px trong
-  Slint. GTK dùng **nút thường trong `gtk::FlowBox`**, không dùng class `pill` của
+- **Hình dạng chip.** macOS dùng capsule `glassEffect`, Windows gom cả năm vào
+  một bảng mở từ nút **Kiểu chữ**, mỗi phép đang bật mang số thứ tự áp dụng. GTK dùng **nút thường trong `gtk::FlowBox`**, không dùng class `pill` của
   libadwaita: `.pill` là `padding: 10px 32px`, và năm nhãn kèm padding đó vượt cả
   `default_width` 880 lẫn `width_request` 640 của cửa sổ — GTK nâng minimum của cửa sổ
   cho vừa con nó, nên capsule sẽ khiến Chuyển mã không co lại được. Đo được: thanh có
@@ -285,6 +285,8 @@ là nơi ba shell không giống nhau. Ghi lại để lần sau không ai "sử
   người dùng thu nhỏ. Mỗi chip `halign: Start` để một chip không đổi kích thước tuỳ
   theo hàng có xuống dòng hay chưa. `adw::WrapBox` là container đúng hơn nhưng có từ
   libadwaita 1.7, còn crate nhắm 1.5.
+- **Hai công tắc.** Windows không bày ra: bảng chỉ có năm phép, và cả hai công tắc giữ
+  mặc định tắt. macOS và Linux vẫn có.
 - **Dấu tick.** GTK dùng `object-select-symbolic`, vì nó nằm trong chính gresource của
   GTK4 lẫn theme Adwaita hệ thống; `check-plain-symbolic` và `emblem-ok-symbolic`
   không có trong Adwaita trên 24.04 và sẽ ra ô ảnh thiếu.

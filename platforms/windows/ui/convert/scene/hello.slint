@@ -1,0 +1,69 @@
+// The window with nothing in it yet: two words over the bay, and the ways to begin.
+
+import { BrandText } from "../../kit/text.slint";
+import { ArtKey } from "../../kit/parts/art_key.slint";
+import { PushKey } from "../../kit/buttons/push.slint";
+import { GoKey } from "../../kit/bay/go.slint";
+import { BeforeAfter } from "words.slint";
+import { Convert } from "../state.slint";
+
+export component Hello inherits Rectangle {
+    // The middle of the sun, which everything is placed from.
+    in property <length> sun;
+    // How far under it the boat reaches, which the keys stay clear of.
+    in property <length> boat;
+    // Room for everything to be larger.
+    in property <bool> large;
+    private property <length> key-h: root.large ? 74px : 58px;
+
+    BeforeAfter {
+        y: root.sun - self.height / 2 - (root.large ? 252px : 164px);
+        width: root.width;
+        size: root.large ? 80px : 46px;
+        gap: root.large ? 188px : 118px;
+        before: Convert.before;
+        after: Convert.after;
+        ArtKey {
+            width: root.large ? 84px : 58px;
+            height: root.large ? 78px : 54px;
+            radius: root.large ? 26px : 18px;
+            rise: 3px;
+            icon: @image-url("../../kit/keys/icons/gives.svg");
+            icon-width: root.large ? 36px : 25px;
+        }
+    }
+    row := HorizontalLayout {
+        x: (parent.width - self.width) / 2;
+        y: root.sun + max(root.large ? 138px : 82px, root.boat);
+        width: self.preferred-width;
+        height: root.key-h;
+        spacing: root.large ? 20px : 14px;
+        GoKey {
+            height: root.key-h;
+            pad: root.large ? 48px : 40px;
+            label: Convert.offered ? "Dùng đoạn vừa chép" : "Dán văn bản";
+            enabled: !Convert.busy;
+            clicked => { Convert.paste(); }
+        }
+        files := PushKey {
+            width: self.natural-width + (root.large ? 48px : 28px);
+            height: root.key-h - 4px;
+            font-size: root.large ? 21px : 16px;
+            label: "Chọn tệp";
+            enabled: !Convert.busy;
+            clicked => { Convert.pick-files(); }
+        }
+    }
+    BrandText {
+        accessible-role: text;
+        y: row.y + row.height + (root.large ? 28px : 20px);
+        width: min(parent.width - 80px, 640px);
+        horizontal-alignment: center;
+        wrap: word-wrap;
+        text: Convert.busy ? "Đang đọc…"
+            : Convert.note != "" ? Convert.note
+            : "hoặc thả tệp, thư mục vào đây";
+        font-size: root.large ? 18px : 14px;
+        color: #ffffffd9;
+    }
+}

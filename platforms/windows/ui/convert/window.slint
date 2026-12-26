@@ -1,134 +1,127 @@
-// Chuyển mã window: paste a paragraph or drop files, see what it is, convert it.
-//
-// Three states, and the content picks which one — there is no mode switch. What the
-// user put in already says whether this is a paragraph or a batch.
-//
-// No charset is named in this package. The lists come from `charset::ALL` as plain
-// strings and everything is index-based, so implementing VISCII in core lengthens
-// these menus without a line changing here.
+// The Chuyển mã window: text in an old charset on the dark side of a bay, and what it says
+// on the bright one. What is put in decides what it shows, a text or files; nothing here
+// has to be switched. Rust (src/ui/convert/) fills `Convert`.
 
-import { Palette } from "std-widgets.slint";
-import { Theme, PageHeader, GhostButton } from "../theme/mod.slint";
-import { ConvertEmpty } from "empty.slint";
-import { ConvertText } from "text.slint";
-import { ConvertFiles, FileRow } from "files.slint";
-import { Casing, TransformChip } from "casing.slint";
-
-export { FileRow, Casing, TransformChip }
+import { Look } from "../kit/look.slint";
+import { Waves } from "../kit/brand.slint";
+import { BackKey } from "../kit/bay/back.slint";
+import { Bay } from "scene/bay.slint";
+import { BeforeAfter } from "scene/words.slint";
+import { Hello } from "scene/hello.slint";
+import { CharsetBar } from "bar/bar.slint";
+import { Desk } from "desk.slint";
+import { Convert, ConvertMode } from "state.slint";
 
 export component ConvertWindow inherits Window {
-    title: "Funput - Chuyển mã";
+    title: "Funput";
     icon: @image-url("../../../../assets/svg/funput_logo.svg");
-    preferred-width: 760px;
-    preferred-height: 560px;
+    preferred-width: 1000px;
+    preferred-height: 680px;
+    min-width: 760px;
+    min-height: 540px;
     // Read before the window exists, to centre it where it will open.
     out property <length> open-width: root.preferred-width;
     out property <length> open-height: root.preferred-height;
-    // Wide enough for the five transform chips on one row: their labels are whole
-    // Vietnamese phrases ("Viết Hoa Đầu Mỗi Từ"), so they do not shrink.
-    min-width: 720px;
-    min-height: 460px;
     default-font-family: "Segoe UI Variable Text";
-    background: Theme.mica ? transparent : Theme.window-base;
+    background: Look.base;
 
-    // "empty" | "text" | "files"
-    in property <string> mode: "empty";
-    // Display names from `charset::ALL`, in its order. Index is the identity.
-    in property <[string]> charset-names;
-    in-out property <int> target-index;
+    // The title bar is painted in this, from Rust. Windows gives it back its own colours
+    // when it turns light or dark.
+    out property <color> sky: bay.top;
+    callback look-changed();
+    private property <color> base: Look.base;
+    changed base => {
+        root.look-changed();
+        Convert.repaint();
+    }
 
-    // Text state.
-    in-out property <string> input-text;
-    in property <string> output-text;
-    in property <int> source-index: -1;
-    in property <string> loss;
-    // A single dropped file uses the text view; these say so and name it.
-    in property <bool> from-file;
-    in property <string> file-name;
+    private property <bool> empty: Convert.mode == ConvertMode.empty;
+    private property <bool> wide: root.width >= 1500px;
+    private property <bool> large: root.wide && root.height >= 800px;
+    // Taller on a very wide screen, for the sun to stay whole.
+    private property <length> band: root.large ? max(238px, min(root.width * 0.124, root.height * 0.24)) : 164px;
+    private property <length> margin: root.large ? 72px : 32px;
+    private property <bool> in-file: Convert.mode == ConvertMode.files && !root.wide && Convert.open >= 0;
 
-    // Files state.
-    in property <[FileRow]> files;
-    in property <string> out-dir;
-    in property <string> action-label;
-    in property <bool> can-convert;
-    in property <string> progress;
+    // With room for both, a list beside nothing would be a waste of it.
+    private property <bool> unopened: Convert.mode == ConvertMode.files && root.wide && Convert.open < 0;
+    changed unopened => {
+        if root.unopened {
+            Convert.open-file(0);
+        }
+    }
 
-    callback text-changed(string);
-    callback pick-files();
-    callback paste();
-    callback pick-target(int);
-    callback pick-source(int);
-    callback pick-file-source(int, int);
-    callback copy-result();
-    callback save-result();
-    callback convert-files();
-    callback restart();
+    function back() {
+        if root.in-file {
+            Convert.open-file(-1);
+        } else if !root.empty {
+            Convert.leave();
+        }
+        keys.focus();
+    }
 
-    VerticalLayout {
-        padding: Theme.sp-lg;
-        spacing: Theme.sp-md;
-
-        HorizontalLayout {
-            spacing: Theme.sp-md;
-
-            // `PageHeader` binds `width: 100%`, which is right when
-            // it is the only thing on its row. Beside a button it would claim
-            // the whole width and push the button off the edge, so it gets its own
-            // box to fill and the row shares space between the two.
-            Rectangle {
-                horizontal-stretch: 1;
-                min-width: 0px;
-                PageHeader {
-                    title: "Chuyển mã";
-                    subtitle: root.mode == "empty"
-                        ? "Đổi bảng mã và kiểu chữ của văn bản đã có."
-                        : "";
-                }
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.back();
+                return accept;
             }
-            if root.mode != "empty": VerticalLayout {
-                alignment: start;
-                horizontal-stretch: 0;
-                GhostButton {
-                    text: "Bắt đầu lại";
-                    clicked => { root.restart(); }
-                }
+            if root.empty && !Convert.busy && event.modifiers.control && !event.modifiers.alt
+                && (event.text == "v" || event.text == "\u{16}") {
+                Convert.paste();
+                return accept;
+            }
+            reject
+        }
+
+        if !root.empty: Rectangle {
+            cache-rendering-hint: true;
+            Waves {
+                width: root.width;
+                height: root.height;
+                opacity: Look.waves * 0.35;
             }
         }
-
-        if root.mode == "empty": ConvertEmpty {
-            pick-files => { root.pick-files(); }
-            paste => { root.paste(); }
+        bay := Bay {
+            y: 0px;
+            width: root.width;
+            full: root.height;
+            band: root.band;
+            cut: !root.empty;
         }
-
-        if root.mode == "text": ConvertText {
-            charset-names: root.charset-names;
-            source-index: root.source-index;
-            target-index: root.target-index;
-            input-text <=> root.input-text;
-            output-text: root.output-text;
-            loss: root.loss;
-            from-file: root.from-file;
-            file-name: root.file-name;
-            progress: root.progress;
-            text-changed(t) => { root.text-changed(t); }
-            pick-source(i) => { root.pick-source(i); }
-            pick-target(i) => { root.pick-target(i); }
-            copy-result => { root.copy-result(); }
-            save-result => { root.save-result(); }
-            convert-files => { root.convert-files(); }
+        if root.empty: Hello {
+            sun: bay.sun;
+            boat: 62px * bay.scale;
+            large: root.large;
         }
-
-        if root.mode == "files": ConvertFiles {
-            charset-names: root.charset-names;
-            target-index: root.target-index;
-            files: root.files;
-            out-dir: root.out-dir;
-            action-label: root.action-label;
-            can-convert: root.can-convert;
-            progress: root.progress;
-            pick-target(i) => { root.pick-target(i); }
-            pick-file-source(row, i) => { root.pick-file-source(row, i); }
-            convert-files => { root.convert-files(); }
+        if !root.empty: BeforeAfter {
+            y: root.band * 0.42 - self.height / 2;
+            width: root.width;
+            size: root.large ? 42px : 27px;
+            gap: max(root.large ? 300px : 176px, 140px * bay.scale);
+            before: Convert.before;
+            after: Convert.after;
+        }
+        if !root.empty: BackKey {
+            x: 18px;
+            y: 8px;
+            clicked => { root.back(); }
+        }
+        if !root.empty: Desk {
+            x: root.margin;
+            y: root.band + (root.large ? 60px : 50px);
+            width: root.width - 2 * root.margin;
+            height: root.height - self.y - (root.large ? 36px : 20px);
+            wide: root.wide;
+            large: root.large;
+            ask => { bar.ask(); }
+        }
+        // Last, for it to lie over the picture and its menus over the sheets.
+        bar := CharsetBar {
+            visible: !root.empty;
+            y: root.band - 32px;
+            many: Convert.mode == ConvertMode.files && Convert.open < 0;
         }
     }
 }

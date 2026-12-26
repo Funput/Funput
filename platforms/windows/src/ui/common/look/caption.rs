@@ -13,7 +13,7 @@ use windows::Win32::Graphics::Dwm::{
 use windows::core::BOOL;
 
 use crate::ui::common::place;
-use crate::{Look, OnboardingWindow, SettingsWindow};
+use crate::{ConvertWindow, Look, OnboardingWindow, SettingsWindow};
 
 /// A window whose title bar is painted. It says when to paint it again through its
 /// `look-changed` callback.
@@ -28,6 +28,17 @@ pub(crate) struct Caption {
     text: Color,
     /// Dark in a light Windows too: the buttons on it have to stay light.
     always_dark: bool,
+}
+
+impl Caption {
+    /// Over a picture of the bay, whose sky goes on into the title bar.
+    fn on_a_sky(sky: Color) -> Self {
+        Self {
+            back: sky,
+            text: Color::from_rgb_u8(0xe9, 0xe6, 0xf5),
+            always_dark: true,
+        }
+    }
 }
 
 impl Captioned for SettingsWindow {
@@ -51,11 +62,17 @@ impl Captioned for OnboardingWindow {
     }
 
     fn caption(&self) -> Caption {
-        Caption {
-            back: self.get_sky(),
-            text: Color::from_rgb_u8(0xe9, 0xe6, 0xf5),
-            always_dark: true,
-        }
+        Caption::on_a_sky(self.get_sky())
+    }
+}
+
+impl Captioned for ConvertWindow {
+    fn on_look_changed(&self, paint: impl Fn() + 'static) {
+        self.on_look_changed(paint);
+    }
+
+    fn caption(&self) -> Caption {
+        Caption::on_a_sky(self.get_sky())
     }
 }
 

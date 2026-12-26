@@ -1,0 +1,92 @@
+// One file of the batch. As with the list of shortcuts, a line shows one file after another
+// as the list scrolls, and what a file does not have is hidden rather than left out.
+
+import { Look } from "../../kit/look.slint";
+import { Icon } from "../../kit/picture.slint";
+import { Convert, FileLine } from "../state.slint";
+
+export component FileRow inherits Rectangle {
+    in property <FileLine> file;
+    in property <bool> open;
+    // No room for the snippet.
+    in property <bool> brief;
+    callback clicked;
+
+    accessible-role: list-item;
+    accessible-label: root.file.name + ", " + root.file.charset + (root.file.note == "" ? "" : ", " + root.file.note);
+    accessible-item-selectable: true;
+    accessible-item-selected: root.open;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        y: 1px;
+        height: parent.height - 2px;
+        border-radius: 15px;
+        border-width: root.open ? 1px : 0px;
+        border-color: Look.edge;
+        background: root.open ? Look.face : touch.has-hover ? Look.hover : transparent;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 18px;
+        Text {
+            accessible-role: none;
+            min-width: root.brief ? 0px : 240px;
+            max-width: root.brief ? 100000px : 240px;
+            horizontal-stretch: root.brief ? 1 : 0;
+            vertical-alignment: center;
+            overflow: elide;
+            text: root.file.name;
+            font-size: root.brief ? 15px : 14.5px;
+            font-weight: 600;
+            color: Look.ink;
+        }
+        Text {
+            accessible-role: none;
+            horizontal-stretch: root.brief ? 0 : 1;
+            min-width: 0px;
+            max-width: root.brief ? 0px : 100000px;
+            vertical-alignment: center;
+            overflow: elide;
+            text: root.brief ? "" : root.file.snippet;
+            font-size: 14px;
+            color: Look.muted;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            horizontal-stretch: 0;
+            Text {
+                accessible-role: none;
+                visible: root.file.note != "" && !root.brief;
+                max-width: self.visible ? 10000px : 0px;
+                vertical-alignment: center;
+                text: root.file.note;
+                font-size: 13px;
+                font-weight: 600;
+                color: Look.warning;
+            }
+            Text {
+                accessible-role: none;
+                vertical-alignment: center;
+                text: root.file.known ? root.file.charset : "Chọn bảng mã";
+                font-size: 13px;
+                font-weight: 600;
+                color: root.file.known ? Look.muted : Look.warning;
+            }
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    visible: Convert.converted && root.file.known;
+                    size: self.visible ? 17px : 0px;
+                    source: @image-url("../../kit/keys/icons/check.svg");
+                    ink: Look.accent;
+                }
+            }
+        }
+    }
+}

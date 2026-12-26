@@ -81,6 +81,19 @@
   <sub>Lần đầu mở Funput: lời chào, chọn kiểu gõ, rồi gõ thử bằng chính bộ gõ.</sub>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert-hello.png">
+    <img src="../../assets/screenshot/windows-convert-hello-light.png" width="410" alt="Cửa sổ Chuyển mã của Funput trên Windows, lúc mới mở">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshot/windows-convert.png">
+    <img src="../../assets/screenshot/windows-convert-light.png" width="410" alt="Cửa sổ Chuyển mã của Funput trên Windows, đang xem một văn bản">
+  </picture>
+  <br>
+  <sub>Chuyển mã: dán văn bản hay thả tệp vào, xem trước và sau rồi chép hoặc lưu.</sub>
+</p>
+
 ## Tính năng
 
 | | |
@@ -91,7 +104,7 @@
 | 🗂️ **Tự nhớ Anh - Việt** | Bật tiếng Việt ở Word, tắt ở Terminal: Funput tự chuyển khi bạn đổi cửa sổ. Tắt được trong Cài đặt; tắt chỉ là ngừng áp dụng, các app đã ghim vẫn còn đó |
 | 🌏 **Tự tắt tiếng Việt** | Chuyển sang EN khi bạn dùng bàn phím tiếng Nhật, Hàn, Trung… |
 | ✂️ **Gõ tắt** | Bảng viết tắt tự bung, khớp cả hoa lẫn thường; nội dung dài, nhiều dòng; tìm không cần dấu, nhảy theo chữ cái, gõ thử ngay trong trang; nhập được bảng gõ tắt UniKey |
-| 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows: dán văn bản hoặc chuyển cả tệp |
+| 🔄 **Chuyển mã** | Đổi qua lại giữa Unicode dựng sẵn, Unicode tổ hợp, TCVN3 (ABC) và VNI-Windows: dán văn bản hoặc thả cả thư mục; xem trước và sau, chữ nào bị đổi được tô ngay tại chỗ |
 | 🔠 **Đổi kiểu chữ** | CHỮ HOA · chữ thường · bỏ dấu · viết hoa đầu câu · Viết Hoa Đầu Mỗi Từ, cộng dồn được, ngay trong cửa sổ Chuyển mã |
 | 💾 **Xuất / nhập cấu hình** | Mang toàn bộ tuỳ chọn và gõ tắt sang máy khác bằng một tệp |
 | 🚀 **Tự khởi động** | Chạy cùng Windows, tuỳ chọn; bản Store dùng Startup Task của Windows, bản portable dùng registry `HKCU\…\Run` |
@@ -111,10 +124,7 @@ Không cần thêm Input Source như macOS hay Linux, Funput hoạt động ngay
 > **Vì sao là build 17763?** Đó là mốc `window-vibrancy` cần để dựng nền Acrylic cho Control Center.
 > Bản Windows cũ hơn không bị chặn chạy, nhưng không được thử nghiệm và flyout sẽ mất hiệu ứng nền.
 >
-> **Mica là Win11.** Cửa sổ Chuyển mã dùng Mica trên Windows 11, và nền đục trên Windows 10.
-> Cố ý như vậy, không phải lỗi: đường Acrylic thay thế khiến cửa sổ kéo/resize bị giật (xem [`src/ui/common/look/mica.rs`](src/ui/common/look/mica.rs)).
->
-> Cửa sổ Cài đặt và Chào mừng không dùng Mica: chúng vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
+> Các cửa sổ Cài đặt, Chào mừng và Chuyển mã vẽ nền riêng, và tô thanh tiêu đề cùng màu trên Windows 11.
 > Windows 10 không cho tô nên giữ thanh tiêu đề sáng/tối mặc định.
 
 ## Cài đặt
@@ -326,13 +336,13 @@ thứ hai không tự dựng tray: nó báo bản gốc mở Cài đặt rồi t
 ```text
 platforms/windows/
   Cargo.toml · build.rs
-  ui/            Giao diện Slint: kit/ (màu, logo, hình, phím nổi, thanh trượt dùng chung) · shell/ (khung Cài đặt) · pages/ · control_center/
+  ui/            Giao diện Slint: kit/ (màu, logo, hình, phím nổi, thanh trượt dùng chung) · shell/ (khung Cài đặt) · pages/ · onboarding/ · convert/ · control_center/
   icons/         logo.svg (logo vector, cắt sát chữ F) · icon.ico (vẽ từ logo.svg bằng examples/render-icon.rs)
   src/
     main.rs        Định tuyến cờ · chuẩn hoá exe · singleton
     background/    hook/ (input: keyboard · mouse; foreground) · hotkey/ · inject/ · keymap · tray/
     shared/        shell/ · commands/ · update/ · packaged/ (MSIX · startup_task) · canonical_exe
-    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · onboarding/
+    ui/            Cửa sổ Slint · settings/ · control_center/ · quick/ (phím cài đặt nhanh dùng chung) · onboarding/ · convert/ (Chuyển mã: phiên làm việc chạy trên luồng riêng)
   msix/          AppxManifest template · Assets/ (Icons · Tiles, sinh bằng render-assets.ps1 từ assets/logo.png)
   scripts/
     build-release.ps1 · build-release.sh
@@ -345,7 +355,7 @@ platforms/windows/
 |---|---|
 | Rust | `1.99.1` ([`rust-toolchain.toml`](../../rust-toolchain.toml)), Slint 1.17 cần ≥ 1.92 |
 | Slint | `1.17` · winit · renderer **Skia** · style Fluent *(chọn trong [`build.rs`](build.rs))* |
-| Win32 | `windows` 0.62 · `window-vibrancy` 0.8: Mica (Win11) / Acrylic (Win10 1809+) |
+| Win32 | `windows` 0.62 · `window-vibrancy` 0.8: nền mờ của Control Center |
 | Tray | `tray-icon` 0.24 *(không WebView2)* |
 | Cập nhật | `ureq` · `ed25519-dalek` · `self-replace` |
 

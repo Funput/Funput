@@ -1,0 +1,82 @@
+// The document as it is. A pasted text can be corrected; a file is only looked at.
+
+import { Look } from "../../kit/look.slint";
+import { Paper } from "paper.slint";
+import { Convert } from "../state.slint";
+
+export component BeforeSheet inherits Paper {
+    content-h: field.preferred-height;
+    focused: field.has-focus && !Convert.fixed;
+
+    ContextMenuArea {
+        x: 0px;
+        y: 0px;
+        height: max(root.visible-h, field.y + field.height);
+        Menu {
+            MenuItem {
+                title: "Cắt";
+                enabled: !Convert.fixed && field.selected > 0;
+                activated => { field.cut-out(); }
+            }
+            MenuItem {
+                title: "Sao chép";
+                activated => { field.copy(); }
+            }
+            MenuItem {
+                title: "Dán";
+                enabled: !Convert.fixed;
+                activated => { field.paste-in(); }
+            }
+            MenuItem {
+                title: "Chọn tất cả";
+                activated => { field.select-all(); }
+            }
+        }
+        field := TextInput {
+            // In bytes, as the offsets are.
+            property <int> selected: abs(self.cursor-position-byte-offset - self.anchor-position-byte-offset);
+            // `edited` is for what is typed, not for these two.
+            function cut-out() {
+                self.cut();
+                Convert.corrected();
+            }
+            function paste-in() {
+                let from = min(self.cursor-position-byte-offset, self.anchor-position-byte-offset);
+                if !Convert.paste-over(from, from + self.selected) {
+                    self.paste();
+                    Convert.corrected();
+                }
+            }
+            x: root.pad;
+            y: root.pad-top;
+            width: root.text-w;
+            height: max(self.preferred-height, root.visible-h - 2 * root.pad-top);
+            single-line: false;
+            wrap: word-wrap;
+            read-only: Convert.fixed;
+            font-size: root.font-size;
+            color: Look.muted;
+            selection-background-color: Look.found;
+            selection-foreground-color: Look.ink;
+            text-cursor-width: 2px;
+            page-height: root.visible-h;
+            accessible-role: text-input;
+            accessible-label: "Trước";
+            text <=> Convert.text;
+            edited => { Convert.corrected(); }
+            cursor-position-changed(at) => {
+                if self.has-focus {
+                    root.reveal(at.y, at.y + 2 * root.font-size + root.pad-top);
+                }
+            }
+            key-pressed(event) => {
+                if event.modifiers.control && !event.modifiers.alt && !Convert.fixed
+                    && (event.text == "v" || event.text == "\u{16}") {
+                    self.paste-in();
+                    return accept;
+                }
+                reject
+            }
+        }
+    }
+}
