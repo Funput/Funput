@@ -4,7 +4,10 @@ import UIKit
 extension KeyboardSurfaceView {
     func configureView() {
         if #available(iOS 17, *) {
-            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
+            // The text size decides how big the marks on the keys are.
+            registerForTraitChanges(
+                [UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]
+            ) { (view: Self, _) in
                 view.applyPresentation()
             }
         }

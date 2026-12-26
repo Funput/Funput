@@ -1,12 +1,7 @@
 import Foundation
 
-private let telexKeyHints: [Character: (glyph: String, description: String)] = [
-    "s": ("´", "dấu sắc"),
-    "f": ("`", "dấu huyền"),
-    "r": ("̉", "dấu hỏi"),
-    "x": ("˜", "dấu ngã"),
-    "j": ("̣", "dấu nặng"),
-    "z": ("×", "xóa dấu"),
+private let telexKeyMarks: [Character: VietnameseKeyMark] = [
+    "s": .acute, "f": .grave, "r": .hookAbove, "x": .tilde, "j": .dotBelow, "z": .clear,
 ]
 
 func characterKey(
@@ -15,14 +10,14 @@ func characterKey(
     supportsVietnameseAlternates: Bool = false
 ) -> KeySpec {
     let label = String(character)
-    let hint = showsTelexHint ? telexKeyHints[character] : nil
+    let mark = showsTelexHint ? telexKeyMarks[character] : nil
     return KeySpec(
         id: "character-\(character)",
         label: label,
         role: .character,
         shiftedLabel: label.uppercased(),
-        secondaryLabel: hint?.glyph,
-        accessibilityLabel: hint.map { "\(label.uppercased()), \($0.description)" },
+        secondaryLabel: mark?.glyph,
+        accessibilityLabel: mark.map { "\(label.uppercased()), \($0.name)" },
         alternates: supportsVietnameseAlternates
             ? VietnameseKeyAlternates.values(for: character) : []
     )

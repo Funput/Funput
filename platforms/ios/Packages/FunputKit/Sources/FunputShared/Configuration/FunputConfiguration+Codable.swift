@@ -38,6 +38,7 @@ extension FunputConfiguration {
         config.showsNumberRow = try container.decodeIfPresent(Bool.self, forKey: .showsNumberRow) ?? config.showsNumberRow
         config.layoutPreset = try container.decodeIfPresent(KeyboardLayoutPreset.self, forKey: .layoutPreset) ?? config.layoutPreset
         config.keySizing = try container.decodeIfPresent(KeyboardKeySizing.self, forKey: .keySizing) ?? config.keySizing
+        config.keyHintSize = (try? container.decodeIfPresent(KeyHintSize.self, forKey: .keyHintSize)) ?? config.keyHintSize
         config.heightScale = try container.decodeIfPresent(Double.self, forKey: .heightScale) ?? config.heightScale
         config.keyboardAppearance = try container.decodeIfPresent(KeyboardAppearanceOption.self, forKey: .keyboardAppearance) ?? config.keyboardAppearance
         config.personalSuggestionsEnabled = try container.decodeIfPresent(Bool.self, forKey: .personalSuggestionsEnabled) ?? config.personalSuggestionsEnabled
@@ -137,6 +138,10 @@ extension FunputConfiguration {
         // v21 added `customKeySound` and the `.custom` style. Neither existed before, so nothing needs fixing up.
         if config.schemaVersion < 21 {
             config.schemaVersion = 21
+        }
+        // v22 added `keyHintSize`. `.automatic` is for everyone, so nothing needs fixing up.
+        if config.schemaVersion < 22 {
+            config.schemaVersion = 22
         }
         self = config
     }

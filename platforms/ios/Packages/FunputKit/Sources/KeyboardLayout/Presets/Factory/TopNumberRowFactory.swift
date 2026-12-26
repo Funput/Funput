@@ -1,3 +1,8 @@
+/// The marks VNI types with the digits 1 to 9 and 0, in the row's order.
+private let vniRowMarks: [VietnameseKeyMark] = [
+    .acute, .grave, .hookAbove, .tilde, .dotBelow, .circumflex, .horn, .breve, .stroke, .clear,
+]
+
 enum TopNumberRowMode {
     case vniModifiers
     case plainCharacter
@@ -15,11 +20,6 @@ func topNumberRow(for inputMethod: KeyboardInputMethod, pageID: String) -> Keybo
 }
 
 func topNumberRow(_ mode: TopNumberRowMode, pageID: String) -> KeyboardRow {
-    let hints = ["´", "`", "̉", "˜", "̣", "ˆ", "+", "˘", "đ", "×"]
-    let descriptions = [
-        "Dấu sắc", "Dấu huyền", "Dấu hỏi", "Dấu ngã", "Dấu nặng",
-        "Dấu mũ", "Dấu móc", "Dấu trăng", "Chữ đ", "Xóa dấu",
-    ]
     let keys = (0..<10).map { index -> KeySpec in
         let digit = index == 9 ? 0 : index + 1
         let label = String(digit)
@@ -29,8 +29,8 @@ func topNumberRow(_ mode: TopNumberRowMode, pageID: String) -> KeyboardRow {
                 id: "vni-\(pageID)-\(digit)",
                 label: label,
                 role: .vniModifier,
-                secondaryLabel: hints[index],
-                accessibilityLabel: descriptions[index]
+                secondaryLabel: vniRowMarks[index].glyph,
+                accessibilityLabel: vniRowMarks[index].name.capitalizedFirstLetter
             )
         case .plainCharacter:
             return KeySpec(id: "digit-\(pageID)-\(digit)", label: label, role: .character)
@@ -39,4 +39,8 @@ func topNumberRow(_ mode: TopNumberRowMode, pageID: String) -> KeyboardRow {
         }
     }
     return KeyboardRow(keys: keys, isNumberRow: true)
+}
+
+private extension String {
+    var capitalizedFirstLetter: String { prefix(1).uppercased() + dropFirst() }
 }

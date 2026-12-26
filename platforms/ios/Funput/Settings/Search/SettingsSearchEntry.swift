@@ -19,6 +19,7 @@ struct SettingsSearchEntry: Identifiable {
         (.language, ["tieng anh", "english", "language"], .typing),
         (.layoutPreset, ["layout", "preset", "qwerty"], .layout),
         (.keySizing, ["size", "co phim"], .layout),
+        (.keyHintSize, ["hint", "dau", "chu to", "lon"], .layout),
         (.clipboardExpiry, ["het han", "expiry", "clipboard"], .clipboard),
     ]
 

@@ -33,6 +33,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
     public var showsNumberRow: Bool
     public var layoutPreset: KeyboardLayoutPreset
     public var keySizing: KeyboardKeySizing
+    public var keyHintSize: KeyHintSize
     /// Overrides the light/dark appearance the host app would otherwise impose.
     public var keyboardAppearance: KeyboardAppearanceOption
     public var heightScale: Double
@@ -57,7 +58,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         case isHapticFeedbackEnabled, isKeySoundEnabled, showsKeyPreviews
         case hapticFeedbackStrength, keySoundStyle, keySoundVolume, keySoundVolumeSource, customKeySound
         case smartGesturesEnabled, returnsToLettersAfterPunctuation
-        case showsNumberRow, layoutPreset, keySizing, heightScale, keyboardAppearance
+        case showsNumberRow, layoutPreset, keySizing, keyHintSize, heightScale, keyboardAppearance
         case personalSuggestionsEnabled, personalSuggestionResetToken, languageToggleEnabled
         case typoCorrection
         case clipboardEnabled, clipboardExpiry, schemaVersion
@@ -85,6 +86,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         showsNumberRow: Bool = false,
         layoutPreset: KeyboardLayoutPreset = .funput,
         keySizing: KeyboardKeySizing = .funput,
+        keyHintSize: KeyHintSize = .automatic,
         keyboardAppearance: KeyboardAppearanceOption = .system,
         heightScale: Double = 1,
         languageToggleEnabled: Bool = true,
@@ -118,6 +120,7 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
         self.showsNumberRow = showsNumberRow
         self.layoutPreset = layoutPreset
         self.keySizing = keySizing
+        self.keyHintSize = keyHintSize
         self.keyboardAppearance = keyboardAppearance
         self.heightScale = heightScale
         self.languageToggleEnabled = languageToggleEnabled
@@ -142,5 +145,5 @@ public struct FunputConfiguration: Codable, Hashable, Sendable {
     public static let defaultThemeID = "app.funput.theme.glass"
 
     /// Schema version emitted by this build. Bump when the stored shape changes.
-    public static let currentSchemaVersion = 21
+    public static let currentSchemaVersion = 22
 }

@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import FunputShared
+import KeyboardRenderer
 import ThemeSchema
 import UIKit
 
@@ -9,7 +10,7 @@ import UIKit
 /// digest no longer matches is stale and is captured again the next time it shows.
 struct ThemeSnapshotKey: Hashable {
     /// Bump when the keyboard renderer draws differently, so every capture is redone.
-    static let rendererRevision = 1
+    static let rendererRevision = 2
 
     let themeID: String
     let mode: AppearancePreviewMode
@@ -38,6 +39,7 @@ struct ThemeSnapshotKey: Hashable {
             "\(configuration.showsNumberRow)",
             "\(configuration.layoutPreset)",
             "\(configuration.keySizing)",
+            "\(configuration.keyHintSize.drawsLargeMarks(at: UITraitCollection.current.preferredContentSizeCategory))",
             "\(configuration.showsToolbar)",
             "\(configuration.languageToggleEnabled)",
         ].joined(separator: "|")

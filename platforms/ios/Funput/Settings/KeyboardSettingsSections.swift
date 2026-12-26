@@ -1,6 +1,7 @@
 import FunputShared
 import KeyboardLayout
 import SwiftUI
+import UIKit
 
 /// "Gõ tiếng Việt": what the keyboard produces — method, tone placement, language.
 struct TypingSettingsSection: View {
@@ -39,6 +40,11 @@ struct LayoutSettingsSection: View {
             SettingsRowDivider()
             SettingsSelectionRow(option: .keySizing, value: model.keySizingLabel) { select(.keySizing) }
             SettingsRowDivider()
+            // The iPad prints its hints as the stock keyboard does, at one size.
+            if UIDevice.current.userInterfaceIdiom == .phone {
+                SettingsSelectionRow(option: .keyHintSize, value: model.keyHintSizeLabel) { select(.keyHintSize) }
+                SettingsRowDivider()
+            }
             ToolbarSettingsRow(model: model)
             // VNI types tones with digits, so the row is always on there: nothing to choose.
             if !model.isNumberRowLocked {
