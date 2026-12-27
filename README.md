@@ -65,7 +65,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/license-dark.svg"><img src="assets/readme/v5/license-light.svg" width="154" alt="© Funput — MIT License"></picture></a><picture><img src="assets/readme/v5/gap.svg" width="8%" height="1" alt=""></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/support-vi-dark.svg"><img src="assets/readme/v5/support-vi-light.svg" width="140" alt="Ủng hộ Funput"></picture>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/license-dark.svg"><img src="assets/readme/v5/license-light.svg" width="154" alt="© Funput — MIT License"></picture></a><picture><img src="assets/readme/v5/gap.svg" width="8%" height="1" alt=""></picture><a href="https://funput.app/sponsor/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/support-vi-dark.svg"><img src="assets/readme/v5/support-vi-light.svg" width="140" alt="Ủng hộ Funput"></picture></a>
   <a href="https://github.com/sponsors/Funput"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/sponsor-dark.svg"><img src="assets/readme/v5/sponsor-light.svg" width="166" alt="GitHub Sponsors"></picture></a>
   <a href="assets/donate/qr.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/transfer-vi-dark.svg"><img src="assets/readme/v5/transfer-vi-light.svg" width="142" alt="Chuyển khoản (QR)"></picture></a>
 </p>
