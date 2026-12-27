@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="184" viewBox="0 0 360 184" font-family="Arial, sans-serif">
+<title>Mix Vietnamese and English. Restore English words when typing in Telex.</title>
+<defs><linearGradient id="wash" x2="1" y2=".5"><stop stop-color="white" stop-opacity="0.54"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs>
+<rect x="0" y="0" width="360" height="184" rx="21" fill="#cfeaff" stroke="none"/>
+<rect x="0" y="0" width="360" height="184" rx="21" fill="url(#wash)" stroke="none"/>
+<text x="20" y="35" font-size="20" font-weight="700" fill="#24251f" text-anchor="start">Mix Vietnamese and English</text>
+<text x="20" y="60" font-size="14" font-weight="400" fill="#535849" text-anchor="start">Restore English words when typing in Telex.</text>
+<rect x="32" y="84" width="200" height="36" rx="16" fill="#fff" stroke="none"/>
+<text x="47" y="107" font-size="14" font-weight="400" fill="#24251f" text-anchor="start">Which format do you need?</text>
+<rect x="128" y="128" width="203" height="36" rx="16" fill="#2265d3" stroke="none"/>
+<text x="144" y="151" font-size="14" font-weight="400" fill="white" text-anchor="start">Send me a text file, please.</text>
+</svg>
