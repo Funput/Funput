@@ -1,212 +1,132 @@
-<p align="right">
-  <strong>Tiếng Việt</strong> | <a href="README.en.md">English</a>
-</p>
-
-<p align="center">
-  <img src="assets/horizontal-lockup/gradient.png" width="480" alt="Funput">
-</p>
-
-<h3 align="center">Bộ gõ tiếng Việt mã nguồn mở cho mọi thiết bị</h3>
-
-<p align="center">
-  <a href="https://github.com/Funput/Funput/releases/latest"><img src="https://img.shields.io/github/v/release/Funput/Funput?label=phi%C3%AAn%20b%E1%BA%A3n&color=22C55E" alt="Phiên bản mới nhất"></a>
-  <a href="https://github.com/Funput/Funput/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Funput/Funput/ci.yml?branch=main&label=CI" alt="Trạng thái CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Funput/Funput?color=2563EB" alt="Giấy phép MIT"></a>
-  <a href="https://github.com/Funput/Funput/stargazers"><img src="https://img.shields.io/github/stars/Funput/Funput?color=F59E0B" alt="Số sao trên GitHub"></a>
-</p>
-
-<p align="center">
-  <a href="https://funput.app"><strong>Trang chủ</strong></a> &nbsp;|&nbsp;
-  <a href="https://docs.funput.app/docs/install/"><strong>Hướng dẫn cài đặt</strong></a> &nbsp;|&nbsp;
-  <a href="https://github.com/Funput/Funput/issues"><strong>Báo lỗi</strong></a>
-</p>
+<p align="right"><a href="README.en.md">English ↗</a></p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/typing-demo-dark.svg">
-    <img src="assets/readme/typing-demo-light.svg" width="760" alt="Minh hoạ gõ Tiếng Việt bằng Telex và Xin chào bằng VNI">
-  </picture>
-</p>
-
-<br>
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="top" width="20%">
-        <a href="https://apps.apple.com/vn/app/id6788829996">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/ios-dark.svg">
-            <img src="https://funput.app/ios.svg" alt="iOS" width="40" height="40">
-          </picture>
-          <br><strong>iOS</strong><br>
-          <sub>App Store</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://play.google.com/store/apps/details?id=app.funput.funput">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/android-dark.svg">
-            <img src="https://funput.app/android.svg" alt="Android" width="40" height="40">
-          </picture>
-          <br><strong>Android</strong><br>
-          <sub>Google Play</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://github.com/Funput/Funput/releases/latest">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/apple-dark.svg">
-            <img src="https://funput.app/apple.svg" alt="macOS" width="40" height="40">
-          </picture>
-          <br><strong>macOS</strong><br>
-          <sub>Tải từ GitHub</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/windows-dark.svg">
-            <img src="https://funput.app/windows.svg" alt="Windows" width="40" height="40">
-          </picture>
-          <br><strong>Windows</strong><br>
-          <sub>Microsoft Store</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://docs.funput.app/docs/install/linux">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/linux-dark.svg">
-            <img src="https://funput.app/linux.svg" alt="Linux" width="40" height="40">
-          </picture>
-          <br><strong>Linux</strong><br>
-          <sub>Fcitx5 và IBus</sub>
-        </a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<p align="center">
-  <sub>Windows còn có bản chạy ngay không cần cài, tải ở trang <a href="https://github.com/Funput/Funput/releases/latest">Releases</a>.</sub>
-</p>
-
-## Giao diện
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="50%">
-        <a href="assets/screenshot/ios.png">
-          <img src="assets/screenshot/ios.png" alt="Bàn phím Funput trên iOS" height="380">
-        </a>
-        <br><sub><strong>iOS</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="50%">
-        <a href="assets/screenshot/android.png">
-          <img src="assets/screenshot/android.png" alt="Bàn phím Funput trên Android" height="380">
-        </a>
-        <br><sub><strong>Android</strong></sub>
-      </td>
-    </tr>
-  </table>
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/macOS.png">
-          <img src="assets/screenshot/macOS.png" alt="Funput trên macOS" height="200">
-        </a>
-        <br><sub><strong>macOS</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/windows/windows.png">
-          <img src="assets/screenshot/windows/windows.png" alt="Funput trên Windows" height="200">
-        </a>
-        <br><sub><strong>Windows</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/linux.png">
-          <img src="assets/screenshot/linux.png" alt="Funput trên Linux" height="200">
-        </a>
-        <br><sub><strong>Linux</strong></sub>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<br>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/pillars-vi-dark.svg">
-    <img src="assets/readme/pillars-vi-light.svg" width="820" alt="Miễn phí. Riêng tư. Năm nền tảng.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/hero-vi-dark.svg">
+    <img src="assets/readme/v5/hero-vi-light.svg" width="100%" alt="Funput — Gõ là Fun. Input là chuẩn. Bộ gõ tiếng Việt mã nguồn mở cho mọi thiết bị.">
   </picture>
 </p>
 
 <p align="center">
-  Còn nhiều điều nhỏ đang chờ bạn khám phá trong phần Cài đặt.
+  <a href="https://funput.app/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/home-vi-dark.svg">
+    <img src="assets/readme/v5/home-vi-light.svg" width="164" alt="Trang chủ">
+  </picture></a>
+  <a href="https://docs.funput.app/docs/install/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/install-vi-dark.svg">
+    <img src="assets/readme/v5/install-vi-light.svg" width="164" alt="Cài đặt">
+  </picture></a>
+  <a href="https://docs.funput.app/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/docs-vi-dark.svg">
+    <img src="assets/readme/v5/docs-vi-light.svg" width="164" alt="Tài liệu">
+  </picture></a>
+  <a href="https://github.com/Funput/Funput/issues"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/issues-vi-dark.svg">
+    <img src="assets/readme/v5/issues-vi-light.svg" width="164" alt="Báo lỗi">
+  </picture></a>
 </p>
 
-<details>
-<summary><strong>Cam kết quyền riêng tư</strong></summary>
-<br>
+<p align="center">
+  <a href="https://apps.apple.com/vn/app/id6788829996"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/ios-dark.svg">
+    <img src="assets/readme/v5/ios-light.svg" width="136" alt="iOS — App Store">
+  </picture></a>
+  <a href="https://play.google.com/store/apps/details?id=app.funput.funput"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/android-dark.svg">
+    <img src="assets/readme/v5/android-light.svg" width="136" alt="Android — Google Play">
+  </picture></a>
+  <a href="https://github.com/Funput/Funput/releases/latest"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/macos-dark.svg">
+    <img src="assets/readme/v5/macos-light.svg" width="136" alt="macOS — GitHub Releases">
+  </picture></a>
+  <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/windows-dark.svg">
+    <img src="assets/readme/v5/windows-light.svg" width="136" alt="Windows — Microsoft Store">
+  </picture></a>
+  <a href="https://docs.funput.app/docs/install/linux/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/linux-dark.svg">
+    <img src="assets/readme/v5/linux-light.svg" width="136" alt="Linux — Fcitx5 + IBus">
+  </picture></a>
+</p>
 
-Bộ gõ nhìn thấy mọi thứ bạn gõ, nên Funput giữ những cam kết sau và bạn có thể tự kiểm chứng trong mã nguồn:
+## Funput giúp bạn gõ thế nào?
 
-- **Không thu thập dữ liệu.** Không có SDK thống kê, quảng cáo hay báo lỗi tự động. Không cần tài khoản.
-- **Chữ bạn gõ ở lại trên máy.** Gợi ý từ, từ điển cá nhân và những gì bàn phím học được đều lưu cục bộ.
-- **Bàn phím Android không có quyền truy cập mạng.** Quyền Internet bị gỡ khỏi tiến trình bàn phím ngay lúc build. Chỉ app cài đặt dùng mạng để tải tin tức.
-- **Không tự đọc clipboard.** Trên iOS, bàn phím chỉ dán khi bạn bấm nút Dán của hệ thống.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/mixed-vi-dark.svg">
+    <img src="assets/readme/v5/mixed-vi-light.svg" width="348" alt="Gõ xen tiếng Việt và tiếng Anh. Tự khôi phục từ tiếng Anh khi gõ Telex.">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/shortcut-vi-dark.svg">
+    <img src="assets/readme/v5/shortcut-vi-light.svg" width="348" alt="Gõ tắt. Đặt “vn” để gõ nhanh “Việt Nam”.">
+  </picture>
+</p>
 
-</details>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/fix-vi-dark.svg">
+    <img src="assets/readme/v5/fix-vi-light.svg" width="348" alt="Sửa lỗi chạm nhầm. Trên điện thoại, “tpoi” có thể thành “tôi”.">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/local-vi-dark.svg">
+    <img src="assets/readme/v5/local-vi-light.svg" width="348" alt="Xử lý ngay trên thiết bị. Nội dung bạn gõ ở lại trên máy.">
+  </picture>
+</p>
+
+## Giao diện trên 5 nền tảng
+
+<p align="center">
+  <a href="assets/screenshot/ios.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-ios-dark.png">
+    <img src="assets/readme/v5/preview-ios-light.png" width="136" alt="Funput trên iOS">
+  </picture></a>
+  <a href="assets/screenshot/android.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-android-dark.png">
+    <img src="assets/readme/v5/preview-android-light.png" width="136" alt="Funput trên Android">
+  </picture></a>
+  <a href="assets/screenshot/macOS.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-macos-dark.png">
+    <img src="assets/readme/v5/preview-macos-light.png" width="136" alt="Funput trên macOS">
+  </picture></a>
+  <a href="assets/screenshot/windows/windows.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-windows-dark.png">
+    <img src="assets/readme/v5/preview-windows-light.png" width="136" alt="Funput trên Windows">
+  </picture></a>
+  <a href="assets/screenshot/linux.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-linux-dark.png">
+    <img src="assets/readme/v5/preview-linux-light.png" width="136" alt="Funput trên Linux">
+  </picture></a>
+</p>
 
 ## Dành cho nhà phát triển
 
-Năm nền tảng dùng chung một lõi Rust. iOS, macOS và Linux gọi qua [`funput-ffi`](crates/funput-ffi) (C ABI), Android qua [`funput-jni`](crates/funput-jni), còn Windows link thẳng [`funput-engine`](crates/funput-engine).
-
-<details>
-<summary><strong>Xem sơ đồ kiến trúc</strong></summary>
-<br>
 <p align="center">
-  <a href="assets/design/architecture.png">
-    <img src="assets/design/architecture.png" width="900" alt="Kiến trúc Funput: iOS, macOS, Linux qua funput-ffi; Android qua funput-jni; Windows link trực tiếp; tất cả hội về funput-engine và funput-core">
-  </a>
-</p>
-</details>
-
-Chạy test cho phần lõi:
-
-```bash
-cargo test --workspace
-```
-
-Hướng dẫn build cho từng nền tảng nằm trong README riêng:
-[iOS](platforms/ios/README.md), [Android](platforms/android/README.md), [macOS](platforms/macos/README.md), [Windows](platforms/windows/README.md), [Linux](platforms/linux/README.md).
-Thiết kế của từng tính năng được ghi ở [`docs/features`](docs/features).
-
-Funput đang được phát triển tích cực và có bản mới thường xuyên. Mọi báo lỗi, thảo luận và pull request đều được chào đón.
-
-## Ủng hộ
-
-Funput miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể ủng hộ dự án qua GitHub Sponsors, chuyển khoản, hoặc đơn giản là tặng repo một ngôi sao.
-
-<p align="center">
-  <a href="https://github.com/sponsors/Funput"><img src="https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Ủng hộ Funput trên GitHub Sponsors"></a>
-  <a href="https://github.com/Funput/Funput"><img src="https://img.shields.io/github/stars/Funput/Funput?style=for-the-badge&logo=github&logoColor=white&color=F59E0B" alt="Star Funput trên GitHub"></a>
+  <a href="assets/design/architecture.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/architecture-vi-dark.svg">
+    <img src="assets/readme/v5/architecture-vi-light.svg" width="230" alt="Kiến trúc">
+  </picture></a>
+  <a href="platforms"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/source-vi-dark.svg">
+    <img src="assets/readme/v5/source-vi-light.svg" width="230" alt="Mã nguồn từng nền tảng">
+  </picture></a>
+  <a href="docs/features"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/technical-vi-dark.svg">
+    <img src="assets/readme/v5/technical-vi-light.svg" width="230" alt="Tài liệu kỹ thuật">
+  </picture></a>
 </p>
 
-<details>
-<summary><strong>Chuyển khoản qua mã QR</strong></summary>
-<br>
 <p align="center">
-  <img src="assets/donate/qr.png" width="280" alt="Mã QR ủng hộ Funput">
+  <strong>♥ Ủng hộ Funput</strong><br><br>
+  <a href="https://github.com/sponsors/Funput"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/sponsor-dark.svg">
+    <img src="assets/readme/v5/sponsor-light.svg" width="170" alt="GitHub Sponsors">
+  </picture></a>
+  <a href="assets/donate/qr.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/transfer-vi-dark.svg">
+    <img src="assets/readme/v5/transfer-vi-light.svg" width="146" alt="Chuyển khoản (QR)">
+  </picture></a>
 </p>
-</details>
-
-## Giấy phép
-
-Phát hành theo giấy phép [MIT](LICENSE). © Funput.
 
 <p align="center">
-  <sub>Made with ❤️ by Funput</sub>
+  <sub>© Funput &nbsp; <a href="LICENSE">MIT License</a></sub>
 </p>

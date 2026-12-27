@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="62" viewBox="0 0 146 62" font-family="Arial, sans-serif">
+<title>Windows — Microsoft Store</title>
+<rect x="1" y="1" width="144" height="60" rx="14" fill="#15151d" stroke="#454552"/>
+<svg x="10" y="19" width="24" height="24" viewBox="0 0 88 88" fill="#f5f4f8"><path d="m0 12.402 35.687-4.86.016 34.423-35.67.203zm35.67 33.529.028 34.453L.028 75.48.026 45.7zm4.326-39.025L87.314 0v41.527l-47.318.376zm47.329 39.349-.011 41.34-47.318-6.678-.066-34.739z"/></svg>
+<text x="42" y="27" font-size="16" font-weight="600" fill="#f5f4f8" text-anchor="start">Windows</text>
+<text x="42" y="45" font-size="12" font-weight="400" fill="#ceccd9" text-anchor="start">Microsoft Store</text>
+</svg>

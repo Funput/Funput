@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="184" viewBox="0 0 360 184" font-family="Arial, sans-serif">
+<title>Gõ tắt. Đặt “vn” để gõ nhanh “Việt Nam”.</title>
+<defs><linearGradient id="wash" x2="1" y2=".5"><stop stop-color="white" stop-opacity="0.54"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs>
+<rect x="0" y="0" width="360" height="184" rx="21" fill="#ffdfc8" stroke="none"/>
+<rect x="0" y="0" width="360" height="184" rx="21" fill="url(#wash)" stroke="none"/>
+<text x="20" y="35" font-size="20" font-weight="700" fill="#24251f" text-anchor="start">Gõ tắt</text>
+<text x="20" y="60" font-size="14" font-weight="400" fill="#535849" text-anchor="start">Đặt “vn” để gõ nhanh “Việt Nam”.</text>
+<text x="180" y="110" font-size="25" font-weight="700" fill="#b54515" text-anchor="middle">Việt Nam</text>
+<rect x="103" y="129" width="38" height="35" rx="9" fill="#00000020" stroke="none"/>
+<rect x="103" y="126" width="38" height="35" rx="9" fill="#fff" stroke="none"/>
+<text x="122.0" y="149" font-size="18" font-weight="600" fill="#24251f" text-anchor="middle">v</text>
+<rect x="148" y="129" width="38" height="35" rx="9" fill="#00000020" stroke="none"/>
+<rect x="148" y="126" width="38" height="35" rx="9" fill="#fff" stroke="none"/>
+<text x="167.0" y="149" font-size="18" font-weight="600" fill="#24251f" text-anchor="middle">n</text>
+<rect x="193" y="129" width="62" height="35" rx="9" fill="#00000020" stroke="none"/>
+<rect x="193" y="126" width="62" height="35" rx="9" fill="#fff" stroke="none"/>
+<path d="M211 142v5h26v-5" stroke="#24251f" stroke-width="2" fill="none"/>
+</svg>

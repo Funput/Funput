@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="62" viewBox="0 0 240 62" font-family="Arial, sans-serif">
+<title>Technical docs</title>
+<rect x="1" y="1" width="238" height="60" rx="14" fill="#15151d" stroke="#454552"/>
+<rect x="10" y="14" width="34" height="34" rx="10" fill="#39251e" stroke="none"/>
+<g transform="translate(17 21) scale(0.8333)" stroke="#ffaf82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6M9 16h4"/></g>
+<text x="51" y="36" font-size="13.5" font-weight="600" fill="#f5f4f8" text-anchor="start">Technical docs</text>
+<g transform="translate(215 23) scale(0.6250)" stroke="#ceccd9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></g>
+</svg>

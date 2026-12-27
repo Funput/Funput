@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="52" viewBox="0 0 176 52" font-family="Arial, sans-serif">
+<title>Trang chủ</title>
+<rect x="1" y="4" width="174" height="47" rx="13" fill="#454552" stroke="none"/>
+<rect x="1" y="1" width="174" height="47" rx="13" fill="#262633" stroke="#454552"/>
+<g transform="translate(14 15) scale(0.7917)" stroke="#f5f4f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></g>
+<text x="42" y="30" font-size="15" font-weight="600" fill="#f5f4f8" text-anchor="start">Trang chủ</text>
+<g transform="translate(148 17) scale(0.6250)" stroke="#ceccd9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></g>
+</svg>

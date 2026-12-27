@@ -1,212 +1,132 @@
-<p align="right">
-  <a href="README.md">Tiếng Việt</a> | <strong>English</strong>
-</p>
-
-<p align="center">
-  <img src="assets/horizontal-lockup/gradient.png" width="480" alt="Funput">
-</p>
-
-<h3 align="center">An open-source Vietnamese keyboard for every device</h3>
-
-<p align="center">
-  <a href="https://github.com/Funput/Funput/releases/latest"><img src="https://img.shields.io/github/v/release/Funput/Funput?label=release&color=22C55E" alt="Latest release"></a>
-  <a href="https://github.com/Funput/Funput/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Funput/Funput/ci.yml?branch=main&label=CI" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Funput/Funput?color=2563EB" alt="MIT license"></a>
-  <a href="https://github.com/Funput/Funput/stargazers"><img src="https://img.shields.io/github/stars/Funput/Funput?color=F59E0B" alt="GitHub stars"></a>
-</p>
-
-<p align="center">
-  <a href="https://funput.app"><strong>Website</strong></a> &nbsp;|&nbsp;
-  <a href="https://docs.funput.app/docs/install/"><strong>Installation guide</strong></a> &nbsp;|&nbsp;
-  <a href="https://github.com/Funput/Funput/issues"><strong>Report an issue</strong></a>
-</p>
+<p align="right"><a href="README.md">Tiếng Việt ↗</a></p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/typing-demo-dark.svg">
-    <img src="assets/readme/typing-demo-light.svg" width="760" alt="Typing Tiếng Việt in Telex and Xin chào in VNI">
-  </picture>
-</p>
-
-<br>
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="top" width="20%">
-        <a href="https://apps.apple.com/vn/app/id6788829996">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/ios-dark.svg">
-            <img src="https://funput.app/ios.svg" alt="iOS" width="40" height="40">
-          </picture>
-          <br><strong>iOS</strong><br>
-          <sub>App Store</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://play.google.com/store/apps/details?id=app.funput.funput">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/android-dark.svg">
-            <img src="https://funput.app/android.svg" alt="Android" width="40" height="40">
-          </picture>
-          <br><strong>Android</strong><br>
-          <sub>Google Play</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://github.com/Funput/Funput/releases/latest">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/apple-dark.svg">
-            <img src="https://funput.app/apple.svg" alt="macOS" width="40" height="40">
-          </picture>
-          <br><strong>macOS</strong><br>
-          <sub>GitHub download</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/windows-dark.svg">
-            <img src="https://funput.app/windows.svg" alt="Windows" width="40" height="40">
-          </picture>
-          <br><strong>Windows</strong><br>
-          <sub>Microsoft Store</sub>
-        </a>
-      </td>
-      <td align="center" valign="top" width="20%">
-        <a href="https://docs.funput.app/docs/install/linux">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://funput.app/linux-dark.svg">
-            <img src="https://funput.app/linux.svg" alt="Linux" width="40" height="40">
-          </picture>
-          <br><strong>Linux</strong><br>
-          <sub>Fcitx5 and IBus</sub>
-        </a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<p align="center">
-  <sub>Windows also has a no-install version on the <a href="https://github.com/Funput/Funput/releases/latest">Releases</a> page.</sub>
-</p>
-
-## Screenshots
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="50%">
-        <a href="assets/screenshot/ios.png">
-          <img src="assets/screenshot/ios.png" alt="Funput keyboard on iOS" height="380">
-        </a>
-        <br><sub><strong>iOS</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="50%">
-        <a href="assets/screenshot/android.png">
-          <img src="assets/screenshot/android.png" alt="Funput keyboard on Android" height="380">
-        </a>
-        <br><sub><strong>Android</strong></sub>
-      </td>
-    </tr>
-  </table>
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/macOS.png">
-          <img src="assets/screenshot/macOS.png" alt="Funput on macOS" height="200">
-        </a>
-        <br><sub><strong>macOS</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/windows/windows.png">
-          <img src="assets/screenshot/windows/windows.png" alt="Funput on Windows" height="200">
-        </a>
-        <br><sub><strong>Windows</strong></sub>
-      </td>
-      <td align="center" valign="middle" width="33%">
-        <a href="assets/screenshot/linux.png">
-          <img src="assets/screenshot/linux.png" alt="Funput on Linux" height="200">
-        </a>
-        <br><sub><strong>Linux</strong></sub>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<br>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/pillars-en-dark.svg">
-    <img src="assets/readme/pillars-en-light.svg" width="820" alt="Free. Private. Five platforms.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/hero-en-dark.svg">
+    <img src="assets/readme/v5/hero-en-light.svg" width="100%" alt="Funput — Typing is Fun. Input is precise. An open-source Vietnamese keyboard for every device.">
   </picture>
 </p>
 
 <p align="center">
-  Plenty of small touches are waiting for you in Settings.
+  <a href="https://funput.app/en/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/home-en-dark.svg">
+    <img src="assets/readme/v5/home-en-light.svg" width="164" alt="Website">
+  </picture></a>
+  <a href="https://docs.funput.app/en/docs/install/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/install-en-dark.svg">
+    <img src="assets/readme/v5/install-en-light.svg" width="164" alt="Install">
+  </picture></a>
+  <a href="https://docs.funput.app/en/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/docs-en-dark.svg">
+    <img src="assets/readme/v5/docs-en-light.svg" width="164" alt="Docs">
+  </picture></a>
+  <a href="https://github.com/Funput/Funput/issues"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/issues-en-dark.svg">
+    <img src="assets/readme/v5/issues-en-light.svg" width="164" alt="Report issue">
+  </picture></a>
 </p>
 
-<details>
-<summary><strong>Our privacy promises</strong></summary>
-<br>
+<p align="center">
+  <a href="https://apps.apple.com/app/id6788829996"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/ios-dark.svg">
+    <img src="assets/readme/v5/ios-light.svg" width="136" alt="iOS — App Store">
+  </picture></a>
+  <a href="https://play.google.com/store/apps/details?id=app.funput.funput"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/android-dark.svg">
+    <img src="assets/readme/v5/android-light.svg" width="136" alt="Android — Google Play">
+  </picture></a>
+  <a href="https://github.com/Funput/Funput/releases/latest"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/macos-dark.svg">
+    <img src="assets/readme/v5/macos-light.svg" width="136" alt="macOS — GitHub Releases">
+  </picture></a>
+  <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/windows-dark.svg">
+    <img src="assets/readme/v5/windows-light.svg" width="136" alt="Windows — Microsoft Store">
+  </picture></a>
+  <a href="https://docs.funput.app/en/docs/install/linux/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/linux-dark.svg">
+    <img src="assets/readme/v5/linux-light.svg" width="136" alt="Linux — Fcitx5 + IBus">
+  </picture></a>
+</p>
 
-An input method sees everything you type, so Funput keeps these promises, and you can check each one in the source:
+## How Funput helps you type
 
-- **No data collection.** No analytics, ads or automatic crash reporting SDKs. No account needed.
-- **What you type stays on your device.** Suggestions, the personal dictionary and everything the keyboard learns are stored locally.
-- **The Android keyboard has no network access.** The Internet permission is stripped from the keyboard process at build time. Only the settings app goes online, to fetch news.
-- **No automatic clipboard reads.** On iOS the keyboard pastes only when you tap the system Paste button.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/mixed-en-dark.svg">
+    <img src="assets/readme/v5/mixed-en-light.svg" width="348" alt="Mix Vietnamese and English. Restore English words when typing in Telex.">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/shortcut-en-dark.svg">
+    <img src="assets/readme/v5/shortcut-en-light.svg" width="348" alt="Text shortcuts. Set “vn” to expand to “Việt Nam”.">
+  </picture>
+</p>
 
-</details>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/fix-en-dark.svg">
+    <img src="assets/readme/v5/fix-en-light.svg" width="348" alt="Correct mistyped letters. On mobile, “tpoi” can become “tôi”.">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/local-en-dark.svg">
+    <img src="assets/readme/v5/local-en-light.svg" width="348" alt="On-device processing. What you type stays on your device.">
+  </picture>
+</p>
+
+## Funput on five platforms
+
+<p align="center">
+  <a href="assets/screenshot/ios.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-ios-dark.png">
+    <img src="assets/readme/v5/preview-ios-light.png" width="136" alt="Funput on iOS">
+  </picture></a>
+  <a href="assets/screenshot/android.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-android-dark.png">
+    <img src="assets/readme/v5/preview-android-light.png" width="136" alt="Funput on Android">
+  </picture></a>
+  <a href="assets/screenshot/macOS.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-macos-dark.png">
+    <img src="assets/readme/v5/preview-macos-light.png" width="136" alt="Funput on macOS">
+  </picture></a>
+  <a href="assets/screenshot/windows/windows.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-windows-dark.png">
+    <img src="assets/readme/v5/preview-windows-light.png" width="136" alt="Funput on Windows">
+  </picture></a>
+  <a href="assets/screenshot/linux.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-linux-dark.png">
+    <img src="assets/readme/v5/preview-linux-light.png" width="136" alt="Funput on Linux">
+  </picture></a>
+</p>
 
 ## For developers
 
-All five platforms share one Rust core. iOS, macOS and Linux call it through [`funput-ffi`](crates/funput-ffi) (C ABI), Android through [`funput-jni`](crates/funput-jni), and Windows links [`funput-engine`](crates/funput-engine) directly.
-
-<details>
-<summary><strong>Show the architecture diagram</strong></summary>
-<br>
 <p align="center">
-  <a href="assets/design/architecture.png">
-    <img src="assets/design/architecture.png" width="900" alt="Funput architecture: iOS, macOS and Linux through funput-ffi; Android through funput-jni; Windows links directly; all converge on funput-engine and funput-core">
-  </a>
-</p>
-</details>
-
-Run the core test suite:
-
-```bash
-cargo test --workspace
-```
-
-Each platform has its own build guide:
-[iOS](platforms/ios/README.md), [Android](platforms/android/README.md), [macOS](platforms/macos/README.md), [Windows](platforms/windows/README.md), [Linux](platforms/linux/README.md).
-Feature designs live in [`docs/features`](docs/features).
-
-Funput is under active development and ships often. Bug reports, discussions and pull requests are all welcome.
-
-## Support the project
-
-Funput is free for everyone. If you find it useful, you can support it through GitHub Sponsors, a bank transfer, or simply by starring the repo.
-
-<p align="center">
-  <a href="https://github.com/sponsors/Funput"><img src="https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Funput on GitHub"></a>
-  <a href="https://github.com/Funput/Funput"><img src="https://img.shields.io/github/stars/Funput/Funput?style=for-the-badge&logo=github&logoColor=white&color=F59E0B" alt="Star Funput on GitHub"></a>
+  <a href="assets/design/architecture.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/architecture-en-dark.svg">
+    <img src="assets/readme/v5/architecture-en-light.svg" width="230" alt="Architecture">
+  </picture></a>
+  <a href="platforms"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/source-en-dark.svg">
+    <img src="assets/readme/v5/source-en-light.svg" width="230" alt="Platform source code">
+  </picture></a>
+  <a href="docs/features"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/technical-en-dark.svg">
+    <img src="assets/readme/v5/technical-en-light.svg" width="230" alt="Technical docs">
+  </picture></a>
 </p>
 
-<details>
-<summary><strong>Bank transfer by QR code</strong></summary>
-<br>
 <p align="center">
-  <img src="assets/donate/qr.png" width="280" alt="Funput donation QR code">
+  <strong>♥ Support Funput</strong><br><br>
+  <a href="https://github.com/sponsors/Funput"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/sponsor-dark.svg">
+    <img src="assets/readme/v5/sponsor-light.svg" width="170" alt="GitHub Sponsors">
+  </picture></a>
+  <a href="assets/donate/qr.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/transfer-en-dark.svg">
+    <img src="assets/readme/v5/transfer-en-light.svg" width="146" alt="Bank transfer (QR)">
+  </picture></a>
 </p>
-</details>
-
-## License
-
-Released under the [MIT](LICENSE) license. © Funput.
 
 <p align="center">
-  <sub>Made with ❤️ by Funput</sub>
+  <sub>© Funput &nbsp; <a href="LICENSE">MIT License</a></sub>
 </p>
