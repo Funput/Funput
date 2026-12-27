@@ -8,45 +8,18 @@
 </p>
 
 <p align="center">
-  <a href="https://funput.app/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/home-vi-dark.svg">
-    <img src="assets/readme/v5/home-vi-light.svg" width="164" alt="Trang chủ">
-  </picture></a>
-  <a href="https://docs.funput.app/docs/install/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/install-vi-dark.svg">
-    <img src="assets/readme/v5/install-vi-light.svg" width="164" alt="Cài đặt">
-  </picture></a>
-  <a href="https://docs.funput.app/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/docs-vi-dark.svg">
-    <img src="assets/readme/v5/docs-vi-light.svg" width="164" alt="Tài liệu">
-  </picture></a>
-  <a href="https://github.com/Funput/Funput/issues"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/issues-vi-dark.svg">
-    <img src="assets/readme/v5/issues-vi-light.svg" width="164" alt="Báo lỗi">
-  </picture></a>
+  <a href="https://funput.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/home-vi-dark.svg"><img src="assets/readme/v5/home-vi-light.svg" width="164" alt="Trang chủ"></picture></a>
+  <a href="https://docs.funput.app/docs/install/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/install-vi-dark.svg"><img src="assets/readme/v5/install-vi-light.svg" width="164" alt="Cài đặt"></picture></a>
+  <a href="https://docs.funput.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/docs-vi-dark.svg"><img src="assets/readme/v5/docs-vi-light.svg" width="164" alt="Tài liệu"></picture></a>
+  <a href="https://github.com/Funput/Funput/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/issues-vi-dark.svg"><img src="assets/readme/v5/issues-vi-light.svg" width="164" alt="Báo lỗi"></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/vn/app/id6788829996"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/ios-dark.svg">
-    <img src="assets/readme/v5/ios-light.svg" width="136" alt="iOS — App Store">
-  </picture></a>
-  <a href="https://play.google.com/store/apps/details?id=app.funput.funput"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/android-dark.svg">
-    <img src="assets/readme/v5/android-light.svg" width="136" alt="Android — Google Play">
-  </picture></a>
-  <a href="https://github.com/Funput/Funput/releases/latest"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/macos-dark.svg">
-    <img src="assets/readme/v5/macos-light.svg" width="136" alt="macOS — GitHub Releases">
-  </picture></a>
-  <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/windows-dark.svg">
-    <img src="assets/readme/v5/windows-light.svg" width="136" alt="Windows — Microsoft Store">
-  </picture></a>
-  <a href="https://docs.funput.app/docs/install/linux/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/linux-dark.svg">
-    <img src="assets/readme/v5/linux-light.svg" width="136" alt="Linux — Fcitx5 + IBus">
-  </picture></a>
+  <a href="https://apps.apple.com/vn/app/id6788829996"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/ios-dark.svg"><img src="assets/readme/v5/ios-light.svg" width="136" alt="iOS — App Store"></picture></a>
+  <a href="https://play.google.com/store/apps/details?id=app.funput.funput"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/android-dark.svg"><img src="assets/readme/v5/android-light.svg" width="136" alt="Android — Google Play"></picture></a>
+  <a href="https://github.com/Funput/Funput/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/macos-dark.svg"><img src="assets/readme/v5/macos-light.svg" width="136" alt="macOS — GitHub Releases"></picture></a>
+  <a href="https://apps.microsoft.com/store/detail/9NR3WL5PD4ZS"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/windows-dark.svg"><img src="assets/readme/v5/windows-light.svg" width="136" alt="Windows — Microsoft Store"></picture></a>
+  <a href="https://docs.funput.app/docs/install/linux/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/linux-dark.svg"><img src="assets/readme/v5/linux-light.svg" width="136" alt="Linux — Fcitx5 + IBus"></picture></a>
 </p>
 
 ## Funput giúp bạn gõ thế nào?
@@ -76,55 +49,25 @@
 ## Giao diện trên 5 nền tảng
 
 <p align="center">
-  <a href="assets/screenshot/ios.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-ios-dark.png">
-    <img src="assets/readme/v5/preview-ios-light.png" width="136" alt="Funput trên iOS">
-  </picture></a>
-  <a href="assets/screenshot/android.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-android-dark.png">
-    <img src="assets/readme/v5/preview-android-light.png" width="136" alt="Funput trên Android">
-  </picture></a>
-  <a href="assets/screenshot/macOS.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-macos-dark.png">
-    <img src="assets/readme/v5/preview-macos-light.png" width="136" alt="Funput trên macOS">
-  </picture></a>
-  <a href="assets/screenshot/windows/windows.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-windows-dark.png">
-    <img src="assets/readme/v5/preview-windows-light.png" width="136" alt="Funput trên Windows">
-  </picture></a>
-  <a href="assets/screenshot/linux.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-linux-dark.png">
-    <img src="assets/readme/v5/preview-linux-light.png" width="136" alt="Funput trên Linux">
-  </picture></a>
+  <a href="assets/screenshot/ios.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-ios-dark.png"><img src="assets/readme/v5/preview-ios-light.png" width="136" alt="Funput trên iOS"></picture></a>
+  <a href="assets/screenshot/android.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-android-dark.png"><img src="assets/readme/v5/preview-android-light.png" width="136" alt="Funput trên Android"></picture></a>
+  <a href="assets/screenshot/macOS.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-macos-dark.png"><img src="assets/readme/v5/preview-macos-light.png" width="136" alt="Funput trên macOS"></picture></a>
+  <a href="assets/screenshot/windows/windows.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-windows-dark.png"><img src="assets/readme/v5/preview-windows-light.png" width="136" alt="Funput trên Windows"></picture></a>
+  <a href="assets/screenshot/linux.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/preview-linux-dark.png"><img src="assets/readme/v5/preview-linux-light.png" width="136" alt="Funput trên Linux"></picture></a>
 </p>
 
 ## Dành cho nhà phát triển
 
 <p align="center">
-  <a href="assets/design/architecture.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/architecture-vi-dark.svg">
-    <img src="assets/readme/v5/architecture-vi-light.svg" width="230" alt="Kiến trúc">
-  </picture></a>
-  <a href="platforms"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/source-vi-dark.svg">
-    <img src="assets/readme/v5/source-vi-light.svg" width="230" alt="Mã nguồn từng nền tảng">
-  </picture></a>
-  <a href="docs/features"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/technical-vi-dark.svg">
-    <img src="assets/readme/v5/technical-vi-light.svg" width="230" alt="Tài liệu kỹ thuật">
-  </picture></a>
+  <a href="assets/design/architecture.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/architecture-vi-dark.svg"><img src="assets/readme/v5/architecture-vi-light.svg" width="230" alt="Kiến trúc"></picture></a>
+  <a href="platforms"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/source-vi-dark.svg"><img src="assets/readme/v5/source-vi-light.svg" width="230" alt="Mã nguồn từng nền tảng"></picture></a>
+  <a href="docs/features"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/technical-vi-dark.svg"><img src="assets/readme/v5/technical-vi-light.svg" width="230" alt="Tài liệu kỹ thuật"></picture></a>
 </p>
 
 <p align="center">
   <strong>♥ Ủng hộ Funput</strong><br><br>
-  <a href="https://github.com/sponsors/Funput"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/sponsor-dark.svg">
-    <img src="assets/readme/v5/sponsor-light.svg" width="170" alt="GitHub Sponsors">
-  </picture></a>
-  <a href="assets/donate/qr.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/transfer-vi-dark.svg">
-    <img src="assets/readme/v5/transfer-vi-light.svg" width="146" alt="Chuyển khoản (QR)">
-  </picture></a>
+  <a href="https://github.com/sponsors/Funput"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/sponsor-dark.svg"><img src="assets/readme/v5/sponsor-light.svg" width="170" alt="GitHub Sponsors"></picture></a>
+  <a href="assets/donate/qr.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/v5/transfer-vi-dark.svg"><img src="assets/readme/v5/transfer-vi-light.svg" width="146" alt="Chuyển khoản (QR)"></picture></a>
 </p>
 
 <p align="center">
