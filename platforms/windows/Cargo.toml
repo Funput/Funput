@@ -43,7 +43,7 @@ slint = { version = "~1.17.1", default-features = false, features = [
 ] }
 # Tray icon + menu — the standalone crate Tauri itself wraps, so no WebView2. The
 # menu types come from tray-icon's re-exported `muda` (kept version-matched).
-tray-icon = "0.28"
+tray-icon = "0.29"
 # Launch-at-login (writes the HKCU\...\Run registry value).
 auto-launch = "0.6"
 # Open external links in the system browser.
@@ -87,7 +87,7 @@ funput-config = { path = "../../crates/funput-config" }
 [target.'cfg(windows)'.dependencies]
 # The blurred backdrop of the flyout, via DWM (see src/ui/common/look/mica.rs). Takes a
 # raw-window-handle-06 handle, which Slint exposes with the matching feature.
-window-vibrancy = "0.8"
+window-vibrancy = "0.9"
 # Same version Slint's `raw-window-handle-06` feature pulls; used to read HWND
 # for DWM corner preference on the Control Center flyout.
 raw-window-handle = "0.6.2"
